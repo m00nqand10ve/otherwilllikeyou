@@ -40,12 +40,12 @@
 
   // 日常按日期排开，中间插两段只有一个人的短场景。
   const EVENTS = [
-    { id: "errand", day: "周一", name: "一起去办事", playable: true, key: "errandCompleted" },
-    { id: "jurie", day: "周二", name: "放学后的布告栏", playable: true, key: "soloJurieCompleted" },
-    { id: "search", day: "周三", name: "校园寻物", playable: true, key: "searchCompleted" },
-    { id: "yuno", day: "周四", name: "楼梯口的两瓶水", playable: true, key: "soloYunoCompleted" },
-    { id: "word", day: "周五", name: "课间猜人物", playable: true, key: "wordGameCompleted" },
-    { id: "ball", day: "下周一", name: "体育活动", playable: true, key: "ballGameCompleted" }
+    { id: "errand", day: "周一", name: OurStory.t("s03-d.001"), playable: true, key: "errandCompleted" },
+    { id: "jurie", day: "周二", name: OurStory.t("s03-d.002"), playable: true, key: "soloJurieCompleted" },
+    { id: "search", day: "周三", name: OurStory.t("s03-d.003"), playable: true, key: "searchCompleted" },
+    { id: "yuno", day: "周四", name: OurStory.t("s03-d.004"), playable: true, key: "soloYunoCompleted" },
+    { id: "word", day: "周五", name: OurStory.t("s03-d.005"), playable: true, key: "wordGameCompleted" },
+    { id: "ball", day: "下周一", name: OurStory.t("s03-d.006"), playable: true, key: "ballGameCompleted" }
   ];
 
   // 每个日期的基础曲：早上到校、放学后、午休/课间。球类活动在玩法开始时
@@ -63,45 +63,47 @@
   // 日期和时间由卡面负责；各游戏自己的日期开场只出现一次，外层不再重述。
   const DAYS = [
     {
-      day: "周一", sub: "第一节下课铃响过", bg: ASSETS.g01Handoff, icon: ASSETS.iconMon, bell: true,
-      lines: [["旁白", "朱里在布告栏那边招了下手。"]]
+      day: "周一", sub: OurStory.t("s03-d.007"), bg: ASSETS.g01Handoff, icon: ASSETS.iconMon, bell: true,
+      lines: [[OurStory.t("s03-d.008"), OurStory.t("s03-d.009")]]
     },
     {
-      day: "周二", sub: "放学以后", bg: ASSETS.corridor, icon: ASSETS.iconTue,
+      day: "周二", sub: OurStory.t("s03-d.010"), bg: ASSETS.corridor, icon: ASSETS.iconTue,
       lines: []
     },
     {
-      day: "周三", sub: "隔了一天", bg: ASSETS.corridor, icon: ASSETS.iconWed,
+      day: "周三", sub: OurStory.t("s03-d.011"), bg: ASSETS.corridor, icon: ASSETS.iconWed,
       lines: []
     },
     {
-      day: "周四", sub: "午休，楼梯口", bg: ASSETS.stair, icon: ASSETS.iconThu,
+      day: "周四", sub: OurStory.t("s03-d.012"), bg: ASSETS.stair, icon: ASSETS.iconThu,
       lines: []
     },
     {
-      day: "周五", sub: "又过了两天", bg: ASSETS.g03Bench, icon: ASSETS.iconFri,
+      day: "周五", sub: OurStory.t("s03-d.013"), bg: ASSETS.g03Bench, icon: ASSETS.iconFri,
       lines: []
     },
     {
-      day: "下周一", sub: "又过了一个周末", bg: ASSETS.dayField, icon: ASSETS.iconNextMon,
+      day: "下周一", sub: OurStory.t("s03-d.014"), bg: ASSETS.dayField, icon: ASSETS.iconNextMon,
       lines: []
     }
   ];
 
   // 默认进来就按时间线走；?hub=1 才显示单场目录（调试 / 清存档）。
-  const MANUAL_HUB = new URLSearchParams(location.search).get("auto") !== "1";
-  const DEBUG_HUB = new URLSearchParams(location.search).get("hub") === "1";
+  const params = new URLSearchParams(location.search);
+  const MANUAL_HUB = params.get("auto") !== "1" && params.get("townAuto") !== "1";
+  const DEBUG_HUB = params.get("hub") === "1";
   const campusAreas=[
-    {name:'四班门口',image:'corridor'},
+    {name:OurStory.t("s03-d.015"),image:'corridor'},
     {name:'公告栏',image:'board'},
     {name:'楼梯口',image:'stair'},
-    {name:'走廊护栏',image:'railing'},
-    {name:'楼前空地',image:'dayField'}
+    {name:OurStory.t("s03-d.016"),image:'railing'},
+    {name:OurStory.t("s03-d.017"),image:'dayField'}
   ];
   // 接上一段三班门口的站位；进入日常后和臣仍在走廊里。
   const campusRoute=new CampusRoute(campusAreas,0,68);
   let campusY=246;
   let campusFacing='down', campusWalkUntil=0;
+  let campusChatterAt=0;   // 下一句环境对白的时间戳（performance.now 毫秒）
   const eventArea={errand:1,jurie:1,search:0,yuno:2,word:3,ball:4};
   const campusTargets={errand:55,jurie:55,search:55,yuno:55,word:55,ball:55};
   const campusCast={
@@ -113,12 +115,40 @@
     ball:[['girl',340],['friend',405]]
   };
   const campusNarration={
-    errand:'第一节下课。朱里和由乃在公告栏前等着，似乎有东西要一起搬。',
-    jurie:'放学后的走廊安静了些。朱里还留在公告栏旁。',
-    search:'朱里的校园卡不见了。先回四班门口听听她上午去过哪里。',
-    yuno:'午休的楼梯口有风。由乃带着两瓶水，像是在等人。',
-    word:'又一个课间。她们在护栏边说笑，走近就能听清。',
-    ball:'周一放学前，楼前空地传来球声。她们已经到了。'
+    errand:OurStory.t("s03-d.018"),
+    jurie:OurStory.t("s03-d.019"),
+    search:OurStory.t("s03-d.020"),
+    yuno:OurStory.t("s03-d.021"),
+    word:OurStory.t("s03-d.022"),
+    ball:OurStory.t("s03-d.023")
+  };
+  const eventAfterglow={
+    errand:[["旁白",OurStory.t("s03-d.024")],["朱里",OurStory.t("s03-d.025")]],
+    jurie:[["旁白",OurStory.t("s03-d.026")]],
+    search:[["旁白",OurStory.t("s03-d.027")]],
+    yuno:[["旁白",OurStory.t("s03-d.028")]],
+    word:[["旁白",OurStory.t("s03-d.029")],["由乃",OurStory.t("s03-d.030")]],
+    ball:[["旁白",OurStory.t("s03-d.031")]]
+  };
+  let lingeringEvent=null;
+  const heartLines={
+    errand:OurStory.t("s03-d.032"),
+    jurie:OurStory.t("s03-d.033"),
+    search:OurStory.t("s03-d.034"),
+    word:OurStory.t("s03-d.035"),
+    ball:OurStory.t("s03-d.036")
+  };
+  let heartPause=0, heartTarget=null;
+  const heartSeen=new Set();
+  // 自由走动时等待角色的随口一句：只在玩家进了事件区域、还没触发时低频冒泡，
+  // 让校园不至于静止。开场 / 离开区域即停，不参与任何玩法。
+  const campusChatter={
+    errand:[["朱里",OurStory.t("s03-d.037")],["由乃",OurStory.t("s03-d.038")],["朱里",OurStory.t("s03-d.039")],["由乃",OurStory.t("s03-d.040")]],
+    jurie:[["朱里",OurStory.t("s03-d.041")],["朱里",OurStory.t("s03-d.042")],["朱里",OurStory.t("s03-d.043")]],
+    search:[["朱里",OurStory.t("s03-d.044")],["由乃",OurStory.t("s03-d.045")],["朱里",OurStory.t("s03-d.046")],["由乃",OurStory.t("s03-d.047")]],
+    yuno:[["由乃",OurStory.t("s03-d.048")],["由乃",OurStory.t("s03-d.049")],["由乃",OurStory.t("s03-d.050")]],
+    word:[["由乃",OurStory.t("s03-d.051")],["朱里",OurStory.t("s03-d.052")],["由乃",OurStory.t("s03-d.053")],["朱里",OurStory.t("s03-d.054")]],
+    ball:[["由乃",OurStory.t("s03-d.055")],["朱里",OurStory.t("s03-d.056")],["由乃",OurStory.t("s03-d.057")],["朱里",OurStory.t("s03-d.058")]]
   };
   const campusNarrationEl=document.getElementById('campusNarration');
   function nearCampusTarget(ev){return !!ev && eventArea[ev.id]===campusRoute.area && Math.abs(campusRoute.x-campusTargets[ev.id])<=18 && campusY>=214;}
@@ -161,7 +191,7 @@
 
   const host = {
     setBackground: function () { /* 背景由各小游戏自己画 */ },
-    setChapter: function (text) { chapterEl.textContent = "校园日常 / " + text; },
+    setChapter: function (text) { chapterEl.textContent = OurStory.t("s03-d.059") + text; },
     done: function (result) {
       const r = currentResolve;
       currentResolve = null;
@@ -193,7 +223,7 @@
     hubList.innerHTML = "";
     const nextEvent = EVENTS[nextUnfinishedIndex()];
     const startButton = document.getElementById("hubStart");
-    startButton.textContent = nextEvent ? '到' + campusAreas[eventArea[nextEvent.id]].name + '按 E' : '日常已完成';
+    startButton.textContent = nextEvent ? '到' + campusAreas[eventArea[nextEvent.id]].name + '按 E' : OurStory.t("s03-d.060");
     startButton.disabled = !nearCampusTarget(nextEvent);
     EVENTS.forEach(function (ev, index) {
       const done = ev.key && D.store[ev.key];
@@ -231,7 +261,7 @@
       hubEl.classList.remove("show");
     }
     const next = EVENTS[nextUnfinishedIndex()];
-    chapterEl.textContent = next ? '校园日常 / '+next.day+' · '+campusAreas[campusRoute.area].name : '校园日常';
+    chapterEl.textContent = next ? OurStory.t("s03-d.061")+next.day+' · '+campusAreas[campusRoute.area].name : OurStory.t("s03-d.062");
     campusNarrationEl.textContent=next?campusNarration[next.id]:'';
     campusNarrationEl.hidden=!next;
   }
@@ -263,6 +293,14 @@
 
   // ---------------------------------------------------------------- 串场
 
+  function openTown(id, auto = false) {
+    if (id !== "search" || DEBUG_HUB || D.store.townSaltDone) return false;
+    const scene = "salt";
+    D.persist({ townPending: scene, townAuto: auto });
+    location.href = "../town/index.html?scene=" + scene + (auto ? "&auto=1" : "");
+    return true;
+  }
+
   async function playEvent(id) {
     if (busy || !GAME[id]) return;
     const before = nextUnfinishedIndex();
@@ -276,8 +314,14 @@
     await runGame(GAME[id]());
     current = null;
     if (id === "ball" && window.BGM) BGM.play("dusk", { fade: 1.4 });
+    lingeringEvent=id;
     await D.fadeTo(1, 200);
+    await D.fadeTo(0, 240);
+    if(eventAfterglow[id]) await D.lines(eventAfterglow[id]);
+    await D.fadeTo(1, 180);
+    lingeringEvent=null;
     const after = nextUnfinishedIndex();
+    if (after > before && openTown(id)) return;
     if (after >= EVENTS.length) {
       D.persist({ chapterDailyDone: true });
       location.href = 'narrative/index.html?phase=after';
@@ -302,6 +346,10 @@
   function resetDaily() {
     EVENTS.forEach(function (ev) { delete D.store[ev.key]; });
     delete D.store.chapterDailyDone;
+    delete D.store.townSaltDone;
+    delete D.store.townChalkDone;
+    delete D.store.townPending;
+    delete D.store.townAuto;
     daysShown.length = 0;
     D.persist();
     renderHub();
@@ -324,7 +372,7 @@
     await D.sleep(320);
     dayCard.hidden = true;
 
-    chapterEl.textContent = "校园日常 / " + day.day;
+    chapterEl.textContent = OurStory.t("s03-d.063") + day.day;
     if (day.lines.length) {
       await D.fadeTo(0, 240);
       await D.lines(day.lines);
@@ -334,11 +382,11 @@
 
   function showChapterCard() {
     showCard(
-      "那几个日常",
-      "周一送过东西，周二陪朱里贴完最后一张通知，周三找过一张卡，" +
-      "周四午休在楼梯口碰见由乃，周五猜过几个词，下周一在楼前踢了一场球。" +
-      "都是很小的事，小到当时没觉得有什么。" +
-      "只是后来再走那条走廊，会下意识往她们班门口看一眼。",
+      OurStory.t("s03-d.064"),
+      OurStory.t("s03-d.065") +
+      OurStory.t("s03-d.066") +
+      OurStory.t("s03-d.067") +
+      OurStory.t("s03-d.068"),
       function () { resetDaily(); playAll(0); }
     );
   }
@@ -365,6 +413,7 @@
       if (EVENTS[i].id === "ball" && window.BGM) BGM.play("ball", { fade: 0.8 });
       await runGame(GAME[EVENTS[i].id]());
       current = null;
+      if (D.store[EVENTS[i].key] && openTown(EVENTS[i].id, true)) return;
       // G03 收尾已经说了上课铃；这里补一声，再做周末跳切。
       if (EVENTS[i].id === "word") D.audio.bell();
       if (EVENTS[i].id === "ball") {
@@ -377,11 +426,11 @@
     if (ballPlayed) {
       await D.fadeTo(1, 200);
       storyCg.src = ASSETS.g04Exit;
-      storyCg.alt = "球赛结束，三个人在楼前收东西";
+      storyCg.alt = OurStory.t("s03-d.069");
       storyCg.hidden = false;
-      chapterEl.textContent = "校园日常 / 下周一";
+      chapterEl.textContent = OurStory.t("s03-d.070");
       await D.fadeTo(0, 300);
-      await D.lines([["旁白", "散场时，天色已经暗了一些。"]]);
+      await D.lines([[OurStory.t("s03-d.071"), OurStory.t("s03-d.072")]]);
       await D.fadeTo(1, 220);
       storyCg.hidden = true;
       await D.fadeTo(0, 240);
@@ -390,7 +439,7 @@
     busy = false;
     D.persist({ chapterDailyDone: true });
     // 结果卡是整章的收束，左上角别还挂着最后一场球赛的场景名
-    chapterEl.textContent = "校园日常";
+    chapterEl.textContent = OurStory.t("s03-d.073");
     showChapterCard();
   }
 
@@ -407,11 +456,12 @@
     const stride = Math.floor(seconds * 4) % 4;
     if (walk) ctx.drawImage(walk, stride * 48, 0, 48, 72, Math.floor((seconds * 25) % 610) - 55, 161, 58, 86);
     if (other) ctx.drawImage(other, stride * 48, 0, 48, 72, 555 - Math.floor((seconds * 22 + 175) % 610), 168, 55, 82);
-    const waiting=EVENTS[next];
+    const waiting=lingeringEvent ? EVENTS.find(ev=>ev.id===lingeringEvent) : EVENTS[next];
     if(waiting && eventArea[waiting.id]===campusRoute.area){
+      const tSec=performance.now()/1000;
       for(const [who,x] of campusCast[waiting.id]||[]){
-        const sprite=D.img[who];
-        if(sprite)ctx.drawImage(sprite,0,0,48,72,x-34,145,68,102);
+        // 用 idle 帧呼吸/眨眼，不再冻在第 0 帧；phase 按站位错开，两人不同步。
+        D.drawActor(ctx,{key:who,x:x,y:247,face:"down",moving:false,scale:68/48,phase:x*0.13},tSec);
       }
     }
     if (D.img.boy && MANUAL_HUB) {
@@ -422,7 +472,7 @@
       ctx.drawImage(D.img.boy, spriteFrame*48, 0, 48, 72, Math.round(campusRoute.x/100*W - 34), campusY-102, 68, 102);
       ctx.fillStyle = '#fff0d7'; ctx.font = '12px sans-serif';
       const here=campusRoute.areas[campusRoute.area].name;
-      ctx.fillText(here+' · WASD 四向走动，左右边缘换场景', 12, 275);
+      ctx.fillText(here+OurStory.t("s03-d.074"), 12, 275);
       if(nearCampusTarget(waiting))ctx.fillText('E · '+waiting.name, 232, 126);
     }
     // 探索画面直接显示原背景；只有调试目录开启时才压暗。
@@ -454,11 +504,39 @@
             const target=px/W*100;
             return Math.abs(proposed-target)<9 && Math.abs(proposed-target)<Math.abs(campusRoute.x-target);
           });
-          if(!blocked){const step=campusRoute.move(dx,dt*29*unit);if(step.changed)showHub();}
+          if(!blocked){const step=campusRoute.move(dx,dt*29*unit);if(step.changed){showHub();campusChatterAt=ts+2200;}}
         }
         campusY=Math.max(198,Math.min(258,campusY+dy*dt*105*unit));
         campusFacing=dy?(dy<0?'up':'down'):(dx<0?'left':'right');
         campusWalkUntil=ts+75;
+      }
+    }
+
+    // 心动是靠近与停步时偶尔冒出的主观反应，不锁住操作，也不算恋爱数值。
+    if (MANUAL_HUB && !current && !busy && !D.dialogOpen() && heartSeen.size<3) {
+      const waiting=EVENTS[nextUnfinishedIndex()];
+      const cast=waiting && eventArea[waiting.id]===campusRoute.area ? campusCast[waiting.id]||[] : [];
+      const girl=cast.find(([who])=>who==='girl');
+      const near=girl && Math.abs(campusRoute.x-girl[1]/W*100)<14 && campusY>214;
+      const moving=performance.now()<campusWalkUntil;
+      if(heartTarget!==waiting?.id){heartTarget=waiting?.id;heartPause=0;}
+      heartPause=near&&!moving&&!heartSeen.has(waiting.id) ? heartPause+dt : 0;
+      if(heartPause>1.7){
+        heartPause=0;heartSeen.add(waiting.id);
+        D.react(OurStory.t("s03-d.075"),heartLines[waiting.id],2700);
+      }
+    }
+
+    // 环境对白：玩家在等待事件的区域里闲逛、还没触发时，角色偶尔冒一句；开场/离开即停。
+    if (MANUAL_HUB && !current && !busy && !D.dialogOpen()) {
+      const waiting = EVENTS[nextUnfinishedIndex()];
+      if (waiting && eventArea[waiting.id]===campusRoute.area && ts >= campusChatterAt) {
+        const pool = campusChatter[waiting.id];
+        if (pool && pool.length) {
+          const line = pool[Math.floor(Math.random()*pool.length)];
+          D.react(line[0], line[1], 2400);
+          campusChatterAt = ts + 7000 + Math.random()*5000;
+        }
       }
     }
 
@@ -542,10 +620,14 @@
     raf = requestAnimationFrame(frame);
 
     const next = nextUnfinishedIndex();
+    if (!DEBUG_HUB && ["salt", "chalk"].includes(D.store.townPending)) {
+      location.href = "../town/index.html?scene=" + D.store.townPending + (D.store.townAuto ? "&auto=1" : "");
+      return;
+    }
     if (next >= EVENTS.length) {
       D.persist({ chapterDailyDone: true });
       if (!DEBUG_HUB) { location.href = 'narrative/index.html?phase=after'; return; }
-      await D.fadeTo(0, 420);chapterEl.textContent = "校园日常";showChapterCard();
+      await D.fadeTo(0, 420);chapterEl.textContent = OurStory.t("s03-d.076");showChapterCard();
       return;
     }
 

@@ -22,116 +22,116 @@ import { CONTROL_MODE } from '../control/ControlBus.js';
 
 export const PHONE_BEATS = [
   {
-    speaker: '朱里',
-    text: '这关我打了好几遍了，你看着。',
+    speaker: OurStory.who("s01-04.002"),
+    text: OurStory.t("s01-04.002"),
     control: CONTROL_MODE.SISTER_AI,
     hold: 6.0
   },
-  { speaker: '朱里', text: '看着就行，有情况就喊我。', hold: 4.0 },
+  { speaker: OurStory.who("s01-04.004"), text: OurStory.t("s01-04.004"), hold: 4.0 },
   {
-    speaker: '朱里',
-    text: '左边那个，别急着冲。',
+    speaker: OurStory.who("s01-04.006"),
+    text: OurStory.t("s01-04.006"),
     hold: 6.5
   },
   {
-    speaker: '朱里',
-    text: '等他们换弹再上。',
+    speaker: OurStory.who("s01-04.008"),
+    text: OurStory.t("s01-04.008"),
     hold: 7.0
   },
   {
-    speaker: '朱里',
-    text: '你看，这样一枪一个。',
+    speaker: OurStory.who("s01-04.010"),
+    text: OurStory.t("s01-04.010"),
     hold: 6.5
   },
   {
-    speaker: '朱里',
-    text: '这把枪后坐力大，点着打。',
+    speaker: OurStory.who("s01-04.012"),
+    text: OurStory.t("s01-04.012"),
     hold: 7.0
   },
   {
     // The beat that makes the handover a decision rather than a cut. Without
     // it the phone changes hands the moment she stops talking about the gun,
     // and the player is holding a controller they never saw asked for.
-    speaker: '朱里',
-    text: '等一下，这关打完。',
+    speaker: OurStory.who("s01-04.014"),
+    text: OurStory.t("s01-04.014"),
     hold: 4.5
   },
-  { speaker: '和臣', text: '我？……行吧。', hold: 2.5 },
+  { speaker: OurStory.who("s01-04.016"), text: OurStory.t("s01-04.016"), hold: 2.5 },
   {
     // The handover. `cg` is the full-frame cut of her passing the phone; the
     // controls change hands when that still is gone, not while it is up.
-    speaker: '朱里',
-    text: '喏，给你。',
+    speaker: OurStory.who("s01-04.018"),
+    text: OurStory.t("s01-04.018"),
     control: CONTROL_MODE.PLAYER,
     cg: 'handover',
     hold: 5.5
   },
   {
-    speaker: '朱里',
-    text: '我去看电视，你打。',
+    speaker: OurStory.who("s01-04.020"),
+    text: OurStory.t("s01-04.020"),
     hold: 6.0
   },
   {
-    speaker: '朱里',
-    text: '别站中间，贴着墙走。',
+    speaker: OurStory.who("s01-04.022"),
+    text: OurStory.t("s01-04.022"),
     variant: (ctx) => ctx.prompts?.refused > ctx.prompts?.accepted
-      ? '刚才喊得太急了。你自己打，记得贴着墙。' : '刚才提醒得挺准。自己打也记得贴着墙。',
+      ? OurStory.t("s01-04.023") : OurStory.t("s01-04.024"),
     hold: 8.0
   },
   {
-    speaker: '朱里',
-    text: '打不过就躲，别硬顶。',
+    speaker: OurStory.who("s01-04.026"),
+    text: OurStory.t("s01-04.026"),
     variant: (ctx) => ctx.prompts?.refused > ctx.prompts?.accepted
-      ? '慢慢来，看清楚再动。' : '有情况我也喊你，别硬顶。',
+      ? OurStory.t("s01-04.027") : OurStory.t("s01-04.028"),
     hold: 8.0
   },
   {
     // Scene 06. Not a timer the script owns: the player is allowed to keep
     // playing, and the call comes when it comes. Until it does, this line is
     // not on screen at all — the story sits between lines and the world runs.
-    speaker: '妈妈',
-    text: '——回家吃饭了！',
+    speaker: OurStory.who("s01-04.030"),
+    text: OurStory.t("s01-04.030"),
     until: (ctx) => ctx.playerTime > ctx.dinnerAt || ctx.forceCall,
     minHold: 3.0,
     freeze: true
   },
-  { speaker: '和臣', text: '……这就来。', hold: 2.5 },
+  { speaker: OurStory.who("s01-04.032"), text: OurStory.t("s01-04.032"), hold: 2.5 },
   {
-    speaker: '朱里',
-    text: '我妈叫你了，手机给我吧。',
+    speaker: OurStory.who("s01-04.034"),
+    text: OurStory.t("s01-04.034"),
     hold: 4.0
   }
 ];
 
 // The other opening keeps both turns, with her comments following his play.
 export const PLAYER_FIRST_BEATS = [
-  { speaker: '朱里', text: '那你先来，我在旁边看着。', control: CONTROL_MODE.PLAYER, hold: 5 },
-  { speaker: '朱里', text: '这把枪后坐力大，点着打。', hold: 6 },
-  { speaker: '朱里', text: '别站中间，贴着墙走。', hold: 8 },
-  { speaker: '和臣', text: '……你来试试。', hold: 2.5 },
-  { speaker: '朱里', text: '给我，我打一会儿，你看。', control: CONTROL_MODE.SISTER_AI, hold: 5.5 },
-  { speaker: '朱里', text: '看着就行，有情况就喊我。', hold: 4 },
-  { speaker: '朱里', text: '刚才冲早了。等他们换弹再上。', hold: 7 },
-  { speaker: '朱里', text: '看，贴着这面墙就好打了。', hold: 7 },
-  { speaker: '和臣', text: '……再打一会儿。', hold: 2.5 },
-  { speaker: '朱里', text: '喏，再试试。', control: CONTROL_MODE.PLAYER, cg: 'handover', hold: 5.5 },
-  { speaker: '朱里', text: '有情况我也喊你，别硬顶。', hold: 8 },
+  { speaker: OurStory.who("s01-04.036"), text: OurStory.t("s01-04.036"), control: CONTROL_MODE.PLAYER, hold: 5 },
+  { speaker: OurStory.who("s01-04.038"), text: OurStory.t("s01-04.038"), hold: 6 },
+  { speaker: OurStory.who("s01-04.040"), text: OurStory.t("s01-04.040"), hold: 8 },
+  { speaker: OurStory.who("s01-04.042"), text: OurStory.t("s01-04.042"), hold: 2.5 },
+  { speaker: OurStory.who("s01-04.044"), text: OurStory.t("s01-04.044"), control: CONTROL_MODE.SISTER_AI, hold: 5.5 },
+  { speaker: OurStory.who("s01-04.046"), text: OurStory.t("s01-04.046"), hold: 4 },
+  { speaker: OurStory.who("s01-04.048"), text: OurStory.t("s01-04.048"), hold: 7 },
+  { speaker: OurStory.who("s01-04.050"), text: OurStory.t("s01-04.050"), hold: 7 },
+  { speaker: OurStory.who("s01-04.052"), text: OurStory.t("s01-04.052"), hold: 2.5 },
+  { speaker: OurStory.who("s01-04.054"), text: OurStory.t("s01-04.054"), control: CONTROL_MODE.PLAYER, cg: 'handover', hold: 5.5 },
+  { speaker: OurStory.who("s01-04.056"), text: OurStory.t("s01-04.056"), hold: 8 },
   ...PHONE_BEATS.slice(PHONE_BEATS.findIndex((beat) => beat.speaker === '妈妈'))
 ];
 
 export const REACTIONS = [
   { id: 'her-streak', when: (c) => c.controlMode === CONTROL_MODE.SISTER_AI && c.herStreak >= 3,
-    lines: [{ speaker: '和臣', text: '……三个了。' }, { speaker: '朱里', text: '看见没，跟着我学。' }] },
+    lines: [{ speaker: OurStory.who("s01-04.058"), text: OurStory.t("s01-04.058") }, { speaker: OurStory.who("s01-04.060"), text: OurStory.t("s01-04.060") }] },
   { id: 'her-hurt', when: (c) => c.controlMode === CONTROL_MODE.SISTER_AI && (c.herDeaths > 0 || c.hp < 0.3),
-    lines: [{ speaker: '和臣', text: '小心点。' }, { speaker: '朱里', text: '知道啦，还撑得住。' }] },
+    lines: [{ speaker: OurStory.who("s01-04.062"), text: OurStory.t("s01-04.062") }, { speaker: OurStory.who("s01-04.064"), text: OurStory.t("s01-04.064") }] },
   { id: 'first-kill', when: (c) => c.controlMode === CONTROL_MODE.PLAYER && c.kills > 0,
-    lines: [{ speaker: '朱里', text: '不错啊。' }, { speaker: '和臣', text: '……运气好。' }] },
+    lines: [{ speaker: OurStory.who("s01-04.066"), text: OurStory.t("s01-04.066") }, { speaker: OurStory.who("s01-04.068"), text: OurStory.t("s01-04.068") }] },
   { id: 'first-death', when: (c) => c.controlMode === CONTROL_MODE.PLAYER && c.deaths > 0,
-    lines: [{ speaker: '朱里', text: '又冲到中间去了吧。' }, { speaker: '和臣', text: '……再来。' }] },
+    lines: [{ speaker: OurStory.who("s01-04.070"), text: OurStory.t("s01-04.070") }, { speaker: OurStory.who("s01-04.072"), text: OurStory.t("s01-04.072") }] },
   { id: 'low-hp', when: (c) => c.controlMode === CONTROL_MODE.PLAYER && c.alive && c.hp < 0.3,
-    lines: [{ speaker: '朱里', text: '血快没了，先缓一缓。' }] },
+    lines: [{ speaker: OurStory.who("s01-04.074"), text: OurStory.t("s01-04.074") }] },
   { id: 'empty', when: (c) => c.controlMode === CONTROL_MODE.PLAYER && c.ammoEmpty,
-    lines: [{ speaker: '和臣', text: '……没子弹了。' }] }
+    lines: [{ speaker: OurStory.who("s01-04.076"), text: OurStory.t("s01-04.076") }] }
 ];
 
 export class StoryRunner {

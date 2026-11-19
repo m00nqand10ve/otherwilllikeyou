@@ -27,13 +27,18 @@
   };
 
   const EVENTS = ["normal", "blink", "face", "passerby", "wind"];
+  const MOMENT = {
+    normal: OurStory.t("s04-photo.001"), blink: OurStory.t("s04-photo.002"), face: OurStory.t("s04-photo.003"),
+    passerby: OurStory.t("s04-photo.004"), wind: "起风了", retrieve: OurStory.t("s04-photo.005")
+  };
 
   const COMMENT = {
-    normal: [["朱里", "……还行。"], ["由乃", "那就这张。"]],
-    blink: [["朱里", "我眨眼了。"], ["由乃", "这张好，像你。"]],
-    face: [["朱里", "由乃，你正常一点。"], ["由乃", "我挺好的啊。"]],
-    passerby: [["和臣", "后面那个人是谁。"], ["由乃", "不知道。反正不是我们班的。"]],
-    wind: [["由乃", "头发飞起来了。"], ["朱里", "看不太出来。"], ["和臣", "……就这样吧。"]]
+    normal: [["朱里", OurStory.t("s04-photo.006")], ["由乃", OurStory.t("s04-photo.007")]],
+    blink: [["朱里", OurStory.t("s04-photo.008")], ["由乃", OurStory.t("s04-photo.009")]],
+    face: [["朱里", OurStory.t("s04-photo.010")], ["由乃", OurStory.t("s04-photo.011")]],
+    passerby: [["和臣", OurStory.t("s04-photo.012")], ["由乃", OurStory.t("s04-photo.013")]],
+    wind: [["由乃", OurStory.t("s04-photo.014")], ["朱里", OurStory.t("s04-photo.015")], ["和臣", OurStory.t("s04-photo.016")]],
+    retrieve: [["朱里", OurStory.t("s04-photo.017")], ["由乃", OurStory.t("s04-photo.018")]]
   };
 
   const DEFAULT_POS = [
@@ -94,11 +99,12 @@
       // 站着的时候取第一帧；做鬼脸的那个换个姿势（由乃那一格偏一点）
       let f = 0;
       if (shot.event === "face" && p.who === "friend") f = Math.min(1, frames - 1);
+      if (shot.event === "retrieve" && p.who === "girl") body.classList.add("pa-retrieve");
       body.style.backgroundPosition = ((frames === 1 ? 0 : f / (frames - 1) * 100).toFixed(3)) + "% 0";
     }
     node.appendChild(body);
     node.style.height = ZOOM[shot.zoom].height + "%";
-    if (live) node.title = WHO_NAME[p.who] + " · 拖我";
+    if (live) node.title = WHO_NAME[p.who] + OurStory.t("s04-photo.019");
     return node;
   }
 
@@ -170,6 +176,8 @@
     let pickIndex = 0;
     let t = 0;
     let pickTimer = 0;
+    let moment = "normal";
+    let momentTime = 0;
 
     // 事件 07 扔完纸飞机紧接着拍这张照片时，操场的地上还留着一架。
     // 没有这个字段就什么都不加，照片和以前一样。
@@ -194,15 +202,18 @@
     function snap() {
       return {
         zoom: zoom,
-        event: "normal",
-        actors: clone(pos),
+        event: moment,
+        actors: clone(pos).map(function (p) {
+          return moment === "retrieve" && p.who === "girl" && planeOpt && pos[dragIndex]?.who !== "girl"
+            ? { ...p, x: D.clamp(planeOpt.x - .05, .12, .88) } : p;
+        }),
         plane: planeOpt ? { x: planeOpt.x, y: planeOpt.y, style: planeOpt.style } : null
       };
     }
 
     function renderLive() {
-      renderShot(stage, snap(), true);
-      layout(stage, snap());
+      const shot = snap();
+      renderShot(stage, shot, true);
       refreshSel();
     }
 
@@ -251,7 +262,7 @@
       const p = clampPos((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
       pos[dragIndex].x = p.x;
       pos[dragIndex].y = p.y;
-      layout(stage, { actors: pos });
+      layout(stage, snap());
       e.preventDefault();
     }
 
@@ -259,6 +270,7 @@
       if (dragIndex < 0) return;
       dragIndex = -1;
       try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      renderLive();
     }
 
     function nudge(dx, dy) {
@@ -270,19 +282,10 @@
 
     // ------------------------------------------------------------ 快门
 
-    function pickEvent() {
-      // 三张之内不重样：第一张多半是正常的，后面才开始出状况
-      const pool = EVENTS.filter(function (ev) {
-        return shots.every(function (s) { return s.event !== ev; });
-      });
-      const list = pool.length ? pool : EVENTS;
-      return list[Math.floor(Math.random() * list.length)];
-    }
-
     function doShutter() {
       if (phase !== "frame" || frozen || D.dialogOpen()) return;
       if (shots.length >= 3) return;
-      const shot = { zoom: zoom, event: pickEvent(), actors: clone(pos), plane: snap().plane };
+      const shot = snap();
       shots.push(shot);
 
       D.audio.click();
@@ -292,11 +295,15 @@
         flashEl.classList.add("on");
       }
       renderStrip();
-      if (hintEl) hintEl.textContent = "还能拍 " + Math.max(0, 3 - shots.length) + " 张";
+      showMoment();
       if (shots.length >= 3) {
         clearTimeout(pickTimer);
         pickTimer = setTimeout(function () { if (!disposed) enterPick(); }, 720);
       }
+    }
+
+    function showMoment() {
+      if (hintEl) hintEl.textContent = MOMENT[moment] + OurStory.t("s04-photo.020") + (3 - shots.length) + " 张";
     }
 
     function renderStrip() {
@@ -365,12 +372,12 @@
       if (disposed) return;
 
       const eventLines = COMMENT[shot.event] || COMMENT.normal;
-      await D.lines([["旁白", "三个人凑过去看那张照片。"]].concat(eventLines));
+      await D.lines([[OurStory.t("s04-photo.021"), OurStory.t("s04-photo.022")]].concat(eventLines));
       if (disposed) return;
       await D.lines([
-        ["由乃", "行吧，就这张。"],
-        ["朱里", "存好。"],
-        ["旁白", "那天放学后，操场上的光很平。照片里没发生什么，就是三个人站着。"]
+        [OurStory.t("s04-photo.023"), OurStory.t("s04-photo.024")],
+        [OurStory.t("s04-photo.025"), OurStory.t("s04-photo.026")],
+        [OurStory.t("s04-photo.027"), OurStory.t("s04-photo.028")]
       ]);
       if (disposed) return;
 
@@ -390,29 +397,29 @@
     // ------------------------------------------------------------ 流程
 
     async function run() {
-      D.objective("给三个人拍一张合照", "拖人物 · 近景/远景 · 空格快门");
+      D.objective(OurStory.t("s04-photo.029"), OurStory.t("s04-photo.030"));
       D.ui.show(panel);
       renderLive();
 
       await D.lines([
-        ["由乃", "等一下，都别动。"],
-        ["和臣", "拍什么。"],
-        ["由乃", "合照啊。难得今天光这么好。"],
-        ["朱里", "……我不会摆。"],
-        ["由乃", "你站那儿就行。和臣，往她那边靠一点。"],
-        ["旁白", "由乃举起相机，又放下。"],
-        ["由乃", "取景框里看着不对。你自己挪一下吧。"]
+        [OurStory.t("s04-photo.031"), OurStory.t("s04-photo.032")],
+        [OurStory.t("s04-photo.033"), OurStory.t("s04-photo.034")],
+        [OurStory.t("s04-photo.035"), OurStory.t("s04-photo.036")],
+        ["朱里", OurStory.t("s04-photo.037")],
+        ["由乃", OurStory.t("s04-photo.038")],
+        ["旁白", OurStory.t("s04-photo.039")],
+        ["由乃", OurStory.t("s04-photo.040")]
       ]);
       if (disposed) return;
       phase = "frame";
-      if (hintEl) hintEl.textContent = "拖动三个人 · ← → ↑ ↓ 微调 · 空格快门";
+      if (hintEl) hintEl.textContent = OurStory.t("s04-photo.041");
     }
 
     // ------------------------------------------------------------ 壳
 
     function start() {
       D.clearReact();
-      host.setChapter("第 4 天 · 放学后");
+      host.setChapter(host.opts?.when || OurStory.t("s04-photo.042"));
       D.hint(null);
 
       stage.addEventListener("pointerdown", onDown);
@@ -433,7 +440,7 @@
           });
           D.audio.click();
           renderLive();
-          if (hintEl) hintEl.textContent = zoom === "near" ? "近景：人占得多，背景少" : "远景：能看见操场";
+          if (hintEl) hintEl.textContent = zoom === "near" ? OurStory.t("s04-photo.043") : OurStory.t("s04-photo.044");
         };
       });
 
@@ -451,6 +458,16 @@
 
     function update(dt) {
       t += dt;
+      if (phase === "frame" && !frozen && !D.dialogOpen() && dragIndex < 0 && shots.length < 3) {
+        momentTime += dt;
+        const index = Math.floor(momentTime / 2.3) % (EVENTS.length + Number(!!planeOpt));
+        const next = EVENTS[index] || "retrieve";
+        if (next !== moment) {
+          moment = next;
+          renderLive();
+          showMoment();
+        }
+      }
       // 站着的人轻轻换一下重心
       const nodes = stage.querySelectorAll(".photo-actor");
       const bob = Math.sin(t * 1.6) * 1.2;
@@ -507,7 +524,7 @@
 
     return {
       id: "photo",
-      title: "留一张照片",
+      title: OurStory.t("s04-photo.045"),
       start: start,
       update: update,
       draw: drawAmbient,

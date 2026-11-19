@@ -269,11 +269,11 @@
     }
     chat.paused = true;
     subsWho.textContent = "朱里";
-    subsLine.textContent = "板子还空着。这次画什么？";
+    subsLine.textContent = OurStory.t("s02-03.001");
     subsEl.dataset.who = "朱里";
     subsEl.classList.add("show");
     subsEl.classList.remove("quiet");
-    hint("选一个主题（1 / 2 / 3）——底稿和图案会跟着换");
+    hint(OurStory.t("s02-03.049"));
     emit("board:theme-open", { themes: themeChoices().map((t) => t.id) });
   }
 
@@ -300,7 +300,7 @@
     board.save();
     chat.paused = false;
     chatStart(["朱里", THEMES[id].pick]);
-    hint("主题 · " + THEMES[id].name + "｜照着淡线画，画完一块它自己淡掉");
+    hint(OurStory.t("s02-03.002") + THEMES[id].name + OurStory.t("s02-03.003"));
     emit("board:theme", { theme: id, name: THEMES[id].name });
     return id;
   }
@@ -333,7 +333,7 @@
     subsEl.dataset.who = "朱里";
     subsEl.classList.add("show");
     subsEl.classList.remove("quiet");
-    hint("选一支粉笔（1 / 2）——另一支她拿去补装饰");
+    hint(OurStory.t("s02-03.050"));
   }
 
   /** 玩家选了哪支：自己用选中的，她用没被选的那支补装饰区。 */
@@ -390,7 +390,7 @@
   function startChairPlay() {
     chair.phase = "play";
     chair.t = 0;
-    hint("A / D 稳住椅子 —— 指针在绿区里她才落笔，偏了只是停一下");
+    hint(OurStory.t("s02-03.004"));
     emit("board:chair", { phase: "play" });
   }
 
@@ -453,7 +453,7 @@
     ], () => {
       chair.phase = "shot";
       chair.t = 0;
-      hint("站远一点看看");
+      hint(OurStory.t("s02-03.005"));
     });
   }
 
@@ -488,7 +488,7 @@
         chair.phase = "off";
         sc.pull = 0;
         board.lock(false);
-        hint("接着画吧");
+        hint(OurStory.t("s02-03.006"));
         chatStart(["朱里", pick("chairAfter")]);
         emit("board:chair", { phase: "off" });
       }
@@ -634,12 +634,12 @@
       if (friendCameo.t >= 0.95) {
         friendCameo.phase = "talk";
         lines([
-          ["旁白", "还没走到黑板前，走廊那头就有人叫了朱里一声。"],
-          ["由乃", "朱里，原来你在这儿。"],
-          ["朱里", "嗯，刚准备画。"],
-          ["由乃", "难怪没在教室看见你。我先回去啦。"],
-          ["朱里", "好，回头见。"],
-          ["旁白", "她朝朱里挥挥手，经过我时也笑了一下。她们很熟，我那时还不太了解她。"]
+          [OurStory.t("s02-03.007"), OurStory.t("s02-03.008")],
+          [OurStory.t("s02-03.009"), OurStory.t("s02-03.010")],
+          ["朱里", OurStory.t("s02-03.011")],
+          ["由乃", OurStory.t("s02-03.012")],
+          ["朱里", OurStory.t("s02-03.013")],
+          ["旁白", OurStory.t("s02-03.014")]
         ], () => { friendCameo.phase = "leave"; friendCameo.t = 0; });
       }
     } else if (sc.state === "class" && friendCameo.phase === "leave") {
@@ -680,7 +680,7 @@
         bar.classList.add("show");
         progEl.classList.add("show");
         leaveEl.classList.add("show");
-        hint("照着淡线画，画完一块它自己就淡掉");
+        hint(OurStory.t("s02-03.051"));
         emit("board:start", {});
         // 上次没画完的接着画（?fresh=1 可以跳过，截图和测试用）。
         // 旧存档没有 theme 字段时，board.restoreSave 内部已经按读书周兜底。
@@ -695,7 +695,7 @@
             rebuildPatterns();
             repaintThumbs();
             syncUI();
-            hint("接着上次画 · 主题 " + board.themeInfo().name);
+            hint(OurStory.t("s02-03.015") + board.themeInfo().name);
             chatStart(["朱里", pick("open")]);
             emit("board:restore", { theme: board.theme() });
           });
@@ -902,9 +902,9 @@
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(242,233,218,.8)";
     const msg = chair.phase === "play"
-      ? (inZone ? "稳住，她在描了" : "偏了——她停笔等你")
-      : chair.phase === "intro" ? "她把椅子挪到了板前"
-        : chair.phase === "lines" ? "顶边补完了" : "站远一点看看";
+      ? (inZone ? OurStory.t("s02-03.016") : OurStory.t("s02-03.017"))
+      : chair.phase === "intro" ? OurStory.t("s02-03.018")
+        : chair.phase === "lines" ? OurStory.t("s02-03.019") : OurStory.t("s02-03.020");
     ctx.fillText(msg + (chair.phase === "play" ? "（A / D）" : ""), W / 2, y - 14);
     ctx.restore();
   }
@@ -941,7 +941,7 @@
 
     const tools = el("tools");
     [["pen", "画笔", "B"], ["erase", "橡皮", "X"], ["line", "直线", "L"],
-     ["rect", "方框", "R"], ["text", "文字", "T"], ["stamp", "图案", "S"]].forEach(([k, name, key]) => {
+     ["rect", "方框", "R"], ["text", "文字", "T"], ["stamp", OurStory.t("s02-03.052"), "S"]].forEach(([k, name, key]) => {
       const b = document.createElement("button");
       b.dataset.tool = k;
       b.innerHTML = `<span>${name}</span><i>${key}</i>`;
@@ -953,8 +953,8 @@
     const gh = document.createElement("button");
     gh.id = "ghost";
     gh.className = "toggle";
-    gh.innerHTML = "<span>底稿</span><i>G</i>";
-    gh.title = "显示 / 隐藏预设草图（G）";
+    gh.innerHTML = OurStory.t("s02-03.053");
+    gh.title = OurStory.t("s02-03.021");
     gh.onclick = () => { board.setGhost(!board.state.ghost); syncUI(); };
     tools.append(gh);
 
@@ -1011,7 +1011,7 @@
       bar.classList.add("show");
       progEl.classList.add("show");
       leaveEl.classList.add("show");
-      chatStart(["朱里", "再来一张？稿子还在。"]);
+      chatStart(["朱里", OurStory.t("s02-03.054")]);
       markReady(true);
       syncUI();
     };
@@ -1075,14 +1075,14 @@
       paintThumb(cv);
       const b = document.createElement("button");
       b.dataset.pid = p.id;
-      b.title = p.name + "（放好后可以拖动、方向键微调）";
+      b.title = p.name + OurStory.t("s02-03.055");
       b.append(cv);
       b.onclick = () => { board.setPattern(p.id); syncUI(); };
       box.append(b);
     });
   }
 
-  const CHIPS = { title: "标题", frame: "边框", main: "主图", deco: "装饰" };
+  const CHIPS = { title: OurStory.t("s02-03.022"), frame: OurStory.t("s02-03.056"), main: OurStory.t("s02-03.057"), deco: OurStory.t("s02-03.058") };
   let lastSig = "";
 
   function updateProgress() {
@@ -1098,7 +1098,7 @@
     const ok = board.allDone();
     el("finish").classList.toggle("ready", ok);
     el("finish").disabled = !ok;
-    if (ok) hint("四个区都齐了，可以完成");
+    if (ok) hint(OurStory.t("s02-03.023"));
     else hint(whatsMissing(r));
 
     const sig = Object.keys(CHIPS).map((k) => (r[k].done ? 1 : 0)).join("");
@@ -1120,11 +1120,11 @@
       const bad = Object.entries(r.frame.edges)
         .filter(([, v]) => v < board.NEED.edge)
         .map(([k]) => ({ top: "上", bottom: "下", left: "左", right: "右" }[k]));
-      return "边框还差：" + bad.join("、") + "（她会补）";
+      return OurStory.t("s02-03.024") + bad.join("、") + OurStory.t("s02-03.025");
     }
-    if (!r.title.done) return r.chars < board.NEED.titleChars ? "用文字工具在标题区写几个字" : "标题区再多写一点";
-    if (!r.main.done) return "中间画点什么，大一点";
-    if (!r.deco.done) return `放图案（${r.deco.stamps}/3）· 点一下放，按住能拖`;
+    if (!r.title.done) return r.chars < board.NEED.titleChars ? OurStory.t("s02-03.026") : OurStory.t("s02-03.027");
+    if (!r.main.done) return OurStory.t("s02-03.028");
+    if (!r.deco.done) return OurStory.t("s02-03.029", { p1: r.deco.stamps });
     return "";
   }
 
@@ -1151,7 +1151,7 @@
     if (sc.chalkPick) { sc.chalkPick = null; closePick(); chat.paused = false; }
     if (chair.phase !== "off") return;   // 椅子段镜头里不接完成，等它退回来
     if (!board.allDone()) {
-      herSay("先把四个区都填上吧。");
+      herSay(OurStory.t("s02-03.030"));
       return;
     }
     const png = board.toPNG(3);   // 下载给 3 倍：1344×720，贴在别处也不糊
@@ -1166,7 +1166,7 @@
       evalIds: evals.map((e) => e.id),
       evals: evals.map((e) => ({ id: e.id, text: e.text }))
     };
-    try { localStorage.setItem(EVAL_KEY, JSON.stringify(evalPayload)); } catch (e) { /* 存不下就算了 */ }
+    try { (globalThis.StorySave || localStorage).setItem(EVAL_KEY, JSON.stringify(evalPayload)); } catch (e) { /* 存不下就算了 */ }
     sc.lastEval = evalPayload;
 
     board.save();
@@ -1189,18 +1189,18 @@
     a.download = "黑板报.png";
 
     const themeDone = (THEMES[theme.id] && THEMES[theme.id].done) ||
-      "站远一点看看，好像比刚才想的还好看。";
+      OurStory.t("s02-03.031");
     setTimeout(() => {
       // 结尾这几句走画布下面那条对白区，不弹 #dlg：
       // 板子刚画完，玩家正想看看自己画了什么，中间压一个对话框等于把作品盖住。
       // 评价句插在中间：先主题那句，再 2–3 句指向这幅画的具体特征。
       talkLines([
-        ["我", "……画完了。"],
+        ["我", OurStory.t("s02-03.032")],
         ["朱里", themeDone],
         ...evals.map((e) => ["朱里", e.text]),
-        ["我", "边上的线，是你补的。"],
-        ["朱里", "嗯。我们一起画的。"],
-        ["我", "下次也一起吧。"]
+        ["我", OurStory.t("s02-03.033")],
+        ["朱里", OurStory.t("s02-03.034")],
+        ["我", OurStory.t("s02-03.035")]
       ], () => {
         // 对白读完了，两个小人退场、这条让出高度，卡再出来——
         // 两样东西同时盖在画上，谁都看不清
@@ -1277,7 +1277,7 @@
   function enterBroadcast() {
     // 独立过场模块只接收作品预览和完成状态，不依赖学校预览页。
     board.save();
-    try { localStorage.setItem("our-story-act2-board-preview-v1", board.toPNG(1)); } catch (e) { /* 预览可退回存档 PNG */ }
+    try { (globalThis.StorySave || localStorage).setItem("our-story-act2-board-preview-v1", board.toPNG(1)); } catch (e) { /* 预览可退回存档 PNG */ }
     const target = new URL("broadcast-bridge/index.html", location.href);
     target.searchParams.set("board", sc.finished ? "done" : "deferred");
     location.href = target.href;
@@ -1484,15 +1484,18 @@
     el("loading").classList.remove("show");
     if (window.BGM) BGM.play("morning", { fade: 1.6 });
 
-    // 前一天在护栏边约好，第二天来到走廊宣传栏旁。
+    // 走廊里选过「怎么开始」：只换开场两句的口吻，不改画法与判定。
+    const prepMode = (() => { try { return (globalThis.StorySave || localStorage).getItem("our-story-act2-board-prep-v1") || ""; } catch (e) { return ""; } })();
+    const prepLines = {
+      sketch: [["和臣", OurStory.t("s02-03.036")], ["朱里", OurStory.t("s02-03.037")]],
+      lead: [["和臣", OurStory.t("s02-03.038")], ["朱里", OurStory.t("s02-03.039")]],
+      yuno: [["和臣", OurStory.t("s02-03.040")], ["朱里", OurStory.t("s02-03.041")]]
+    }[prepMode] || [["朱里", OurStory.t("s02-03.042")], ["和臣", OurStory.t("s02-03.043")]];
     lines([
-      ["旁白", "第二天的课间，我们来到走廊宣传栏旁。昨天约好的那块黑板，还空着。"],
-      ["朱里", "你真来了。我还担心你把昨天说的话忘了。"],
-      ["和臣", "答应了你，当然要来。"]
-    ], () => startFriendCameo(() => lines([
-      ["朱里", "我在板上轻轻勾了几笔。你画中间，我来补旁边，好吗？"],
-      ["和臣", "好，一起画吧。"]
-    ], () => { sc.state = "approach"; sc.t = 0; })));
+      [OurStory.t("s02-03.044"), OurStory.t("s02-03.045")],
+      [OurStory.t("s02-03.046"), OurStory.t("s02-03.047")],
+      ["和臣", OurStory.t("s02-03.048")]
+    ], () => startFriendCameo(() => lines(prepLines, () => { sc.state = "approach"; sc.t = 0; })));
 
     requestAnimationFrame(loop);
   });

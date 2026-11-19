@@ -15,7 +15,7 @@
 
   const D = global.DAILY;
   if (!D) {
-    console.error("第四幕日常：core.js 没加载上");
+    console.error(OurStory.t("s04-mini.001"));
     return;
   }
 
@@ -35,6 +35,9 @@
     planeSheet: "../assets/minigame/act6/prop_paper_plane.png",
     cup: "../assets/minigame/prop_cup.png",
     classroom: "../assets/scenes/school_classroom_open_pixel.png",
+    passClassroom: "../assets/scenes/act6/classroom_passnote_512.png",
+    passPickup: "../assets/minigame/act6/boy_pick_note_sheet.png",
+    passPaper: "../assets/minigame/act6/prop_folded_note.png",
     exterior: "../assets/scenes/school_exterior_pixel.png",
     rain: "../assets/scenes/act6/school_corridor_door_rain_512.png",
     dusk: "../assets/scenes/act6/school_corridor_door_dusk_512.png",
@@ -75,14 +78,14 @@
   // 八個日常仍按故事里的先后排。一周目主线只走进三个（人流 / 照片 / 传纸条），
   // 其余从通关后右上角的「日常」目录进，目录里八场都能重玩。
   const GAMES = [
-    { id: "relay", day: "备用 · 课间", name: "一句话经过三个人", tag: "传话", key: "relayCompleted", main: false },
-    { id: "crowdrun", day: "第 2 天 · 课间", name: "穿过课间的人流", tag: "走位", key: "crowdRunCompleted", main: true },
-    { id: "roster", day: "备用 · 午休", name: "值日表", tag: "排表", key: "rosterCompleted", main: false },
-    { id: "photo", day: "第 4 天 · 放学后", name: "留一张照片", tag: "构图", key: "photoCompleted", main: true },
-    { id: "passnote", day: "第 5 天 · 上午", name: "传纸条", tag: "时机", key: "passNoteCompleted", main: true },
-    { id: "umbrella", day: "备用 · 放学", name: "雨里的伞", tag: "平衡", key: "umbrellaCompleted", main: false },
-    { id: "classnotes", day: "备用 · 课堂", name: "课堂笔记", tag: "筛选", key: "classNotesCompleted", main: false },
-    { id: "shuttlecock", day: "备用 · 课间", name: "踢毽子", tag: "节奏", key: "shuttlecockCompleted", main: false }
+    { id: "relay", day: OurStory.t("s04-mini.002"), name: OurStory.t("s04-mini.003"), tag: "传话", key: "relayCompleted", main: false },
+    { id: "crowdrun", day: OurStory.t("s04-mini.004"), name: OurStory.t("s04-mini.005"), tag: "走位", key: "crowdRunCompleted", main: true },
+    { id: "roster", day: OurStory.t("s04-mini.006"), name: "值日表", tag: "排表", key: "rosterCompleted", main: false },
+    { id: "photo", day: OurStory.t("s04-mini.007"), name: OurStory.t("s04-mini.008"), tag: "构图", key: "photoCompleted", main: true },
+    { id: "passnote", day: OurStory.t("s04-mini.009"), name: "传纸条", tag: "时机", key: "passNoteCompleted", main: true },
+    { id: "umbrella", day: OurStory.t("s04-mini.010"), name: OurStory.t("s04-mini.011"), tag: "平衡", key: "umbrellaCompleted", main: false },
+    { id: "classnotes", day: OurStory.t("s04-mini.012"), name: OurStory.t("s04-mini.013"), tag: "筛选", key: "classNotesCompleted", main: false },
+    { id: "shuttlecock", day: OurStory.t("s04-mini.014"), name: "踢毽子", tag: "节奏", key: "shuttlecockCompleted", main: false }
   ];
 
   const GAME = {
@@ -101,8 +104,8 @@
 
   // 主线里的画布玩法不进「日常」目录，但要走同一套 play() / 收尾 / 退出。
   const MAIN_PACKS = {
-    inquiry: { id: "inquiry", day: "第 2 天 · 午休", name: "帮我问一句", tag: "打听" },
-    paperplane: { id: "paperplane", day: "第 4 天 · 最后一节课前", name: "纸飞机", tag: "日常" }
+    inquiry: { id: "inquiry", day: OurStory.t("s04-mini.015"), name: OurStory.t("s04-mini.016"), tag: "打听" },
+    paperplane: { id: "paperplane", day: OurStory.t("s04-mini.017"), name: "纸飞机", tag: "日常" }
   };
 
   const byId = function (id) {
@@ -125,28 +128,28 @@
   const root = document.createElement("div");
   root.id = "mgRoot";
   root.innerHTML =
-    '<canvas id="mg" width="512" height="288" aria-label="校园日常"></canvas>' +
-    '<div id="mgObj" class="mg-obj"><b>目标</b><span id="mgObjSub"></span></div>' +
+    OurStory.t("s04-mini.018") +
+    OurStory.t("s04-mini.019") +
     '<div id="mgHint" class="mg-hint"></div>' +
-    '<button id="mgExit" class="mg-exit" type="button" hidden>退出</button>' +
+    OurStory.t("s04-mini.020") +
     '<div id="mgReact" class="mg-react" hidden></div>' +
 
-    '<div id="crowdClock" class="crowd-clock" hidden><span>课间</span>' +
+    OurStory.t("s04-mini.021") +
     '<div class="crowd-bar"><i id="crowdBar"></i></div></div>' +
     '<div id="crowdPad" class="crowd-pad" hidden>' +
-    '<button type="button" data-dir="ArrowUp" aria-label="向上">↑</button>' +
-    '<button type="button" data-dir="ArrowLeft" aria-label="向左">←</button>' +
-    '<button type="button" data-dir="ArrowDown" aria-label="向下">↓</button>' +
-    '<button type="button" data-dir="ArrowRight" aria-label="向右">→</button></div>' +
+    OurStory.t("s04-mini.022") +
+    OurStory.t("s04-mini.023") +
+    OurStory.t("s04-mini.024") +
+    OurStory.t("s04-mini.025") +
 
-    '<div id="passHud" class="pass-hud" hidden><b id="passTeacher">低头批作业</b>' +
-    '<span id="passCount">传了 0 格</span></div>' +
+    OurStory.t("s04-mini.026") +
+    OurStory.t("s04-mini.027") +
 
-    '<div id="umbHud" class="umb-hud" hidden><span>伞</span>' +
-    '<div class="umb-bar"><i id="umbTilt"></i></div><small id="umbTip">← → 调整伞的方向</small></div>' +
+    OurStory.t("s04-mini.028") +
+    OurStory.t("s04-mini.029") +
 
-    '<div id="shuttleHud" class="shuttle-hud" hidden><b id="shuttleCombo">连击 0</b>' +
-    '<button id="shuttleStop" type="button">差不多行了</button></div>' +
+    OurStory.t("s04-mini.030") +
+    OurStory.t("s04-mini.031") +
 
     '<div id="choice" class="mg-choice" hidden><p id="choiceLead"></p>' +
     '<div class="row" id="choiceBtns"></div></div>' +
@@ -154,42 +157,42 @@
     '<div id="relay" class="relay" hidden>' +
     '<div id="relayPick"><p class="relay-lead" id="relayLead"></p>' +
     '<div class="relay-blocks" id="relayBlocks"></div>' +
-    '<p class="relay-tip">只能原样带过去两句。点一句留下，剩下的会被走廊的噪音换掉。</p>' +
-    '<button id="relayConfirm" type="button" disabled>就这样说</button></div>' +
-    '<div id="relayCompare" class="relay-compare" hidden><h3>同一句话，经过三个人</h3>' +
-    '<p><span>原句</span><b id="relayOrigin"></b></p>' +
-    '<p><span>朋友甲听到</span><b id="relayFinal"></b></p>' +
-    '<small>点一下继续</small></div></div>' +
+    OurStory.t("s04-mini.032") +
+    OurStory.t("s04-mini.033") +
+    OurStory.t("s04-mini.034") +
+    OurStory.t("s04-mini.035") +
+    OurStory.t("s04-mini.036") +
+    OurStory.t("s04-mini.037") +
 
     '<div id="photo" class="photo" hidden>' +
     '<div class="photo-view" id="photoView">' +
     '<div class="photo-frame" id="photoFrame"><div class="photo-stage" id="photoStage"></div>' +
     '<div class="photo-grid"></div><div class="photo-focus"></div></div>' +
     '<div class="photo-tools"><div class="photo-zoom">' +
-    '<button type="button" data-zoom="near">近景</button>' +
-    '<button type="button" data-zoom="far">远景</button></div>' +
-    '<button id="photoShutter" class="photo-shutter" type="button">快门</button>' +
-    '<span class="photo-hint" id="photoHint">拖动三个人 · ← → ↑ ↓ 微调 · 空格快门</span></div>' +
+    OurStory.t("s04-mini.038") +
+    OurStory.t("s04-mini.039") +
+    OurStory.t("s04-mini.040") +
+    OurStory.t("s04-mini.041") +
     '<div class="photo-bottom"><div class="photo-strip" id="photoStrip"></div>' +
-    '<button id="photoDone" type="button" hidden>拍够了，挑一张</button></div></div>' +
-    '<div class="photo-pick" id="photoPick" hidden><h3>留哪一张</h3>' +
+    OurStory.t("s04-mini.042") +
+    OurStory.t("s04-mini.043") +
     '<div class="photo-pick-list" id="photoPickList"></div>' +
-    '<button id="photoKeep" type="button">就这张</button></div>' +
+    OurStory.t("s04-mini.044") +
     '<div class="photo-flash" id="photoFlash"></div></div>' +
 
-    '<div id="roster" class="roster" hidden><h3>三班 · 值日表</h3>' +
+    OurStory.t("s04-mini.045") +
     '<div class="roster-grid" id="rosterGrid"></div>' +
     '<div class="roster-pool" id="rosterPool"></div>' +
-    '<p class="roster-tip" id="rosterTip">四张名字都要排上，每天至少两个人。实在排不出来，也可以「就先这样」。</p>' +
-    '<div class="roster-row"><button id="rosterCheck" type="button">这样排</button>' +
-    '<button id="rosterSkip" type="button">就先这样</button>' +
-    '<button id="rosterClear" type="button">全部拿回</button></div></div>' +
+    OurStory.t("s04-mini.046") +
+    OurStory.t("s04-mini.047") +
+    OurStory.t("s04-mini.048") +
+    OurStory.t("s04-mini.049") +
 
     '<div id="notes" class="notes" hidden><p class="notes-speech" id="notesSpeech"></p>' +
     '<div class="notes-list" id="notesList"></div>' +
-    '<p class="notes-count" id="notesCount">记了 0 / 4</p>' +
+    OurStory.t("s04-mini.050") +
     '<div class="notes-bar"><i id="notesBar"></i></div>' +
-    '<button id="notesDone" class="notes-done" type="button" hidden>记好了</button>' +
+    OurStory.t("s04-mini.051") +
     '<div class="notes-book" id="notesBook" hidden></div></div>';
 
   stage.appendChild(root);
@@ -201,14 +204,14 @@
   assetBox.hidden = true;
   assetBox.innerHTML =
     '<p id="mgAssetsText"></p>' +
-    '<button id="mgAssetsRetry" type="button">重试</button>';
+    OurStory.t("s04-mini.052");
   stage.appendChild(assetBox);
 
   // 目录入口：只在故事看完、或者直接进日常页时出现
   const entry = document.createElement("button");
   entry.id = "mgEntry";
   entry.type = "button";
-  entry.textContent = "日常";
+  entry.textContent = OurStory.t("s04-mini.060");
   entry.hidden = true;
   stage.appendChild(entry);
 
@@ -216,11 +219,11 @@
   hub.className = "mg-hub";
   hub.hidden = true;
   hub.innerHTML =
-    '<h1>第四幕 · 日常</h1>' +
-    '<p class="sub">那些没什么用的下午</p>' +
+    OurStory.t("s04-mini.061") +
+    OurStory.t("s04-mini.053") +
     '<ul id="mgHubList"></ul>' +
-    '<div class="row"><button id="mgHubReset" type="button">清掉日常存档</button>' +
-    '<button id="mgHubClose" type="button">回到剧情</button></div>';
+    OurStory.t("s04-mini.054") +
+    OurStory.t("s04-mini.055");
   stage.appendChild(hub);
 
   const canvas = document.getElementById("mg");
@@ -232,17 +235,17 @@
 
   const KEY = "our-story-act6-daily-v1";
   let store = {};
-  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
+  try { store = JSON.parse((globalThis.StorySave || localStorage).getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
 
   D.store = store;
   D.persist = function (patch) {
     if (patch) Object.assign(store, patch);
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 无痕模式 */ }
+    try { (globalThis.StorySave || localStorage).setItem(KEY, JSON.stringify(store)); } catch (e) { /* 无痕模式 */ }
   };
   D.wipe = function () {
     store = {};
     D.store = store;
-    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    try { (globalThis.StorySave || localStorage).removeItem(KEY); } catch (e) { /* ignore */ }
   };
 
   // ---------------------------------------------------------------- 配角
@@ -358,7 +361,7 @@
   D.objective = function (title, sub) {
     if (!objEl) return;
     if (!title) { objEl.classList.remove("show"); return; }
-    objEl.querySelector("b").textContent = "目标";
+    objEl.querySelector("b").textContent = OurStory.t("s04-mini.062");
     objSub.textContent = sub || "";
     objEl.classList.add("show");
     objEl.dataset.title = title;
@@ -417,7 +420,7 @@
   let choosing = false;
   let abortChoice = null;
 
-  function choose(lead, options) {
+  function choose(lead, options, defaultIndex = 0) {
     return new Promise(function (resolve) {
       const box = document.getElementById("choice");
       const leadEl = document.getElementById("choiceLead");
@@ -461,8 +464,8 @@
 
       D.ui.show(box);
       window.addEventListener("keydown", onKey);
-      // 十二秒没人动就选第一个：这几种选择都不判好坏，不能因为走神卡住。
-      timer = setTimeout(function () { finish(0); }, 12000);
+      // 十二秒没操作就采用该场指定的默认选择。
+      timer = setTimeout(function () { finish(defaultIndex); }, 12000);
     });
   }
 
@@ -522,7 +525,7 @@
   }
 
   /** 收尾：先把画布盖住，再放掉这一场的 HUD、面板、监听和定时器。 */
-  async function cleanup(keepTitle, keepDate) {
+  async function cleanup(keepTitle, keepDate, continueUnderVeil) {
     try { await veilTo(1, 240); } catch (error) { console.error(error); }
     if (active) {
       try { active.dispose(); } catch (error) { console.error(error); }
@@ -542,7 +545,9 @@
     activePack = null;
     activeSettle = null;
     updateEntry();
-    try { await veilTo(0, 320); } catch (error) { console.error(error); }
+    if (!continueUnderVeil) {
+      try { await veilTo(0, 320); } catch (error) { console.error(error); }
+    }
   }
 
   /** 演一个小游戏。opts.when 会写到右上角的日期上；opts 也交给游戏自己读。 */
@@ -576,12 +581,12 @@
       root.classList.add("on");
       exitBtn.hidden = false;
       headerTitle.textContent = pack.name;
-      headerDate.textContent = o.when || pack.day;
+      headerDate.textContent = o.calendarTime || o.when || pack.day;
       await veilTo(0, 300);
 
       const host = {
         opts: o,
-        setChapter: function (text) { if (text) headerDate.textContent = text; },
+        setChapter: function (text) { if (text && !o.calendarTime) headerDate.textContent = text; },
         done: function (r) { settle(r); },
         lines: function (items) { return D.lines(items); },
         say: function (who, text) { return D.lines([[who, text]]); },
@@ -620,7 +625,7 @@
       console.error(error);
       result = result || { id: id, completed: false, error: String(error) };
     } finally {
-      await cleanup(keepTitle, keepDate);
+      await cleanup(keepTitle, keepDate, id === "crowdrun" && o.handoff && !!result?.position);
     }
     return result;
   }
@@ -726,8 +731,8 @@
 
   function renderAssetError() {
     if (!assetFailures.size) { assetBox.hidden = true; return; }
-    assetText.textContent = "有 " + assetFailures.size + " 个素材没加载上：" +
-      [...assetFailures.keys()].join("、") + "。可以重试，或者先继续。";
+    assetText.textContent = "有 " + assetFailures.size + OurStory.t("s04-mini.056") +
+      [...assetFailures.keys()].join("、") + OurStory.t("s04-mini.057");
     assetBox.hidden = false;
   }
 
@@ -736,7 +741,7 @@
       function (img) { assetFailures.delete(key); return img; },
       function (error) {
         assetFailures.set(key, String(error && error.message ? error.message : error));
-        console.error("第四幕日常：素材没加载上", key, error);
+        console.error(OurStory.t("s04-mini.058"), key, error);
       }
     );
   }
@@ -746,7 +751,7 @@
   assetRetry.addEventListener("click", function () {
     if (assetRetrying) return;
     assetRetry.disabled = true;
-    assetText.textContent = "正在重试…";
+    assetText.textContent = OurStory.t("s04-mini.059");
     assetRetrying = Promise.all([...assetFailures.keys()].map(loadAsset)).then(function () {
       assetRetrying = null;
       assetRetry.disabled = false;
@@ -770,7 +775,9 @@
     play: play,
     hub: showHub,
     closeHub: hideHub,
+    refreshEntry: updateEntry,
     get busy() { return running; },
+    get hubOpen() { return hubOpen; },
     get current() { return active; },
     store: function () { return D.store; }
   };

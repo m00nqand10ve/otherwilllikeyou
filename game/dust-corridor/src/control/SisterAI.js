@@ -699,20 +699,20 @@ export class SisterAI {
     this._lastPromptAt = this._promptClock;
     this._rushed = rushed;
     const ttl = INTENT_TTL[kind] * (rushed ? 0.5 : 1);
-    if (!ttl) return this._feedback('没听懂这句话。', false);
-    if (!this.active || !this.player.alive) return this._feedback('等我拿稳手机再说。', false);
+    if (!ttl) return this._feedback(OurStory.t("s01-04.sister.001"), false);
+    if (!this.active || !this.player.alive) return this._feedback(OurStory.t("s01-04.sister.002"), false);
 
     if (kind === 'COVER' && !this.target && !this.hasSuspicion) {
-      return this._feedback('没看到敌人，先别躲。', false);
+      return this._feedback(OurStory.t("s01-04.sister.003"), false);
     }
     if (kind === 'ADVANCE' && this.state === SISTER_STATE.RELOAD) {
-      return this._feedback('正在换弹，等一下。', false);
+      return this._feedback(OurStory.t("s01-04.sister.004"), false);
     }
     if (kind === 'HOLD' && (!this.hasSuspicion || !this.isExposedAhead())) {
-      return this._feedback('这里还好，先走着。', false);
+      return this._feedback(OurStory.t("s01-04.sister.005"), false);
     }
     if (kind === 'LOOK_BACK' && !this.perceivedBehind()) {
-      return this._feedback('后面没听到动静。', false);
+      return this._feedback(OurStory.t("s01-04.sister.006"), false);
     }
     if (kind === 'LOOK_LEFT' || kind === 'LOOK_RIGHT' || kind === 'LOOK_BACK') {
       // Turning to look is something a body can do; seeing through the wall it
@@ -725,34 +725,34 @@ export class SisterAI {
       this._scanYaw = this.player.yaw + (side ? side * 0.9 : Math.PI);
       this._scanTimer = ttl;
       this.intent = { kind, ttl };
-      return this._feedback(kind === 'LOOK_LEFT' ? '好，我看左边。' : kind === 'LOOK_RIGHT' ? '好，我看右边。' : '好，我看后面。', true);
+      return this._feedback(kind === 'LOOK_LEFT' ? OurStory.t("s01-04.sister.007") : kind === 'LOOK_RIGHT' ? OurStory.t("s01-04.sister.008") : OurStory.t("s01-04.sister.009"), true);
     }
 
     if (kind === 'RELOAD') {
       const w = this.weapon;
-      if (w.reloading) return this._feedback('已经在换了。', false);
-      if (w.ammo >= w.spec.magSize) return this._feedback('弹匣是满的。', false);
-      if (w.reserve <= 0) return this._feedback('没有备弹了。', false);
+      if (w.reloading) return this._feedback(OurStory.t("s01-04.sister.010"), false);
+      if (w.ammo >= w.spec.magSize) return this._feedback(OurStory.t("s01-04.sister.011"), false);
+      if (w.reserve <= 0) return this._feedback(OurStory.t("s01-04.sister.012"), false);
       // No key press here: an edge raised outside the fixed step can be retired
       // by `endFrame` before anything reads it. The intent is picked up on the
       // next simulation step, where the press is guaranteed to be seen.
       this.intent = { kind, ttl };
       this._reloadReport = { ammo: w.ammo, started: false, ttl: 5 };
-      return this._feedback('好，换弹。', true);
+      return this._feedback(OurStory.t("s01-04.sister.013"), true);
     }
 
     this.intent = { kind, ttl };
     if (kind === 'COVER') {
       this._coverReport = { ttl: 3, quiet: 0, low: this.player.health / this.player.maxHealth < 0.3,
         threatened: this.targetVisible || (this.hasSuspicion && this.suspicionTime < 3) };
-      return this._feedback('好，找掩体。', true);
+      return this._feedback(OurStory.t("s01-04.sister.014"), true);
     }
     if (kind === 'ADVANCE') {
       this.path.length = 0;
       this.repathTimer = 0;
-      return this._feedback('好，往前走。', true);
+      return this._feedback(OurStory.t("s01-04.sister.015"), true);
     }
-    return this._feedback('好。', true);
+    return this._feedback(OurStory.t("s01-04.sister.016"), true);
   }
 
   _tickIntent(dt) {
@@ -765,7 +765,7 @@ export class SisterAI {
   _feedback(text, ok, { complete = false, important = false, savedHer = false } = {}) {
     if (!complete) {
       this.promptStats[ok ? 'accepted' : 'refused']++;
-      if (this._rushed) text = '慢点说。' + text;
+      if (this._rushed) text = OurStory.t("s01-04.sister.017") + text;
     }
     this.onFeedback?.(text, ok, { complete, important, savedHer });
     return { ok, text };
@@ -800,7 +800,7 @@ export class SisterAI {
       if (this._scanTimer <= 0) {
         const side = scan.kind === 'LOOK_LEFT' ? '左边' : scan.kind === 'LOOK_RIGHT' ? '右边' : '后面';
         const known = scan.locked && this.target === scan.locked && this.targetVisible;
-        this._feedback(known ? '我早看见了。' : scan.found ? '真有，交给我。' : `${side}没人啊。`, true,
+        this._feedback(known ? OurStory.t("s01-04.sister.018") : scan.found ? OurStory.t("s01-04.sister.019") : OurStory.t("s01-04.sister.020", { p1: side }), true,
           { complete: true, important: !!scan.found && !known });
         this._promptScan = null;
       }
@@ -812,7 +812,7 @@ export class SisterAI {
       cover.quiet = !this.targetVisible && !recentHit ? cover.quiet + dt : 0;
       if (this.player.alive && cover.threatened && cover.ttl >= 0 && cover.quiet >= 0.6) {
         if (cover.low) this.promptStats.savedHer++;
-        this._feedback('躲对了。', true, { complete: true, important: true, savedHer: cover.low });
+        this._feedback(OurStory.t("s01-04.sister.021"), true, { complete: true, important: true, savedHer: cover.low });
         this._coverReport = null;
       } else if (cover.ttl <= 0 || !this.player.alive) this._coverReport = null;
     }
@@ -822,7 +822,7 @@ export class SisterAI {
       reload.started ||= this.weapon.reloading;
       if (reload.started && !this.weapon.reloading && this.weapon.ammo > reload.ammo) {
         if (this._promptClock - this._lastReloadReply > 8) {
-          this._feedback('换好了。', true, { complete: true });
+          this._feedback(OurStory.t("s01-04.sister.022"), true, { complete: true });
           this._lastReloadReply = this._promptClock;
         }
         this._reloadReport = null;
@@ -856,9 +856,9 @@ export class SisterAI {
 
   contextualPrompt() {
     if (!this.player.alive) return null;
-    if (this.perceivedBehind()) return { kind: 'LOOK_BACK', label: '后面！' };
-    if (this.player.health / this.player.maxHealth < 0.3) return { kind: 'COVER', label: '回来！' };
-    if (this.hasSuspicion && this.suspicionTime < 3 && this.isExposedAhead()) return { kind: 'HOLD', label: '停！' };
+    if (this.perceivedBehind()) return { kind: 'LOOK_BACK', label: OurStory.t("s01-04.sister.023") };
+    if (this.player.health / this.player.maxHealth < 0.3) return { kind: 'COVER', label: OurStory.t("s01-04.sister.024") };
+    if (this.hasSuspicion && this.suspicionTime < 3 && this.isExposedAhead()) return { kind: 'HOLD', label: OurStory.t("s01-04.sister.025") };
     return null;
   }
 

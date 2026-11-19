@@ -14,6 +14,11 @@
 @keyframes passLeft{from{margin-left:35%;opacity:.8}to{margin-left:-90%;opacity:.8}}
 @media(max-width:650px){#interaction.campus{width:min(260px,48vw);right:1%;max-height:75dvh}#interaction.campus .options{grid-template-columns:1fr}}
 .actor.exploring{transition:none}
+.notebook-handoff{left:47%;top:68%;width:3%;pointer-events:none;transition:left .35s ease}
+.notebook-handoff.handed-over{left:57%}
+.song-slip{transition:left .35s ease,opacity .35s ease}
+#dailyBackToEnding{position:absolute;z-index:3;right:3%;top:11%;font-size:clamp(12px,1.2vw,16px)}
+.song-request-box{position:absolute;left:73%;top:69%;width:6%;min-width:36px;padding:12px 3px 5px;text-align:center;font-size:clamp(8px,1vw,14px);color:#f7dbac;background:linear-gradient(#ad714a 12%,#51332e 13% 20%,#805136 21%);border:2px solid #4d322d;box-shadow:3px 3px #33242c99}
 #campusHint{position:absolute;left:4%;bottom:5%;z-index:4;padding:8px 13px;background:#211b29ba;border:1px solid #e0b49b88;color:#fff1df;font-size:clamp(14px,1.25vw,20px);pointer-events:none}
 #campusHint[hidden]{display:none}
 #campusNarration{position:absolute;left:4%;bottom:13%;z-index:4;max-width:69%;padding:9px 15px;background:#211b29d5;border-left:3px solid #ffd497;color:#fff1e3;font-size:clamp(17px,1.7vw,28px);line-height:1.5;pointer-events:none}
@@ -39,3 +44,10 @@
 /* 选项的 1/2/3 数字编号，和数字键对应 */
 .option-no{display:inline-block;min-width:1.6em;margin-right:8px;padding:0 4px;font-style:normal;font-size:.8em;text-align:center;color:#ffd497;border:1px solid #d9b59566;border-radius:2px}
 @media(max-width:650px){#campusPad{left:2%;bottom:26%;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px)}#campusPad button{width:42px;height:42px}#campusInteract{right:2%;bottom:26%;padding:9px 12px}}
+/* 待机：单帧角色（朋友甲/乙）轻微起伏，保留脚底锚点的 translate。 */
+.actor.idle-bob{animation:idleBob 2.4s ease-in-out infinite}
+@keyframes idleBob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,-100%) translateY(-2px)}}
+/* 校园环境对白气泡：校园期 D.react 藏在 #mgRoot 里，这里单独挂一个可见节点。 */
+#campusChatter{position:absolute;left:4%;top:15%;z-index:4;max-width:46%;padding:8px 13px;background:#211b29d5;border-left:3px solid #ffd497;color:#fff1e3;font-size:clamp(15px,1.4vw,22px);line-height:1.5;pointer-events:none}
+#campusChatter b{display:block;font-weight:400;color:#ffcfaa;font-size:.8em;margin-bottom:2px}
+#campusChatter[hidden]{display:none}

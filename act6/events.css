@@ -546,11 +546,12 @@
 }
 
 .memory-control { display: flex; align-items: center; gap: 9px; }
-.memory-control span {
+.memory-control .memory-endpoint {
   flex: none;
-  font-size: 10px;
-  letter-spacing: .2em;
-  color: #a89786;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: #ffe7c9;
+  background: #372e39;
 }
 
 #memoryRange {

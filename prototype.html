@@ -355,15 +355,18 @@
   </div>
   <div class="gamehost" id="gamehost">
     <div class="note" id="gameNote">正在打开手机里的游戏…</div>
-    <iframe id="gameframe" title="手机上的那一局" allow="autoplay; fullscreen"></iframe>
+    <iframe id="gameframe" title=OurStory.t("s01.001") allow="autoplay; fullscreen"></iframe>
   </div>
-  <div class="storyhost" id="storyhost" aria-label="第二幕 · 学校">
-    <iframe id="storyframe" title="第二幕 · 学校" allow="autoplay; fullscreen"></iframe>
+  <div class="storyhost" id="storyhost" aria-label=OurStory.t("s01.002")>
+    <iframe id="storyframe" title=OurStory.t("s01.003") allow="autoplay; fullscreen"></iframe>
   </div>
   <div class="loading" id="loading">加载中…</div>
 </div>
 <div class="foot">prototype · 512×288 · 16px tiles · 48×72 characters</div>
 
+<script src="script/our-story.script.js"></script>
+<script src="shared/script-loader.js"></script>
+<script src="shared/story-save.js"></script>
 <script>
 (() => {
   "use strict";
@@ -495,10 +498,10 @@
   const room = { seated: false, firstControl: "sister", seen: new Set(), snack: null };
   const corridor = { visits301: 0, stopped: false, lookedBack: null };
   const ROOM_HOTSPOTS = [
-    { id: "tv", label: "看电视", x: 418, y: 150, radius: 36 },
-    { id: "desk", label: "看书桌", x: 405, y: 235, radius: 36 },
-    { id: "snack", label: "看床头的零食", x: 177, y: 132, radius: 27 },
-    { id: "seat", label: "坐到床边", x: 185, y: 185, radius: 30 }
+    { id: "tv", label: OurStory.t("s01.004"), x: 418, y: 150, radius: 36 },
+    { id: "desk", label: OurStory.t("s01.005"), x: 405, y: 235, radius: 36 },
+    { id: "snack", label: OurStory.t("s01.006"), x: 177, y: 132, radius: 27 },
+    { id: "seat", label: OurStory.t("s01.007"), x: 185, y: 185, radius: 30 }
   ];
   let phoneAlpha = 1;  // her phone only exists once she is on the bed
   let choice = null;
@@ -529,8 +532,8 @@
   // corridor -> bedroom cut: doorway CG with subtitles
   const cine = { active: false, phase: "cg", t: 0, line: 0, lineT: 0 };
   const cineLines = [
-    { who: "朱里", text: "「要一起玩吗？」" },
-    { who: "", text: "（你跟着她走进了房间。）" },
+    { who: OurStory.t("s01.008"), text: OurStory.t("s01.009") },
+    { who: "", text: OurStory.t("s01.010") },
   ];
 
   function loadAll() {
@@ -638,25 +641,25 @@
     save.event = 1;
     player.dir = "up";
     setDoor(0);
-    say("旁白", "你抬起手，敲了三下门。", {
+    say(OurStory.t("s01.011"), OurStory.t("s01.012"), {
       onDone: () => {
         save.event = 2;
-        say("旁白", "门里传来很轻的脚步声，停在了门后。", {
+        say(OurStory.t("s01.013"), OurStory.t("s01.014"), {
           onDone: () => {
             save.event = 3;
             setDoor(1);
-            say("朱里", "……谁？", {
+            say(OurStory.t("s01.015"), OurStory.t("s01.016"), {
               onDone: () => {
                 save.event = 4;
                 setDoor(2);
                 girl.visible = true;
-                say("旁白", "门开了一条缝。门后露出半张脸。", {
+                say(OurStory.t("s01.017"), OurStory.t("s01.018"), {
                   onDone: () => {
                     save.event = 5;
                     setDoor(3);
                     // she has never met him — no recognition, just a neighbour
                     // at the door who wants something
-                    say("朱里", "……有事吗？", {
+                    say(OurStory.t("s01.019"), OurStory.t("s01.020"), {
                       onDone: () => {
                         save.event = 6;
                         door.opened = true;
@@ -772,26 +775,26 @@
     bedWalk.boy.moving = false;
     bedWalk.girl.mode = "sit";
     room.seated = false;
-    goalEl.textContent = "WASD 移动 · E 看一看 / 坐下";
-    say("旁白", "（她拍了拍床沿。）", {
-      onDone: () => say("朱里", "「坐这儿吧。」", { hold: 0 })
+    goalEl.textContent = OurStory.t("s01.021");
+    say(OurStory.t("s01.022"), OurStory.t("s01.023"), {
+      onDone: () => say(OurStory.t("s01.024"), OurStory.t("s01.025"), { hold: 0 })
     });
   }
 
   function inspectRoom(spot) {
     room.seen.add(spot.id);
     if (spot.id === "tv") {
-      say("旁白", "（电视里的人追着一辆车跑，配音比脚步声还响。）", {
-        onDone: () => say("朱里", "「每天都追不上，还每天播。」")
+      say(OurStory.t("s01.026"), OurStory.t("s01.027"), {
+        onDone: () => say(OurStory.t("s01.028"), OurStory.t("s01.029"))
       });
     } else if (spot.id === "desk") {
-      say("旁白", "（课本摊在书桌上，练习册写到一半，旁边压着一根没盖好的笔。）", {
-        onDone: () => say("朱里", "「别翻啊，我等会儿还得写。」")
+      say(OurStory.t("s01.030"), OurStory.t("s01.031"), {
+        onDone: () => say(OurStory.t("s01.032"), OurStory.t("s01.033"))
       });
     } else if (spot.id === "snack") {
-      sayChoice("朱里", "「床头还有点零食，你吃吗？」", [
-        { text: "吃一点", run: () => { room.snack = true; say("朱里", "「给我留点，别一口吃完。」"); } },
-        { text: "先不吃", run: () => { room.snack = false; say("朱里", "「那先放着，想吃自己拿。」"); } }
+      sayChoice(OurStory.t("s01.034"), OurStory.t("s01.035"), [
+        { text: OurStory.t("s01.036"), run: () => { room.snack = true; say(OurStory.t("s01.037"), OurStory.t("s01.038")); } },
+        { text: OurStory.t("s01.039"), run: () => { room.snack = false; say(OurStory.t("s01.040"), OurStory.t("s01.041")); } }
       ]);
     } else {
       room.seated = true;
@@ -799,22 +802,22 @@
       bedWalk.boy.x = BED_FEET.boy.x;
       bedWalk.boy.y = BED_FEET.boy.y;
       bedWalk.boy.moving = false;
-      sayChoice("朱里", "「你看着，还是你先打？」", [
-        { text: "先看她打", run: () => beginPhone("sister") },
-        { text: "先自己打", run: () => beginPhone("player") }
+      sayChoice(OurStory.t("s01.042"), OurStory.t("s01.043"), [
+        { text: OurStory.t("s01.044"), run: () => beginPhone("sister") },
+        { text: OurStory.t("s01.045"), run: () => beginPhone("player") }
       ]);
     }
   }
 
   function beginPhone(firstControl) {
     room.firstControl = firstControl;
-    say("朱里", "「小声点，我妈在隔壁。」", { onDone: () => startPhoneShot() });
+    say(OurStory.t("s01.046"), OurStory.t("s01.047"), { onDone: () => startPhoneShot() });
   }
 
   function startOpening() {
-    say("旁白", "（楼道里很安静。前几天就听说，302 搬来了新邻居，一直没见过。）", {
-      onDone: () => say("旁白", "（……好无聊。）", {
-        onDone: () => say("旁白", "（302 的门就在走廊那头。要不要去敲一下？）", {})
+    say(OurStory.t("s01.048"), OurStory.t("s01.049"), {
+      onDone: () => say(OurStory.t("s01.050"), OurStory.t("s01.051"), {
+        onDone: () => say(OurStory.t("s01.052"), OurStory.t("s01.053"), {})
       })
     });
   }
@@ -924,7 +927,7 @@
     gameEmbed.result = false;
     gameEmbed.payload = null;
     gameEmbed.failed = false;
-    gameNoteEl.textContent = "正在打开手机里的游戏…";
+    gameNoteEl.textContent = OurStory.t("s01.054");
     gameHostEl.classList.remove("ready", "hide", "ended");
     gameHostEl.classList.add("show");
     // `dinner=N` shortens the stretch the player holds the phone (the game's
@@ -938,7 +941,7 @@
     gameEmbed.timer = setTimeout(() => {
       if (!gameEmbed.active || gameEmbed.ready) return;
       gameEmbed.failed = true;
-      gameNoteEl.textContent = "游戏没能启动（需要支持 WebGL2）· E 回到房间";
+      gameNoteEl.textContent = OurStory.t("s01.055");
     }, 20000);
   }
 
@@ -1041,7 +1044,7 @@
       gameEmbed.payload = d.result && typeof d.result === "object" ? d.result : null;
       // No act card here: the phone going dark is the middle of scene 06. The
       // card belongs at the end of the walk home, not over a frozen firefight.
-      gameNoteEl.textContent = "E 起身";
+      gameNoteEl.textContent = OurStory.t("s01.056");
       gameHostEl.classList.add("ended");
     } else if (d.type === "exit") {
       endGameEmbed();
@@ -1049,7 +1052,7 @@
       if (!gameEmbed.active) return;
       gameEmbed.failed = true;
       clearTimeout(gameEmbed.timer);
-      gameNoteEl.textContent = "游戏没能启动（需要支持 WebGL2）· E 回到房间";
+      gameNoteEl.textContent = OurStory.t("s01.057");
     }
   });
 
@@ -1084,9 +1087,9 @@
 
   function setScene(name, opts = {}) {
     sceneState.name = name;
-    sceneTitleEl.textContent = name === "bedroom" ? "房间" : "楼道";
+    sceneTitleEl.textContent = name === "bedroom" ? OurStory.t("s01.112") : OurStory.t("s01.113");
     if (name === "bedroom") {
-      promptTextEl.textContent = "看手机";
+      promptTextEl.textContent = OurStory.t("s01.114");
       girlY = girlSlide.from;
       girlSlide.t = -1;
       if (!sceneState.bedroomSeen) {
@@ -1098,8 +1101,8 @@
         startGirlSlide();
       }
     } else {
-      promptTextEl.textContent = "敲 302 的门";
-      goalEl.textContent = "302 的门就在走廊那头";
+      promptTextEl.textContent = OurStory.t("s01.058");
+      goalEl.textContent = OurStory.t("s01.059");
     }
   }
 
@@ -1184,7 +1187,7 @@
     sceneState.returning = true;
     sceneState.done = false;
     sceneState.name = "corridor";
-    sceneTitleEl.textContent = "楼道";
+    sceneTitleEl.textContent = OurStory.t("s01.115");
     girl.visible = false;
     player.x = 404;
     player.y = 240;
@@ -1196,18 +1199,18 @@
     const result = gameEmbed.payload;
     const lines = [];
     if (result) {
-      if (result.prompts?.savedHer > 0) lines.push({ who: "朱里", text: "「刚才那声提醒，倒是帮上忙了。下次还喊你。」" });
-      else if (result.playerKills >= 3 && result.playerKills > result.playerDeaths) lines.push({ who: "朱里", text: "「打得还行嘛，下次接着来。」" });
-      else if (result.playerDeaths > result.playerKills) lines.push({ who: "朱里", text: "「下次少往中间冲，听见没？」" });
-      else if (result.prompts?.accepted > result.prompts?.refused && result.prompts?.accepted > 0) lines.push({ who: "朱里", text: "「你在旁边看着，喊得还挺准。」" });
-      else if (result.prompts?.refused > result.prompts?.accepted) lines.push({ who: "朱里", text: "「下次一句一句喊，我听得见。」" });
-      else if (result.winner === "A") lines.push({ who: "朱里", text: "「这局赢了，下次也来。」" });
-      else if (result.winner === "B") lines.push({ who: "朱里", text: "「下次再把这局打回来。」" });
-      else lines.push({ who: "旁白", text: "（这一局没分出胜负。她说下次接着打。）" });
+      if (result.prompts?.savedHer > 0) lines.push({ who: OurStory.t("s01.060"), text: OurStory.t("s01.061") });
+      else if (result.playerKills >= 3 && result.playerKills > result.playerDeaths) lines.push({ who: OurStory.t("s01.062"), text: OurStory.t("s01.063") });
+      else if (result.playerDeaths > result.playerKills) lines.push({ who: OurStory.t("s01.064"), text: OurStory.t("s01.065") });
+      else if (result.prompts?.accepted > result.prompts?.refused && result.prompts?.accepted > 0) lines.push({ who: OurStory.t("s01.066"), text: OurStory.t("s01.067") });
+      else if (result.prompts?.refused > result.prompts?.accepted) lines.push({ who: OurStory.t("s01.068"), text: OurStory.t("s01.069") });
+      else if (result.winner === "A") lines.push({ who: OurStory.t("s01.070"), text: OurStory.t("s01.071") });
+      else if (result.winner === "B") lines.push({ who: OurStory.t("s01.072"), text: OurStory.t("s01.073") });
+      else lines.push({ who: OurStory.t("s01.074"), text: OurStory.t("s01.075") });
     }
-    lines.push({ who: "旁白", text: "（走廊里比刚才暗了。回家吧。）" });
+    lines.push({ who: OurStory.t("s01.076"), text: OurStory.t("s01.077") });
     const next = () => { const line = lines.shift(); if (line) say(line.who, line.text, { onDone: lines.length ? next : null }); };
-    say("旁白", "（你把手机还给她，替她带上了门。）", { onDone: next });
+    say(OurStory.t("s01.078"), OurStory.t("s01.079"), { onDone: next });
     gameEmbed.payload = null;
   }
 
@@ -1231,13 +1234,13 @@
    * way on to Act 2 only arrive once the note is whole.
    */
   const EPILOGUE_TEXT = [
-    "可能你会觉得离谱且俗套，",
-    "但是她其实一直是这么友善，",
-    "她的卧室为什么有电视，",
-    "其实那个房间甚至都没有装修，",
-    "她当初也是玩了一会儿直接就给我玩了，",
-    "游戏素材复用了一个开源射击游戏，",
-    "因为我们当时玩的就是pubg的中国授权移动版",
+    OurStory.t("s01.080"),
+    OurStory.t("s01.081"),
+    OurStory.t("s01.082"),
+    OurStory.t("s01.083"),
+    OurStory.t("s01.084"),
+    OurStory.t("s01.085"),
+    OurStory.t("s01.086"),
   ].join("\n");
   const epilogue = { active: false, done: false, t: 0, shown: 0, times: [], text: EPILOGUE_TEXT };
 
@@ -1249,8 +1252,8 @@
     epilogue.shown = 0;
     epilogue.times = [];
     epilogue.text = EPILOGUE_TEXT + (corridor.lookedBack === true
-      ? "\n那天回家前，我又回头看了一眼302的门。"
-      : corridor.lookedBack === false ? "\n那天我直接回了家，走廊里的声音还留在耳边。" : "");
+      ? OurStory.t("s01.087")
+      : corridor.lookedBack === false ? OurStory.t("s01.088") : "");
     // the first character waits for the black to settle, and each comma buys
     // a breath — the note is read, not overheard
     let at = 0.9;
@@ -1344,19 +1347,19 @@
     if (save.dialogOpen) { advanceDialog(); return; }
     if (sceneState.returning) {
       if (near301()) {
-        say("旁白", "（门开着，屋里的电视还在响。）", {
+        say(OurStory.t("s01.089"), OurStory.t("s01.090"), {
           onDone: () => {
-            say("旁白", "（第一幕到这里。）", { onDone: () => finishAct() });
+            say(OurStory.t("s01.091"), OurStory.t("s01.092"), { onDone: () => finishAct() });
           }
         });
       } else if (nearStairs() && !corridor.stopped) {
         corridor.stopped = true;
-        sayChoice("旁白", "（到了楼梯口，302的门还在身后。）", [
-          { text: "回头看一眼", run: () => { corridor.lookedBack = true; say("旁白", "（门已经关上，电视声隔着走廊传过来。）"); } },
-          { text: "直接回家", run: () => { corridor.lookedBack = false; say("旁白", "（你收回脚步，往301走去。）"); } }
+        sayChoice(OurStory.t("s01.093"), OurStory.t("s01.094"), [
+          { text: OurStory.t("s01.095"), run: () => { corridor.lookedBack = true; say(OurStory.t("s01.096"), OurStory.t("s01.097")); } },
+          { text: OurStory.t("s01.098"), run: () => { corridor.lookedBack = false; say(OurStory.t("s01.099"), OurStory.t("s01.100")); } }
         ]);
       } else {
-        say("旁白", "（301 在走廊那头。）", {});
+        say(OurStory.t("s01.101"), OurStory.t("s01.102"), {});
       }
       return;
     }
@@ -1373,8 +1376,8 @@
     }
     if (near301()) {
       corridor.visits301++;
-      say("旁白", corridor.visits301 === 1 ? "301 的门关着。门缝里没有光。"
-        : "（门里电视声换成了广告，刚才那句对白听不见了。）", {});
+      say(OurStory.t("s01.103"), corridor.visits301 === 1 ? OurStory.t("s01.104")
+        : OurStory.t("s01.105"), {});
     }
   }
 
@@ -1680,8 +1683,8 @@
     const near = (sceneState.returning ? home || stairs : nearDoor() || near301()) && !save.dialogOpen;
     promptEl.classList.toggle("show", near);
     if (near) promptTextEl.textContent = sceneState.returning
-      ? (stairs ? "在楼梯口停一会儿" : "回家")
-      : (near301() ? "听听 301 的动静" : door.opened ? "进去" : "敲 302 的门");
+      ? (stairs ? OurStory.t("s01.106") : OurStory.t("s01.116"))
+      : (near301() ? OurStory.t("s01.107") : door.opened ? "进去" : OurStory.t("s01.108"));
 
     if (debug) {
       ctx.save();
@@ -1824,7 +1827,7 @@
     if (q.get("scene") === "bedroom") setScene("bedroom", q.get("walk") === "1" ? { walk: true } : {});
     if (q.get("phone") === "1" && sceneState.name === "bedroom") startPhoneShot();
     if (q.get("opened") === "1") { door.opened = true; save.hasSave = true; save.event = 6; }
-    if (q.get("dialog") === "1") say("朱里", "……有事吗？", { hold: 0 });
+    if (q.get("dialog") === "1") say(OurStory.t("s01.109"), OurStory.t("s01.110"), { hold: 0 });
     if (q.get("event") === "1") startDoorEvent();
     if (q.get("cine") === "1") startCine();
     if (q.get("game") === "1") startGameEmbed();
@@ -1872,7 +1875,7 @@
       }),
     };
   }).catch((err) => {
-    loadingEl.textContent = "素材加载失败：" + err.message;
+    loadingEl.textContent = OurStory.t("s01.111") + err.message;
     console.error(err);
   });
 })();

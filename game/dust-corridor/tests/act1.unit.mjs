@@ -1,3 +1,10 @@
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const require = createRequire(import.meta.url);
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+globalThis.OUR_STORY_SCRIPT_DATA = require(path.join(projectRoot, "script/our-story.script.js"));
+require(path.join(projectRoot, "shared/script-loader.js"));
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -119,7 +126,8 @@ for (const [name, beats] of [['sister first', PHONE_BEATS], ['player first', PLA
     const call = seen.findIndex((b) => b.speaker === '妈妈');
     assert.ok(call > 0);
     assert.equal(seen[call + 1].speaker, '和臣');
-    assert.equal(seen.at(-1).text, '我妈叫你了，手机给我吧。');
+    assert.equal(seen.at(-1).text, globalThis.OurStory.t('s01-04.034'));
+    assert.equal(seen.at(-1).speaker, '朱里');
     assert.ok(seen.find((b) => b.cg)?.control === 'PLAYER');
   });
 }
@@ -278,3 +286,4 @@ for (const followed of [true, false]) {
     assert.equal(lines[1].text, followed ? '对，就是那儿。' : '……算了，你自己打吧。');
   });
 }
+

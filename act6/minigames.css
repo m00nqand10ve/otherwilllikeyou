@@ -875,6 +875,10 @@ header { z-index: 3; }
 
 /* 毽子：开场对白期间「差不多行了」不可点。 */
 .shuttle-hud button:disabled { opacity: .42; cursor: default; }
+.pass-wait,.umb-pace,.shuttle-controls button { font-size: 12px; padding: 5px 8px; }
+.pass-wait,.umb-pace { pointer-events: auto; }
+.shuttle-controls { display: flex; gap: 4px; }
+.pa-body.pa-retrieve { transform: translateY(12%) rotate(15deg); transform-origin: bottom center; }
 
 /* ---------------------------------------------------------------- 事件 07 · 纸飞机 */
 

@@ -1433,13 +1433,13 @@
         theme: themeId,
         ts: Date.now()
       };
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch (e) { /* 存不下就算了 */ }
+      try { (globalThis.StorySave || localStorage).setItem(SAVE_KEY, JSON.stringify(payload)); } catch (e) { /* 存不下就算了 */ }
       return payload;
     }
 
     function restoreSave() {
       let data = null;
-      try { data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { data = null; }
+      try { data = JSON.parse((globalThis.StorySave || localStorage).getItem(SAVE_KEY) || "null"); } catch (e) { data = null; }
       if (!data || !data.png) return Promise.resolve(false);
       // 先恢复主题：底稿、图案序、起始粉笔色都跟着它走。没有 theme 的旧存档
       // 走读书周——不清档、不报错，画和原来一样能接着画。

@@ -138,8 +138,28 @@ const finalLines = await act4.evaluate(() => {
 await act4.evaluate(() => window.__afterBroadcast.enter('ending'));
 await act4.waitForSelector('#ending:not([hidden])', { timeout: 5000 });
 const narrativeHref = await act4.evaluate(() =>
-  document.querySelector('#ending a[href*="act5/narrative"]')?.getAttribute('href') || '');
-await act4.evaluate(() => document.querySelector('#ending a[href*="act5/narrative"]')?.click());
+  document.querySelector('#ending a[href*="town/index"]')?.getAttribute('href') || '');
+await act4.evaluate(() => document.querySelector('#ending a[href*="town/index"]')?.click());
+const town = await waitFrame('town/index.html');
+const nextTownLine = () => town.locator('#actions button').click();
+async function walkTown(direction, x) {
+  await town.evaluate(({ code }) => document.dispatchEvent(new KeyboardEvent('keydown', { code })), { code: direction });
+  await town.waitForFunction(({ direction, x }) => {
+    const position = parseFloat(document.querySelector('#actors .actor:last-child').style.left);
+    return direction === 'ArrowRight' ? position >= x : position <= x;
+  }, { direction, x });
+  await town.evaluate(({ code }) => document.dispatchEvent(new KeyboardEvent('keyup', { code })), { code: direction });
+}
+for (let index = 0; index < 4; index++) await nextTownLine();
+await walkTown('ArrowRight', 81);
+await town.locator('#interact').click();
+for (let index = 0; index < 7; index++) await nextTownLine();
+await walkTown('ArrowLeft', 70);
+await town.locator('#interact').click();
+for (let index = 0; index < 4; index++) await nextTownLine();
+await walkTown('ArrowLeft', 27);
+await town.locator('#interact').click();
+await nextTownLine();
 const narrative = await waitFrame('act5/narrative/index.html');
 await narrative.waitForFunction(
   () => window.__narrative && window.__narrative.scene !== 'loading',
@@ -179,7 +199,7 @@ if (finalLines.border !== '0px') failures.push(`final narration has a border: ${
 if (finalLines.align !== 'center') failures.push(`final narration is ${finalLines.align}-aligned`);
 if (finalLines.who !== 'rgb(255, 201, 143)') failures.push(`final speaker color is ${finalLines.who}`);
 if (!finalLines.text) failures.push('final narration never printed');
-if (!narrativeHref.includes('act5/narrative/index.html')) failures.push(`after-broadcast ending points at ${narrativeHref || '(nothing)'}`);
+if (!narrativeHref.includes('town/index.html?scene=broadcast')) failures.push(`after-broadcast ending points at ${narrativeHref || '(nothing)'}`);
 if (narrativeScene !== 'nextDay') failures.push(`story frame reached narrative scene ${narrativeScene || '(none)'}`);
 if (!topAfterStory.includes('prototype.html')) failures.push(`the narrative left the top page: ${topAfterStory}`);
 if (errors.length) failures.push(...errors);

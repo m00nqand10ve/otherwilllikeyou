@@ -1,0 +1,51 @@
+{
+  "cell": [
+    80,
+    64
+  ],
+  "canvasAnchor": [
+    79,
+    63
+  ],
+  "poses": [
+    "ready",
+    "draw",
+    "release"
+  ],
+  "actors": {
+    "boy": {
+      "sheet": "pond_boy_hands.png",
+      "stoneAnchor": [
+        [
+          25,
+          13
+        ],
+        [
+          27,
+          26
+        ],
+        [
+          17,
+          23
+        ]
+      ]
+    },
+    "girl": {
+      "sheet": "pond_girl_hands.png",
+      "stoneAnchor": [
+        [
+          25,
+          13
+        ],
+        [
+          27,
+          26
+        ],
+        [
+          17,
+          23
+        ]
+      ]
+    }
+  }
+}

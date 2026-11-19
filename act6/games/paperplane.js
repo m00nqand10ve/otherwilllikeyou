@@ -24,9 +24,9 @@
 
   // 三种折法只改参数，不需要三套动画。
   const STYLES = [
-    { id: "dart", name: "尖头", speed: 1.15, lift: 0.75, stability: 0.85, drag: 0.55, frame: 0, note: "飞得远，容易偏" },
-    { id: "wide", name: "宽翼", speed: 0.85, lift: 1.25, stability: 0.95, drag: 0.40, frame: 1, note: "飞得慢，飘得久" },
-    { id: "square", name: "方头", speed: 0.95, lift: 1.0, stability: 1.15, drag: 0.48, frame: 2, note: "稳，距离中等" }
+    { id: "dart", name: "尖头", speed: 1.15, lift: 0.75, stability: 0.85, drag: 0.55, frame: 0, note: OurStory.t("s04-plane.001") },
+    { id: "wide", name: "宽翼", speed: 0.85, lift: 1.25, stability: 0.95, drag: 0.40, frame: 1, note: OurStory.t("s04-plane.002") },
+    { id: "square", name: "方头", speed: 0.95, lift: 1.0, stability: 1.15, drag: 0.48, frame: 2, note: OurStory.t("s04-plane.003") }
   ];
 
   const GRAVITY = 240;
@@ -67,6 +67,7 @@
     let landingResolve = null;
     let playerResolve = null;
     let dust = null;
+    let targetX = null;
 
     const cast = [
       { key: "boy", x: 170, y: 252, face: "right", dir: 1, phase: 0 },
@@ -81,7 +82,7 @@
       panel.id = "plane";
       panel.className = "plane-panel";
       panel.hidden = true;
-      panel.setAttribute("aria-label", "纸飞机");
+      panel.setAttribute("aria-label", OurStory.t("s04-plane.039"));
       panel.innerHTML =
         '<div class="plane-styles" id="planeStyles">' +
           STYLES.map(function (s, i) {
@@ -92,20 +93,20 @@
         '</div>' +
         '<div class="plane-aim" id="planeAim" hidden>' +
           '<div class="plane-readout">' +
-            '<span>角度 <b id="planeAngle">35°</b></span>' +
-            '<span>力度</span>' +
+            OurStory.t("s04-plane.004") +
+            OurStory.t("s04-plane.005") +
             '<div class="plane-power"><i id="planePower"></i></div>' +
           '</div>' +
           '<div class="plane-btns">' +
-            '<button type="button" data-act="angleDown" aria-label="角度小一点">角度 −</button>' +
-            '<button type="button" data-act="angleUp" aria-label="角度大一点">角度 +</button>' +
-            '<button type="button" data-act="powerDown" aria-label="力度小一点">力度 −</button>' +
-            '<button type="button" data-act="powerUp" aria-label="力度大一点">力度 +</button>' +
-            '<button type="button" id="planeThrow">扔出去</button>' +
+            OurStory.t("s04-plane.006") +
+            OurStory.t("s04-plane.007") +
+            OurStory.t("s04-plane.008") +
+            OurStory.t("s04-plane.009") +
+            OurStory.t("s04-plane.010") +
           '</div>' +
         '</div>' +
         '<p class="plane-result" id="planeResult"></p>' +
-        '<p class="plane-tip">1–3 折法 · ← → 角度 · ↑ ↓ 力度 · 空格蓄力，松手扔</p>';
+        OurStory.t("s04-plane.011");
       document.getElementById("stage").appendChild(panel);
 
       angleEl = panel.querySelector("#planeAngle");
@@ -191,6 +192,7 @@
       };
       phase = "fly";
       charging = false;
+      render();
       D.hint(null);
       render();
       return new Promise(function (resolve) { landingResolve = resolve; });
@@ -204,7 +206,7 @@
       const f = Math.round(force);
       throwPlane("me", s, a, f).then(function (pl) {
         if (disposed || !pl) return;
-        if (resultEl) resultEl.textContent = "飞出去 " + round1(pl.distance) + " 米。";
+        if (resultEl) resultEl.textContent = OurStory.t("s04-plane.012") + round1(pl.distance) + OurStory.t("s04-plane.013");
         const resolve = playerResolve;
         playerResolve = null;
         if (resolve) resolve(pl);
@@ -361,6 +363,10 @@
       ctx.stroke();
       ctx.restore();
 
+      if (targetX !== null) {
+        ctx.fillStyle = "#fff0c9";
+        ctx.fillRect(targetX - 1, GROUND - 6, 3, 9);
+      }
       for (const p of planes) drawPlane(ctx, p.x, p.y, p.frame, -0.06);
       if (dust) drawDust(ctx, dust);
 
@@ -391,9 +397,9 @@
 
     function commentFor(pl) {
       // 只换一句短评，不排行、不结算。
-      if (pl.x >= W - 46 || pl.x <= 46) return ["朱里", "差一点就飞到树上了。"];
-      if (pl.distance >= 18) return ["由乃", "你是不是偷偷练过。"];
-      return ["由乃", "原来你也不会。"];
+      if (pl.x >= W - 46 || pl.x <= 46) return ["朱里", OurStory.t("s04-plane.014")];
+      if (pl.distance >= 18) return ["由乃", OurStory.t("s04-plane.015")];
+      return ["由乃", OurStory.t("s04-plane.016")];
     }
 
     function judgeWinner() {
@@ -404,14 +410,14 @@
     }
 
     async function run() {
-      D.objective("纸飞机", "三个人轮流扔，不排名");
-      D.hint("先看由乃扔一次。", 2600);
+      D.objective("纸飞机", OurStory.t("s04-plane.017"));
+      D.hint(OurStory.t("s04-plane.018"), 2600);
 
       // 由乃：宽翼、55 度、力度 35，飞得很近。
       await autoTurn("yuno", styleById("wide"), 55, 35, null, [
-        ["由乃", "怎么才飞这么远？"],
-        ["和臣", "你是不是没折好？"],
-        ["由乃", "你来试试！"]
+        ["由乃", OurStory.t("s04-plane.019")],
+        ["和臣", OurStory.t("s04-plane.020")],
+        ["由乃", OurStory.t("s04-plane.021")]
       ]);
       if (disposed) return;
 
@@ -422,7 +428,7 @@
         D.ui.show(panel);
       }
       render();
-      D.hint("挑一种折法：1 尖头 / 2 宽翼 / 3 方头", 0);
+      D.hint(OurStory.t("s04-plane.022"), 0);
 
       const mine = await playerTurn();
       if (disposed || !mine) return;
@@ -432,22 +438,39 @@
       // 朱里：方头、40 度、力度 55，上下浮动 10%。
       const jitter = 0.9 + Math.random() * 0.2;
       await autoTurn("jurie", styleById("square"), 40, Math.round(55 * jitter), null, [
-        ["朱里", "看来我也不太会。"],
-        ["和臣", "比我第一次好。"],
-        ["旁白", "她笑了一下。我忽然有点不敢看她。"]
+        ["朱里", OurStory.t("s04-plane.023")],
+        ["和臣", OurStory.t("s04-plane.024")],
+        ["旁白", OurStory.t("s04-plane.025")]
       ]);
       if (disposed) return;
 
-      await D.lines([["旁白", "三架纸飞机都落在操场上。"]]);
+      const retry = await host.choose(OurStory.t("s04-plane.026"), [OurStory.t("s04-plane.027"), OurStory.t("s04-plane.028")], 1);
+      if (disposed) return;
+      if (retry === 0) {
+        targetX = Math.round(clamp(mine.x + (mine.x > W - 100 ? -65 : 65), 215, W - 30));
+        D.objective(OurStory.t("s04-plane.029"), OurStory.t("s04-plane.030"));
+        phase = "aim";
+        panel.hidden = false;
+        D.ui.show(panel);
+        render();
+        const second = await playerTurn();
+        if (disposed || !second) return;
+        await D.lines([[OurStory.t("s04-plane.031"), Math.abs(second.x - targetX) <= 22
+          ? OurStory.t("s04-plane.032") : second.x < targetX
+          ? OurStory.t("s04-plane.033") : OurStory.t("s04-plane.034")]]);
+      } else {
+        await D.lines([[OurStory.t("s04-plane.035"), OurStory.t("s04-plane.036")]]);
+      }
       if (disposed) return;
 
       phase = "done";
       if (panel) D.ui.hide(panel);
 
-      const mineTurn = turns.filter(function (x) { return x.who === "me"; })[0] || turns[0];
+      const mineTurns = turns.filter(function (x) { return x.who === "me"; });
+      const mineTurn = mineTurns[mineTurns.length - 1] || turns[0];
       const winner = judgeWinner();
-      const best = mineTurn ? mineTurn.distance : 0;
-      const landedX = mineTurn ? clamp(round1(mineTurn.x / W), 0.07, 0.93) : null;
+      const best = Math.max(0, ...mineTurns.map(function (x) { return x.distance; }));
+      const landedX = mineTurn ? clamp(mineTurn.x / W, 0.07, 0.93) : null;
       host.persist({
         paperPlaneBest: best,
         paperPlaneStyle: mineTurn ? mineTurn.style : style.id,
@@ -458,7 +481,7 @@
           style: mineTurn.style,
           angle: mineTurn.angle,
           power: mineTurn.power,
-          distance: best
+          distance: mineTurn.distance
         }
       });
       host.done({
@@ -495,9 +518,12 @@
 
     function press(key) {
       if (disposed || frozen) return;
+      const n = Number(key);
+      if ((phase === "fold" || phase === "aim") && n >= 1 && n <= STYLES.length) {
+        chooseStyle(STYLES[n - 1].id);
+        return;
+      }
       if (phase === "fold") {
-        const n = Number(key);
-        if (n >= 1 && n <= STYLES.length) { chooseStyle(STYLES[n - 1].id); return; }
         if (key === "ArrowLeft" || key === "ArrowRight") {
           const at = STYLES.indexOf(style);
           style = STYLES[clamp(at + (key === "ArrowRight" ? 1 : -1), 0, STYLES.length - 1)];
@@ -535,7 +561,7 @@
 
     function start() {
       D.clearReact();
-      host.setChapter("周四 · 最后一节课前 · 操场");
+      host.setChapter(OurStory.t("s04-plane.037"));
       D.hint(null);
       buildPanel();
       canvas.addEventListener("pointerdown", onPointerDown);
@@ -571,7 +597,7 @@
 
     return {
       id: "paperplane",
-      title: "纸飞机",
+      title: OurStory.t("s04-plane.038"),
       start: start,
       update: update,
       draw: draw,

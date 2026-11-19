@@ -266,40 +266,6 @@ html, body {
 .react-btn:hover { background: #4a3844; }
 .react-btn.dim { opacity: .38; }
 
-/* G01 换人条。三个站位横排在画面下方中段，避开提示条（19%）、
-   F 胶囊（左下 27%）和目标卡（右上）。亮着的人是当前操作对象。 */
-.er-tags {
-  position: absolute;
-  left: 50%;
-  bottom: 30%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  z-index: 5;
-}
-.er-tags button {
-  padding: 5px 11px 6px;
-  font-size: clamp(12px, 1.05vw, 14px);
-  letter-spacing: .06em;
-  color: #cbb6a6;
-  background: #211d29d8;
-  border: 1px solid #6f5a68;
-  border-radius: 3px;
-  opacity: .62;
-  transition: opacity .16s, color .16s, border-color .16s, box-shadow .16s;
-}
-.er-tags button:hover { opacity: .88; }
-.er-tags button.done { opacity: .5; }
-.er-tags button.done::after { content: " ✓"; color: #9ed6a8; }
-.er-tags button.on {
-  opacity: 1;
-  color: #ffe2b4;
-  border-color: #ffd497;
-  box-shadow: 0 0 0 1px #ffd49744, 0 4px 14px #0006;
-}
-.er-tags button.on.done { opacity: .82; }
-
-
 /* G02 找到卡之后的「怎么还」。位置抬到对白框上面，别压住收尾那几句旁白。 */
 .give-back {
   position: absolute;

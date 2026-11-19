@@ -29,7 +29,12 @@
 
   function baseTrack() { return PHASE_AFTER ? "dusk" : "afternoon"; }
   let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { saved = {}; }
+  try { saved = JSON.parse((globalThis.StorySave || localStorage).getItem(KEY) || "{}") || {}; } catch { saved = {}; }
+  let metYunoAtSchool = false;
+  try {
+    const school = JSON.parse((globalThis.StorySave || localStorage).getItem("our-story-act2-corridor-flow-v2"));
+    metYunoAtSchool = school?.metYuno === true;
+  } catch { /* Older saves start with the introduction. */ }
   let scene = "loading", background = "classroom", now = 0, last = 0;
   let lines = [], lineIndex = 0, lineDone = null, timer = 0;
   let chosen = null, choices = [];
@@ -37,13 +42,13 @@
 
   function persist(patch) {
     Object.assign(saved, patch);
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private browsing */ }
+    try { (globalThis.StorySave || localStorage).setItem(KEY, JSON.stringify(saved)); } catch { /* private browsing */ }
   }
   function load(src) {
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error(`无法加载 ${src}`));
+      image.onerror = () => reject(new Error(OurStory.t("s03.001", { p1: src })));
       image.src = src;
     });
   }
@@ -52,7 +57,7 @@
     scene = id; background = bg; cg.hidden = true; prop = null;
     Object.keys(actors).forEach((key) => { actors[key] = setup[key] || null; });
     end.hidden = true; choice.hidden = true;
-    document.getElementById("chapter").textContent = `第三幕 / ${id === "reveal" ? "走廊" : "藏不住的心事"}`;
+    document.getElementById("chapter").textContent = OurStory.t("s03.002", { p1: id === "reveal" ? OurStory.t("s03.094") : OurStory.t("s03.095") });
   }
   function showCG(src, alt) { cg.src = src; cg.alt = alt; cg.hidden = false; }
   function showProp(key, x, y) { prop = { key, x, y, motion: null }; }
@@ -147,90 +152,102 @@
 
   async function intro() {
     setStage("nextDay", "classroom", { boy: actor("boy", 205, 29, 251) });
-    await say([["旁白", "第二天课间，我仍然会想起昨天护栏边的事。"], ["和臣·心声", "她要是再从那扇门进来，我还能像以前那样说话吗？"]]);
+    await say([["旁白", OurStory.t("s03.003")], [OurStory.t("s03.004"), OurStory.t("s03.005")]]);
     scene = "greeting";
-    showCG("../../assets/scenes/cg_doorway_wave_v2.png", "朱里来到和臣所在教室的门口");
-    await say([["朱里", "和臣，你在这儿啊。"], ["和臣", "……嗯，在。"]]);
-    await regulate("encounter", "怎么突然有点紧张……", "明明只是平常的一声招呼。可那句想说的话卡住了。");
+    showCG("../../assets/scenes/cg_doorway_wave_v2.png", OurStory.t("s03.006"));
+    await say([["朱里", OurStory.t("s03.007")], ["和臣", OurStory.t("s03.008")]]);
+    await regulate("encounter", OurStory.t("s03.009"), OurStory.t("s03.010"));
     setStage("normalTalk", "classroom", { boy: actor("boy", 205, 0, 251), girl: actor("girl", 75, 0, 238) });
-    await say([["朱里", "我刚才路过，想起还有件事没跟你说。"], ["和臣", "嗯，你说。"], ["朱里", "昨天那张稿纸，我已经夹进本子里了。"], ["和臣", "那就好。我还怕它又被风吹跑。"], ["旁白", "说了几句平常的话，心跳也慢慢回到了平常的声音。"]]);
+    await say([["朱里", OurStory.t("s03.011")], ["和臣", OurStory.t("s03.012")], ["朱里", OurStory.t("s03.013")], ["和臣", OurStory.t("s03.014")], ["旁白", OurStory.t("s03.015")]]);
 
     setStage("ordinaryDays", "door", { boy: actor("boy", 305, 2, 246) });
-    await say([["旁白", "后来，我开始留意课间的脚步声。"], ["旁白", "有一次我走到走廊，她并不在。铃响之前，我还是回了自己的教室。"]]);
+    await say([["旁白", OurStory.t("s03.016")], ["旁白", OurStory.t("s03.017")]]);
     setStage("meetingAgain", "door", { boy: actor("boy", 315, 2, 246), girl: actor("girl", 265, 3, 246) });
-    await say([["旁白", "又有一次，她从自己的班级出来，正好看见我。"], ["朱里", "你也刚下课？"], ["和臣", "嗯。外面风还挺大。"]]);
-    await regulate("familiar", "还是会在意。", "这一次，我想把话好好说完。");
-    await say([["旁白", "我仍会脸红，但已经能带着这点不自然，继续听她说话。"]]);
+    await say([["旁白", OurStory.t("s03.018")], ["朱里", OurStory.t("s03.019")], ["和臣", OurStory.t("s03.020")]]);
+    await say([["旁白", OurStory.t("s03.021")], ["旁白", OurStory.t("s03.022")]]);
 
     setStage("friendIntro", "door", { boy: actor("boy", 350, 2, 246), girl: actor("girl", 270, 3, 246), friend: actor("friend", 195, 3, 246) });
-    await say([["由乃", "朱里，你的本子还在我这儿。"], ["朱里", "我刚想回去找你。"], ["由乃", "咦，你也在。上次在走廊见过吧？我是由乃。"], ["和臣", "嗯，和臣。"], ["朱里", "她和我一个班。刚才还帮我找东西。"], ["由乃", "先说好，我没把你的本子弄丢。"], ["朱里", "我又没说你弄丢。"]]);
+    await say([
+      ["由乃", OurStory.t("s03.023")],
+      ["朱里", OurStory.t("s03.024")],
+      ["由乃", OurStory.t(metYunoAtSchool ? "s03.yuno.seen" : "s03.025")],
+      ["和臣", OurStory.t(metYunoAtSchool ? "s03.yuno.reply" : "s03.026")],
+      ["朱里", OurStory.t("s03.027")],
+      ["由乃", OurStory.t("s03.028")],
+      ["朱里", OurStory.t("s03.029")]
+    ]);
     persist({ metYuno: true });
-    const topic = await choose("课间还剩一会儿。你想怎样加入她们的聊天？", ["问问她们刚才聊什么", "说起昨天的广播", "先听她们说完"]);
+    const topic = await choose(OurStory.t("s03.030"), [OurStory.t("s03.031"), OurStory.t("s03.032"), OurStory.t("s03.033")]);
     persist({ firstTrioTopic: ["theirConversation", "broadcast", "listen"][topic] });
-    if (topic === 0) await say([["和臣", "你们刚才说什么本子？"], ["由乃", "她借我的练习本。我正好还回来。"], ["朱里", "就这件事，被她讲得像大事一样。"]]);
-    if (topic === 1) await say([["和臣", "昨天的广播，你们班有人听到吗？"], ["由乃", "听到了。有人还问我，真是你们俩念的吗。"], ["朱里", "我说是呀，还念完了。"]]);
-    if (topic === 2) await say([["旁白", "我没有急着插话。她们把本子翻了两页，又聊起班里的小事。"], ["由乃", "和臣，你也听着呢？"], ["和臣", "嗯，听着。"]]);
-    await say([["旁白", "她们有自己的班级和日常。我偶尔走近，便也成了这些普通时刻的一部分。"]]);
+    if (topic === 0) await say([["和臣", OurStory.t("s03.034")], ["由乃", OurStory.t("s03.035")], ["朱里", OurStory.t("s03.036")]]);
+    if (topic === 1) await say([["和臣", OurStory.t("s03.037")], ["由乃", OurStory.t("s03.038")], ["朱里", OurStory.t("s03.039")]]);
+    if (topic === 2) await say([["旁白", OurStory.t("s03.040")], ["由乃", OurStory.t("s03.041")], ["和臣", OurStory.t("s03.042")]]);
+    await say([["由乃", OurStory.t("s03.043")],
+      ["朱里", OurStory.t("s03.044")],
+      ["和臣", OurStory.t("s03.045")],
+      ["旁白", OurStory.t("s03.046")]]);
     persist({ introCompleted: true });
-    finish("那些普通的课间", "脸红的次数没有一下子变少。只是我渐渐学会了平复心情，也认识了由乃。往后还有许多一起度过的小事。", "../daily.html", "进入校园日常");
+    finish(OurStory.t("s03.047"), OurStory.t("s03.048"), "../daily.html", OurStory.t("s03.049"));
   }
 
   async function afterDaily() {
     // 开场接 G04 散场：球停、比分牌收起、三个人收东西。
     setStage("afterActivities", "railing", { boy: actor("boy", 170, 0, 244), friend: actor("friend", 265, 0, 244), girl: actor("girl", 350, 0, 244) });
-    showCG(ASSET.exit, "球赛结束，三个人在楼前收东西");
-    await say([["旁白", "球停在边线外。比分牌已经收起来了。"], ["旁白", "三个人把球和外套收拾好，沿着操场边往楼里走。"]]);
+    showCG(ASSET.exit, OurStory.t("s03.050"));
+    await say([["旁白", OurStory.t("s03.051")], ["旁白", OurStory.t("s03.052")]]);
     cg.hidden = true;
-    await say([["朱里", "我先回去一趟。"], ["由乃", "你的本子。"], ["朱里", "先放你那儿，明天还我。"], ["和臣", "嗯，明天见。"]]);
+    await say([["朱里", OurStory.t("s03.053")], ["由乃", OurStory.t("s03.054")], ["朱里", OurStory.t("s03.055")], ["和臣", OurStory.t("s03.056")]]);
     // 朱里先走。过门 CG 的构图就是她往教室门走，和臣与由乃留在走廊。
-    showCG(ASSET.corridorExit, "朱里先回教室，和臣与由乃留在走廊");
-    await say([["旁白", "她朝楼梯口那边走，脚步比平时快。"]]);
+    showCG(ASSET.corridorExit, OurStory.t("s03.057"));
+    await say([["旁白", OurStory.t("s03.058")]]);
     cg.hidden = true;
 
     setStage("reveal", "railing", { boy: actor("boy", 200, 0, 246), friend: actor("friend", 300, 3, 246) });
     showProp("notebookOpen", 286, 194);
     await say([
-      ["旁白", "走廊里只剩我和由乃。她手里还拿着朱里的本子。"],
-      ["和臣", "她今天走得挺急。"],
-      ["由乃", "嗯。最近都这样。"],
-      ["和臣", "家里有事？"],
-      ["由乃", "不是。"]
+      ["旁白", OurStory.t("s03.059")],
+      ["和臣", OurStory.t("s03.060")],
+      ["由乃", OurStory.t("s03.061")],
+      ["和臣", OurStory.t("s03.062")],
+      ["由乃", OurStory.t("s03.063")]
+    ]);
+    await say([
+      ["旁白", OurStory.t("s03.064")],
+      ["由乃", OurStory.t("s03.065")],
+      ["和臣", OurStory.t("s03.066")],
+      ["由乃", OurStory.t("s03.067")],
+      ["和臣", OurStory.t("s03.068")],
+      ["由乃", OurStory.t("s03.069")]
+    ]);
+    await say([
+      ["和臣", OurStory.t("s03.070")],
+      ["旁白", OurStory.t("s03.071")],
+      ["旁白", OurStory.t("s03.072")]
     ]);
     showProp("notebook", 286, 192);
     await say([
-      ["旁白", "由乃把本子合上，捏着书角停了一下。"],
-      ["由乃", "和臣，上次在楼梯口说的事，你问了吗。"],
-      ["和臣", "还没。"],
-      ["由乃", "那现在记着：二班的宋遥，有没有喜欢的人。"],
-      ["和臣", "……你自己怎么不问。"],
-      ["由乃", "我去问，太像在替谁打听。"]
-    ]);
-    await say([
-      ["和臣", "替谁？"],
-      ["旁白", "由乃没接话。她把本子换到另一只手上。"],
-      ["旁白", "本子摊开的那一页边上，露出半个名字。宋遥。"],
-      ["和臣", "……这是朱里的本子。"],
-      ["由乃", "嗯。所以别让她知道我看过。"]
+      ["和臣", OurStory.t("s03.073")],
+      ["由乃", OurStory.t("s03.074")]
     ]);
     shade.style.opacity = ".24";
-    await regulate("quiet", "本子还在由乃手里。", "她只让我去问，却没说那页名字是什么意思。");
+    await regulate("quiet", OurStory.t("s03.075"), OurStory.t("s03.076"));
     shade.style.opacity = "0";
-    const reply = await choose("由乃在旁边等着。", ["追问是不是朱里", "先不问"]);
+    const reply = await choose(OurStory.t("s03.077"), [OurStory.t("s03.078"), OurStory.t("s03.096")]);
     persist({ disclosureHeard: true, likedPersonKnown: false, disclosureReply: reply === 0 ? "asked" : "silent" });
     if (reply === 0) {
-      await say([["和臣", "是不是朱里？"], ["由乃", "我没说。"], ["旁白", "她把本子递过来。", { friend: 33 }]]);
+      await say([["和臣", OurStory.t("s03.079")], ["由乃", OurStory.t("s03.080")], ["旁白", OurStory.t("s03.081"), { friend: 33 }]]);
     } else {
-      await say([["旁白", "我没有追问。由乃也没有再解释。"], ["旁白", "走了两步，她把本子放到我手里。", { friend: 33 }]]);
+      await say([["旁白", OurStory.t("s03.082")], ["旁白", OurStory.t("s03.083"), { friend: 33 }]]);
     }
     const arrival = moveProp(222, 194, .7);
     await say([
-      ["由乃", "明天帮我还给她。", { friend: 33 }],
-      ["由乃", "还有刚才那件事，你记着就行。"],
-      ["和臣", "……好。"],
-      ["和臣·心声", "本子比看上去沉一点。那一页的名字，我到底该不该去看。"]
+      ["由乃", OurStory.t("s03.084"), { friend: 33 }],
+      ["由乃", OurStory.t("s03.085")],
+      ["和臣", OurStory.t("s03.086")],
+      [OurStory.t("s03.087"), OurStory.t("s03.088")]
     ]);
     await arrival;
-    finish("本子还没还", "由乃只让我去问二班那个人，没说是替谁问。本子在我手里，明天要还给她；那一页的名字，我还没翻。", "../../act6/index.html", "第二天 · 去还本子", { top: true });
+    finish(OurStory.t("s03.089"), OurStory.t("s03.090"), "../../act6/index.html", OurStory.t("s03.091"), { top: true });
   }
 
   function drawActor(person) {
@@ -277,6 +294,8 @@
       return;
     }
     if (!dialog.hidden && ["KeyE", "Enter", "Space"].includes(event.code)) { advance(); return; }
+    if (!end.hidden && !event.repeat && ["KeyE", "Enter"].includes(event.code)
+      && !event.target.closest?.("button")) { next.click(); return; }
     if (!choice.hidden && /^Digit[123]$/.test(event.code)) pick(Number(event.code.slice(-1)) - 1);
   });
   dialog.addEventListener("click", advance);
@@ -286,7 +305,7 @@
       if (window.BGM) BGM.play(baseTrack(), { fade: 1.6 });
       return PHASE_AFTER ? afterDaily() : intro();
     })
-    .catch((error) => { finish("场景未能打开", String(error), "../daily.html", "返回校园日常"); });
+    .catch((error) => { finish(OurStory.t("s03.092"), String(error), "../daily.html", OurStory.t("s03.093")); });
   requestAnimationFrame(frame);
   window.__narrative = {
     get scene() { return scene; },

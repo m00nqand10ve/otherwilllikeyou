@@ -31,10 +31,10 @@
 
   // 每个人各自的限制。都是三班的同学，和臣不参与排班。
   const RULES = [
-    { who: "jurie", notDay: "wed", text: "我周三不行。" },
-    { who: "yuno", notDay: "tue", text: "别把我排周二，求你了。" },
-    { who: "classmateA", onlyDay: "thu", text: "我只有周四有空。" },
-    { who: "classmateB", notTask: "trash", text: "我倒垃圾总是赶不上。" }
+    { who: "jurie", notDay: "wed", text: OurStory.t("s04-roster.001") },
+    { who: "yuno", notDay: "tue", text: OurStory.t("s04-roster.002") },
+    { who: "classmateA", onlyDay: "thu", text: OurStory.t("s04-roster.003") },
+    { who: "classmateB", notTask: "trash", text: OurStory.t("s04-roster.004") }
   ];
 
   D.games.roster = function (host) {
@@ -56,6 +56,7 @@
     let ghost = null;
     let dragging = false;
     let disposed = false;
+    let scheduleChanged = false;
 
     // ------------------------------------------------------------ 画面
 
@@ -215,7 +216,10 @@
 
     /** 返回第一条冲突；没有就返回 null。不判分，只指出哪一条排不下。 */
     function check() {
-      for (const r of RULES) {
+      const rules = scheduleChanged
+        ? RULES.concat({ who: "classmateB", notDay: "thu", text: OurStory.t("s04-roster.005") })
+        : RULES;
+      for (const r of rules) {
         for (const key in grid) {
           if (grid[key] !== r.who) continue;
           const day = key.split(":")[0];
@@ -232,26 +236,26 @@
         for (const task of TASKS) {
           const who = grid[day.id + ":" + task.id];
           if (!who) continue;
-          if (seen[who]) return { who: who, text: "一个人一天只能做一样。", key: day.id + ":" + task.id };
+          if (seen[who]) return { who: who, text: OurStory.t("s04-roster.006"), key: day.id + ":" + task.id };
           seen[who] = true;
         }
       }
 
       for (const person of NAMES) {
         const used = Object.keys(grid).some(function (k) { return grid[k] === person.id; });
-        if (!used) return { who: person.id, text: "我还没被排上。", key: null };
+        if (!used) return { who: person.id, text: OurStory.t("s04-roster.007"), key: null };
       }
 
       for (const day of DAYS) {
         let n = 0;
         for (const task of TASKS) if (grid[day.id + ":" + task.id]) n++;
-        if (n < 2) return { who: "jurie", text: day.name + "至少要有两个人。", key: null };
+        if (n < 2) return { who: "jurie", text: day.name + OurStory.t("s04-roster.008"), key: null };
       }
 
       return null;
     }
 
-    function doCheck() {
+    async function doCheck() {
       if (state !== "arrange") return;
       const bad = check();
       if (bad) {
@@ -262,7 +266,17 @@
           const cell = gridEl.querySelector('[data-key="' + bad.key + '"]');
           if (cell) cell.classList.add("warn");
         }
-        if (tipEl) tipEl.textContent = "她说的是那一条。改完再按一次「这样排」；实在排不出来，也可以「就先这样」。";
+        if (tipEl) tipEl.textContent = OurStory.t("s04-roster.046");
+        return;
+      }
+      if (!scheduleChanged) {
+        scheduleChanged = true;
+        state = "change";
+        await D.lines([[OurStory.t("s04-roster.009"), OurStory.t("s04-roster.010")],
+          [OurStory.t("s04-roster.011"), OurStory.t("s04-roster.012")]]);
+        if (disposed) return;
+        state = "arrange";
+        if (tipEl) tipEl.textContent = OurStory.t("s04-roster.013");
         return;
       }
       state = "done";
@@ -283,20 +297,20 @@
       if (disposed) return;
       D.objective(skipped ? "先这样" : "排好了", "");
       await D.lines(skipped ? [
-        ["和臣", "……我好像排不出来。"],
-        ["朱里", "没关系，先这样吧。"],
-        ["由乃", "反正到时候还能换。"],
-        ["旁白", "她把几格空着的地方用笔圈起来，说回头再补。"]
+        [OurStory.t("s04-roster.014"), OurStory.t("s04-roster.015")],
+        [OurStory.t("s04-roster.016"), OurStory.t("s04-roster.017")],
+        ["由乃", OurStory.t("s04-roster.018")],
+        ["旁白", OurStory.t("s04-roster.019")]
       ] : [
-        ["由乃", "能不能换一天？"],
-        ["朱里", "不能。"],
-        ["由乃", "为什么。"],
-        ["朱里", "你周二不在，周三又不想倒垃圾。"],
-        ["由乃", "……你记得真清楚。"],
-        ["旁白", "她把最后一格压平，往后退了半步。"],
-        ["和臣", "那我先回去了。"],
-        ["朱里", "嗯。谢谢。"],
-        ["旁白", "我贴完手里那几张通知就走了。值日表上没有我的名字。"]
+        ["由乃", OurStory.t("s04-roster.020")],
+        ["朱里", OurStory.t("s04-roster.021")],
+        ["由乃", OurStory.t("s04-roster.022")],
+        ["朱里", OurStory.t("s04-roster.023")],
+        ["由乃", OurStory.t("s04-roster.024")],
+        ["旁白", OurStory.t("s04-roster.025")],
+        ["和臣", OurStory.t("s04-roster.026")],
+        ["朱里", OurStory.t("s04-roster.027")],
+        ["旁白", OurStory.t("s04-roster.028")]
       ]);
       if (disposed) return;
 
@@ -309,33 +323,33 @@
     // ------------------------------------------------------------ 流程
 
     async function run() {
-      D.objective("把四张名字卡摆进格子里", "谁哪天不行，她会提醒你");
+      D.objective(OurStory.t("s04-roster.029"), OurStory.t("s04-roster.030"));
       D.ui.show(panel);
       buildGrid();
       paint();
 
       await D.lines([
-        ["朱里", "你来得正好。帮我把这几张通知贴一下。"],
-        ["和臣", "贴哪儿。"],
-        ["由乃", "右边。别又贴歪了。"],
-        ["朱里", "等一下。值日表还差一张。"],
-        ["由乃", "你们班的值日表，为什么拉我排。"],
-        ["朱里", "因为你也在这个表上。"],
-        ["旁白", "她把四张名字卡摊在公告栏下面的台子上。"],
-        ["朱里", "你只负责按我们说的摆。别的不算你的。"],
-        ["和臣", "……好。"]
+        [OurStory.t("s04-roster.031"), OurStory.t("s04-roster.032")],
+        [OurStory.t("s04-roster.033"), OurStory.t("s04-roster.034")],
+        ["由乃", OurStory.t("s04-roster.035")],
+        ["朱里", OurStory.t("s04-roster.036")],
+        ["由乃", OurStory.t("s04-roster.037")],
+        ["朱里", OurStory.t("s04-roster.038")],
+        ["旁白", OurStory.t("s04-roster.039")],
+        ["朱里", OurStory.t("s04-roster.040")],
+        ["和臣", OurStory.t("s04-roster.041")]
       ]);
       if (disposed) return;
 
       state = "arrange";
-      if (tipEl) tipEl.textContent = "点一个名字，再点一个格子。四张名字都要排上，每天至少两个人。";
+      if (tipEl) tipEl.textContent = OurStory.t("s04-roster.042");
     }
 
     // ------------------------------------------------------------ 壳
 
     function start() {
       D.clearReact();
-      host.setChapter("第 3 天 · 午休");
+      host.setChapter(OurStory.t("s04-roster.043"));
       D.hint(null);
       bgKey = "board";
       cast = [
@@ -351,7 +365,7 @@
         grid = Object.create(null);
         D.audio.blip();
         paint();
-        if (tipEl) tipEl.textContent = "都拿回来了。再摆一次也行。";
+        if (tipEl) tipEl.textContent = OurStory.t("s04-roster.044");
       };
 
       run().catch(function (error) {
@@ -409,7 +423,7 @@
 
     return {
       id: "roster",
-      title: "值日表",
+      title: OurStory.t("s04-roster.045"),
       start: start,
       update: update,
       draw: draw,

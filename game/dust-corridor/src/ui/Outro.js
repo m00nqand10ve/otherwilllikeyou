@@ -27,7 +27,7 @@ export class Outro {
     });
   }
 
-  show({ act = '第一幕', title = '结束', note = '手机上的那一局，到此为止。' } = {}) {
+  show({ act = '第一幕', title = OurStory.t("s01-04.outro.002"), note = OurStory.t("s01-04.outro.001") } = {}) {
     this.dom.act.textContent = act;
     this.dom.title.textContent = title;
     this.dom.note.textContent = note;
@@ -43,12 +43,4 @@ export class Outro {
   }
 }
 
-const TEMPLATE = `
-  <div class="inner">
-    <div class="act">第一幕</div>
-    <div class="title">结束</div>
-    <div class="rule"></div>
-    <div class="note"></div>
-    <button type="button">重看这段</button>
-  </div>
-`;
+const TEMPLATE = OurStory.t("s01-04.outro.003");

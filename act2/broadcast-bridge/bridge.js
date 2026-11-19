@@ -17,7 +17,8 @@
     room: "assets/broadcast_room_single_desk.png",
     roomOpen: "assets/broadcast_room_single_desk_open.png",
     boy: "../../assets/characters/boy/v2/boy_sheet_v2.png",
-    girl: "../../assets/characters/girl/v2/girl_sheet_v2.png"
+    girl: "../../assets/characters/girl/v2/girl_sheet_v2.png",
+    president: "../../assets/characters/broadcast-president/president_sheet.png"
   };
   const images = {}, boy = { ...L.boardBoy }, girl = { ...L.boardGirl };
   let scene = "loading", elapsed = 0, last = 0, action = null, lines = [], lineIndex = 0;
@@ -54,7 +55,7 @@
   /** 广播桥开场引用第二幕的主题 + 一句结算评价（§1.5 回响）。旧档没有这个键就只说旧台词。 */
   function readEval() {
     try {
-      const d = JSON.parse(localStorage.getItem("our-story-act2-board-eval-v1") || "null");
+      const d = JSON.parse((globalThis.StorySave || localStorage).getItem("our-story-act2-board-eval-v1") || "null");
       if (!d || !d.themeName) return null;
       const evals = Array.isArray(d.evals) ? d.evals.filter((e) => e && e.text) : [];
       return { theme: d.theme || "", themeName: d.themeName, evals, evalIds: d.evalIds || [] };
@@ -64,30 +65,41 @@
 
   function boardOpeningLines() {
     const base = boardStatus === "done"
-      ? "我们退后一步，看了看刚画好的黑板报。"
-      : "画到这里，我们先把粉笔收好。黑板报还留着，之后可以接着画。";
+      ? OurStory.t("s02-04.001")
+      : OurStory.t("s02-04.002");
     const out = [["旁白", base]];
     if (boardEval && boardEval.evals.length) {
       const e = boardEval.evals[0];
       // 这句评价是朱里当时在黑板前说的，不是玩家说的：引用她自己的话。
       // 评价文本自带句号，引号内先去掉，免得出现「热闹。」。这样的双句号。
       const said = String(e.text).replace(/[。！？!?]$/, "");
-      out.push(["朱里", `${boardEval.themeName}那块板……我当时说「${said}」来着。现在看还是对的。`]);
+      out.push(["朱里", OurStory.t("s02-04.003", { p1: boardEval.themeName, p2: said })]);
     } else if (boardEval) {
-      out.push(["朱里", `${boardEval.themeName}那块板，我记得。`]);
+      out.push(["朱里", OurStory.t("s02-04.004", { p1: boardEval.themeName })]);
     }
     return out;
   }
 
+  /** 走廊交接分镜：稿子交到朱里手里，并交代为什么和臣先去广播室（开门/预热），朱里留下对点歌条。 */
+  function handoffLines() {
+    return [
+      ["社长", OurStory.t("s02-04.005")],
+      ["社长", OurStory.t("s02-04.006")],
+      ["朱里", OurStory.t("s02-04.007")],
+      ["朱里", OurStory.t("s02-04.008")],
+      ["旁白", OurStory.t("s02-04.009")]
+    ];
+  }
+
   function loadPapers() {
     try {
-      const v = parseInt(localStorage.getItem(PAPERS.key), 10);
+      const v = parseInt((globalThis.StorySave || localStorage).getItem(PAPERS.key), 10);
       if (Number.isFinite(v)) return Math.max(0, Math.min(PAPERS.count, v));
     } catch (e) { /* 读不到就按缺省 */ }
     return PAPERS.count;   // 缺省 = 3（按「全接住」的旧体验）
   }
   function savePapers() {
-    try { localStorage.setItem(PAPERS.key, String(papersCaught)); } catch (e) { /* 存不下就算了 */ }
+    try { (globalThis.StorySave || localStorage).setItem(PAPERS.key, String(papersCaught)); } catch (e) { /* 存不下就算了 */ }
   }
 
   /** 三张稿纸先被吹起来，再沿抛物线落到走廊地面（落点由种子决定）。 */
@@ -152,7 +164,7 @@
     papersCaught++;
     savePapers();
     if (hint) {
-      hint.textContent = `接住了 ${papersCaught} / ${PAPERS.count} 张稿纸`;
+      hint.textContent = OurStory.t("s02-04.010", { p1: papersCaught, p2: PAPERS.count });
       setTimeout(() => { if (scene === "corridor") updateControls(); }, 400);
     }
     return best;
@@ -162,14 +174,14 @@
     return new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error(`无法加载 ${src}`));
+      image.onerror = () => reject(new Error(OurStory.t("s02-04.011", { p1: src })));
       image.src = src;
     });
   }
   function loadArtwork() {
     try {
-      const full = localStorage.getItem("our-story-act2-board-preview-v1");
-      const saved = JSON.parse(localStorage.getItem("our-story-act2-board-v2") || "null");
+      const full = (globalThis.StorySave || localStorage).getItem("our-story-act2-board-preview-v1");
+      const saved = JSON.parse((globalThis.StorySave || localStorage).getItem("our-story-act2-board-v2") || "null");
       return loadImage(full || saved?.png || "").catch(() => null);
     } catch { return Promise.resolve(null); }
   }
@@ -185,7 +197,7 @@
   function drawSign() {
     ctx.save();
     ctx.fillStyle = "#5b3025"; ctx.textAlign = "center"; ctx.font = "bold 9px Microsoft YaHei";
-    ctx.fillText("广播室", L.corridor.signX, L.corridor.signY);
+    ctx.fillText(OurStory.t("s02-04.012"), L.corridor.signX, L.corridor.signY);
     ctx.restore();
   }
 
@@ -282,25 +294,32 @@
     controls.hidden = true; dialog.hidden = true; clearInterval(typeTimer); ready.hidden = true; cg.hidden = true;
     shade.style.opacity = "0";
     if (window.BGM) {
-      if (["board", "split", "timecut", "corridor", "corridorOpen"].includes(next)) {
+      if (["board", "split", "timecut", "handoff", "corridor", "corridorOpen"].includes(next)) {
         BGM.play("dusk", { fade: 1.6 });
       } else {
         BGM.crossfade("radio", 1.4);
       }
     }
     if (next === "board") showLines(boardOpeningLines(), () => enter("split"));
+    if (next === "handoff") {
+      boy.x = L.corridor.boyStartX; boy.y = L.corridor.footY;
+      showLines(handoffLines(), () => {
+        shade.style.opacity = "1";
+        setTimeout(() => { if (scene === "handoff") enter("corridor"); }, 380);
+      });
+    }
     if (next === "corridor") {
       boy.x = L.corridor.boyStartX; boy.y = L.corridor.footY;
       papers = []; papersSpawned = false; papersCaught = 0; paperDoneTimer = 0;
-      showLines([["旁白", "最后一节课后，轮到我们做晚间广播。"], ["旁白", "我先过去了。"]], () => { controls.hidden = false; updateControls(); });
+      controls.hidden = false; updateControls();
     }
     if (next === "roomWalk") {
       boy.x = L.room.entryX; boy.y = L.room.footY;
-      showLines([["旁白", "屋里还没有人。我把稿纸放到桌上，朝自己的位置走去。"]], () => { controls.hidden = false; updateControls(); });
+      showLines([["旁白", OurStory.t("s02-04.013")]], () => { controls.hidden = false; updateControls(); });
     }
     if (next === "cg") {
       cg.hidden = false;
-      showLines([["朱里", "你先到了啊。"], ["和臣", "嗯，刚到。"]], () => enter("girlWalk"));
+      showLines([["朱里", OurStory.t("s02-04.014")], ["和臣", OurStory.t("s02-04.015")]], () => enter("girlWalk"));
     }
     if (next === "girlWalk") { girl.x = L.room.girlEntryX; girl.y = L.room.girlFootY; }
     if (next === "girlHandoff") girl.x = L.room.girlStationX;
@@ -316,17 +335,17 @@
       const near = boy.x >= L.corridor.doorReachX;
       const flying = papers.some((p) => !p.caught && !p.gone);
       if (flying && !near) {
-        hint.textContent = `风把稿纸吹散了 —— 走到落点按 E 接（${papersCaught} / ${PAPERS.count}）`;
+        hint.textContent = OurStory.t("s02-04.016", { p1: papersCaught, p2: PAPERS.count });
       } else {
-        hint.textContent = near ? "到了广播室门前。" : "按住 D / → 走向广播室；也可以点“走过去”。";
+        hint.textContent = near ? OurStory.t("s02-04.017") : OurStory.t("s02-04.018");
       }
       walkButton.hidden = near; actButton.hidden = !near;
-      actButton.textContent = "推门进入 E";
+      actButton.textContent = OurStory.t("s02-04.019");
     } else if (scene === "roomWalk") {
       const near = boy.x <= L.room.seatReachX;
-      hint.textContent = near ? "和臣在麦克风前坐下。" : "按住 A / ← 走向左边的座位。";
+      hint.textContent = near ? OurStory.t("s02-04.020") : OurStory.t("s02-04.021");
       walkButton.hidden = near; actButton.hidden = !near;
-      actButton.textContent = "坐下 E";
+      actButton.textContent = OurStory.t("s02-04.022");
     }
   }
   function perform() {
@@ -336,7 +355,7 @@
   function update(dt) {
     elapsed += dt;
     if (scene === "split" && elapsed >= 2.3) enter("timecut");
-    if (scene === "timecut" && elapsed >= 1.6) enter("corridor");
+    if (scene === "timecut" && elapsed >= 1.6) enter("handoff");
     if (scene === "corridor" && dialog.hidden) {
       if (!papersSpawned && boy.x >= PAPERS.triggerX) spawnPapers();
       updatePapers(dt);
@@ -356,7 +375,7 @@
     }
     if (scene === "girlHandoff" && elapsed >= .75) enter("girlSit");
     if (scene === "girlSit" && elapsed >= .8) {
-      showLines([["朱里", "稿子我带来了。那，我们开始吧？"]], () => enter("ready"));
+      showLines([["朱里", OurStory.t("s02-04.023")]], () => enter("ready"));
         scene = "girlWait";
     }
   }
@@ -372,6 +391,15 @@
         drawSprite(images.girl, 13 + (Math.floor(elapsed * 8) % 4), L.boardGirl.x + 84 * t, L.boardGirl.y + 18 * t, 1.18);
       }
       if (scene === "timecut") { ctx.fillStyle = `rgba(22,19,27,${Math.min(1, .5 + elapsed)})`; ctx.fillRect(0, 0, W, H); }
+    } else if (scene === "handoff") {
+      ctx.drawImage(images.corridor, 0, 0, W, H);
+      drawSign();
+      drawSprite(images.president, 2, 122, boy.y, 1.1);
+      drawSprite(images.girl, 2, 177, boy.y, 1.1);
+      // 稿子已经交到朱里手里
+      ctx.fillStyle = "#f7ead7"; ctx.fillRect(163, boy.y - 43, 11, 14);
+      ctx.fillStyle = "#b99d80"; ctx.fillRect(164, boy.y - 40, 7, 1);
+      drawSprite(images.boy, 3, boy.x, boy.y, 1.1);
     } else if (scene === "corridor" || scene === "corridorOpen") {
       ctx.drawImage(scene === "corridorOpen" && elapsed > .2 ? images.corridorOpen : images.corridor, 0, 0, W, H);
       drawSign();
@@ -417,12 +445,19 @@
   broadcastUrl.searchParams.set("back", `../act2/broadcast-bridge/index.html?board=${boardStatus}&resume=ready`);
   document.getElementById("start-broadcast").href = broadcastUrl.href;
 
+  // 开播前怎么排点歌条：只存一个口味标记，第三幕稿子据此换两句词，判定与走向都不动。
+  const prepButtons = document.querySelectorAll("#prep [data-prep]");
+  prepButtons.forEach((b) => b.addEventListener("click", () => {
+    try { (globalThis.StorySave || localStorage).setItem("our-story-act3-broadcast-prep-v1", b.dataset.prep); } catch (e) { /* 存不下就算了 */ }
+    prepButtons.forEach((x) => x.classList.toggle("selected", x === b));
+  }));
+
   Promise.all(Object.entries(sources).map(async ([key, src]) => { images[key] = await loadImage(src); })).then(async () => {
     artwork = await loadArtwork();
     enter(resumeReady ? "ready" : "board");
   }).catch((error) => {
     ready.hidden = false;
-    ready.querySelector("h1").textContent = "场景资源加载失败";
+    ready.querySelector("h1").textContent = OurStory.t("s02-04.024");
     ready.querySelector("p").textContent = error.message;
   });
   requestAnimationFrame(loop);

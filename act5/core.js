@@ -27,16 +27,26 @@
   // 只存「做过什么」，不存「她有多喜欢你」——设计稿第 12.4 节。
   const KEY = "our-story-act5-daily-v1";
   let store = {};
-  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
+  try { store = JSON.parse((globalThis.StorySave || localStorage).getItem(KEY) || "{}") || {}; } catch (e) { store = {}; }
   D.store = store;
   D.persist = function (patch) {
     if (patch) Object.assign(store, patch);
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 无痕模式 */ }
+    try { (globalThis.StorySave || localStorage).setItem(KEY, JSON.stringify(store)); } catch (e) { /* 无痕模式 */ }
   };
   D.wipe = function () {
     store = {};
     D.store = store;
-    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    try { (globalThis.StorySave || localStorage).removeItem(KEY); } catch (e) { /* ignore */ }
+  };
+
+  // 同一份存档续玩用同一组随机序列。清档后第一次进入小游戏时重新生成。
+  D.getDailyDrawSeed = function () {
+    if (!Number.isInteger(store.dailyDrawSeed)) {
+      const value = new Uint32Array(1);
+      global.crypto.getRandomValues(value);
+      D.persist({ dailyDrawSeed: value[0] });
+    }
+    return store.dailyDrawSeed;
   };
 
   // ---------------------------------------------------------------- 资源

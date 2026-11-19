@@ -7,13 +7,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="stage" aria-label="第三幕剧情">
-    <canvas id="scene" width="512" height="288" aria-label="学校走廊与教室"></canvas>
+  <main id="stage" aria-label=OurStory.t("s03.ui.001")>
+    <canvas id="scene" width="512" height="288" aria-label=OurStory.t("s03.ui.002")></canvas>
     <img id="cg" alt="" hidden>
     <div id="emotion" data-kind="encounter" hidden>
-      <img id="blush" src="../../act4/after-broadcast/assets/kazuomi_blush_closeup.png" alt="和臣微微脸红">
+      <img id="blush" src="../../act4/after-broadcast/assets/kazuomi_blush_closeup.png" alt=OurStory.t("s03.ui.003")>
       <div class="emotion-copy"><b id="emotionTitle">怎么突然有点紧张……</b><p id="emotionLine">留意眼前的小事，等心跳缓下来。</p>
-        <canvas id="heartGame" width="640" height="300" aria-label="从胃部向后拉，瞄准对方，把话送出去"></canvas>
+        <canvas id="heartGame" width="640" height="300" aria-label=OurStory.t("s03.ui.004")></canvas>
         <p id="focusMessage" class="focus-message" aria-live="polite">从胃部向后拖，等心跳缓下来时松开。</p>
         <small>鼠标拖拽并松开；也可用方向键调整，空格发射。说错了就再试一次。</small>
       </div>
@@ -27,7 +27,10 @@
       <button id="replay" type="button">重看这一段</button>
     </div></div>
   </main>
-  <script src="../../audio/bgm.js"></script>
+  <script src="../../script/our-story.script.js"></script>
+<script src="../../shared/script-loader.js"></script>
+<script src="../../shared/story-save.js"></script>
+<script src="../../audio/bgm.js"></script>
   <script src="emotion.js"></script>
   <script src="story.js"></script>
 </body>

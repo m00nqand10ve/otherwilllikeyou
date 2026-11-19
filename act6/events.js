@@ -63,22 +63,22 @@
    */
 
   const TIMING_WINDOWS = [
-    { id: "early", name: "刚下课", hint: "人多、声音大", note: "现在过去，可能挤。", action: "走廊里全是人。挤过去，可能被撞一下。" },
-    { id: "middle", name: "课间中段", hint: "人少一些", note: "适合正常说话。", action: "走廊里安静了些，脚步声很清楚。" },
-    { id: "late", name: "快上课了", hint: "走廊变空", note: "再不去就来不及。", action: "快上课了。现在过去，得跑。" }
+    { id: "early", name: "刚下课", hint: OurStory.t("s04-events.001"), note: OurStory.t("s04-events.002"), action: OurStory.t("s04-events.003") },
+    { id: "middle", name: OurStory.t("s04-events.004"), hint: OurStory.t("s04-events.005"), note: OurStory.t("s04-events.006"), action: OurStory.t("s04-events.007") },
+    { id: "late", name: OurStory.t("s04-events.008"), hint: OurStory.t("s04-events.009"), note: OurStory.t("s04-events.010"), action: OurStory.t("s04-events.011") }
   ];
 
   const TIMING_ACTIONS = [
-    { id: "now", name: "现在过去" },
-    { id: "wait", name: "等一会儿" },
-    { id: "friends", name: "先去找朋友" },
-    { id: "giveUp", name: "今天算了" }
+    { id: "now", name: OurStory.t("s04-events.012") },
+    { id: "wait", name: OurStory.t("s04-events.013") },
+    { id: "friends", name: OurStory.t("s04-events.014") },
+    { id: "giveUp", name: OurStory.t("s04-events.015") }
   ];
 
   // 等一次之后面板上留的那句话：不催、不吓人，只说走廊变了。
   const TIMING_WAIT_NOTES = [
-    "走廊里的人散了一些。还有一点时间。",
-    "走廊里只剩几个人了。再等就要打铃。"
+    OurStory.t("s04-events.016"),
+    OurStory.t("s04-events.017")
   ];
 
   let liveTiming = null;
@@ -101,12 +101,12 @@
       panel.id = "mgTiming";
       panel.className = "timing-panel";
       panel.hidden = true;
-      panel.setAttribute("aria-label", "课间时机");
+      panel.setAttribute("aria-label", OurStory.t("s04-events.018"));
       panel.innerHTML =
         '<div class="timing-ticks" id="timingTicks" aria-hidden="true"></div>' +
         '<div class="timing-head">' +
-          '<h3>课间的十分钟</h3>' +
-          '<p class="timing-lead">先选一个时间点，再决定怎么办。选哪个都不会失败。</p>' +
+          OurStory.t("s04-events.019") +
+          OurStory.t("s04-events.020") +
         '</div>' +
         '<div class="timing-slots" id="timingSlots">' +
           TIMING_WINDOWS.map(function (w) {
@@ -119,7 +119,7 @@
             return '<button type="button" data-act="' + a.id + '"><span class="timing-no">' + (i + 1) + '</span>' + a.name + '</button>';
           }).join("") +
         '</div>' +
-        '<p class="timing-keys">数字键 1–3 选时间点，1–4 选行动；← → 换时间点；Esc 退出</p>';
+        OurStory.t("s04-events.021");
 
       const slots = panel.querySelector("#timingSlots");
       const actions = panel.querySelector("#timingActions");
@@ -268,9 +268,9 @@
   // ================================================================ 事件 05 · 信息卡
 
   const COLUMNS = [
-    { id: "heard", name: "听到的", sub: "别人说的", frame: "minigame/ui_clue_frame_seen.png" },
-    { id: "guessed", name: "我猜的", sub: "我自己想的", frame: "minigame/ui_clue_frame_guessed.png" },
-    { id: "unknown", name: "还不知道", sub: "没问到的", frame: "minigame/ui_clue_frame_remembered.png" }
+    { id: "heard", name: "听到的", sub: OurStory.t("s04-events.022"), frame: "minigame/ui_clue_frame_seen.png" },
+    { id: "guessed", name: "我猜的", sub: OurStory.t("s04-events.023"), frame: "minigame/ui_clue_frame_guessed.png" },
+    { id: "unknown", name: OurStory.t("s04-events.024"), sub: OurStory.t("s04-events.025"), frame: "minigame/ui_clue_frame_remembered.png" }
   ];
 
   // 键盘 ← / → 在「未放 → 听到的 → 我猜的 → 还不知道」之间挪。
@@ -278,11 +278,11 @@
 
   /* 一条都没问到时的兜底卡组：和事件 05 原先那段对白说的是同一件事。 */
   const DEFAULT_DECK = [
-    { id: "a_close", truth: "heard", text: "朋友说，宋瑶最近跟 A 走得挺近。", note: "朋友说的，不一定准" },
-    { id: "b_crush", truth: "unknown", text: "宋瑶有没有喜欢的人。", note: "没问到本人" },
-    { id: "g_together", truth: "guessed", text: "他们肯定已经在一起了。" },
-    { id: "g_snub", truth: "guessed", text: "她这两天不出现，是不想见我。" },
-    { id: "g_why", truth: "unknown", text: "由乃为什么让我去问。", note: "没问过她" }
+    { id: "a_close", truth: "heard", text: OurStory.t("s04-events.026"), note: OurStory.t("s04-events.027") },
+    { id: "b_crush", truth: "unknown", text: OurStory.t("s04-events.028"), note: OurStory.t("s04-events.029") },
+    { id: "g_together", truth: "guessed", text: OurStory.t("s04-events.030") },
+    { id: "g_snub", truth: "guessed", text: OurStory.t("s04-events.031") },
+    { id: "g_why", truth: "unknown", text: OurStory.t("s04-events.032"), note: OurStory.t("s04-events.033") }
   ];
 
   /**
@@ -297,18 +297,18 @@
     const heardA = s.bAndAClose === "reported" || s.askedFriendA === "full" || s.askedFriendA === "partial";
     const heardCrush = !!s.bHasCrush;
     // 这条也可能是朋友乙说的：没问过甲时不要把话安到甲头上（只改标注，不改判定）。
-    const heardASource = s.askedFriendA === "full" || s.askedFriendA === "partial" ? "朋友甲说的" : "朋友说的";
+    const witnessed = s.askedFriendA === "full" || s.askedFriendA === "partial";
 
     return [
       heardA
-        ? { id: "a_close", truth: "heard", text: "宋瑶最近跟 A 走得挺近。", note: heardASource + "，不一定准" }
-        : { id: "a_close", truth: "unknown", text: "宋瑶跟 A 到底什么关系。", note: "没问到本人" },
+        ? { id: "a_close", truth: "heard", text: witnessed ? OurStory.t("s04-events.034") : OurStory.t("s04-events.035"), note: witnessed ? OurStory.t("s04-events.036") : OurStory.t("s04-events.037") }
+        : { id: "a_close", truth: "unknown", text: OurStory.t("s04-events.038"), note: OurStory.t("s04-events.039") },
       heardCrush
-        ? { id: "b_crush", truth: "heard", text: "宋瑶可能有喜欢的人。", note: "朋友说的，不一定准" }
-        : { id: "b_crush", truth: "unknown", text: "宋瑶有没有喜欢的人。", note: "也没问到本人" },
-      { id: "g_together", truth: "guessed", text: "他们肯定已经在一起了。" },
-      { id: "g_snub", truth: "guessed", text: "她这两天不出现，是不想见我。" },
-      { id: "g_why", truth: "unknown", text: "由乃为什么让我去问。", note: "没问过她" }
+        ? { id: "b_crush", truth: "heard", text: OurStory.t("s04-events.040"), note: OurStory.t("s04-events.041") }
+        : { id: "b_crush", truth: "unknown", text: OurStory.t("s04-events.042"), note: OurStory.t("s04-events.043") },
+      { id: "g_together", truth: "guessed", text: OurStory.t("s04-events.044") },
+      { id: "g_snub", truth: "guessed", text: OurStory.t("s04-events.045") },
+      { id: "g_why", truth: "unknown", text: OurStory.t("s04-events.046"), note: OurStory.t("s04-events.047") }
     ];
   }
 
@@ -353,24 +353,24 @@
       panel.id = "mgCards";
       panel.className = "cards-panel";
       panel.hidden = true;
-      panel.setAttribute("aria-label", "信息卡分类");
+      panel.setAttribute("aria-label", OurStory.t("s04-events.048"));
       panel.innerHTML =
         '<div class="cards-head">' +
-          '<h3>听来的，与猜到的</h3>' +
-          '<p class="cards-lead">把五张卡放进它们该在的地方。放错了不重来，也没有分数。</p>' +
+          OurStory.t("s04-events.049") +
+          OurStory.t("s04-events.050") +
         '</div>' +
         '<div class="cards-bank-wrap" data-col="bank">' +
-          '<span class="bank-label">还没放的</span>' +
+          OurStory.t("s04-events.051") +
           '<div class="cards-bank" id="cardsBank"></div>' +
         '</div>' +
         '<div class="cards-cols" id="cardsCols"></div>' +
         '<div class="cards-foot">' +
-          '<span id="cardsCount">还有 5 张没放</span>' +
-          '<button id="cardsDone" type="button" disabled>就这样</button>' +
-          '<button id="cardsSilent" type="button">其实，我没问到</button>' +
-          '<button id="cardsReset" type="button">全部拿回</button>' +
+          OurStory.t("s04-events.052") +
+          OurStory.t("s04-events.053") +
+          OurStory.t("s04-events.054") +
+          OurStory.t("s04-events.055") +
         '</div>' +
-        '<p class="cards-keys">拖动卡片，或 Tab 选卡后按 1 / 2 / 3；← → 换栏，Esc 退出</p>';
+        OurStory.t("s04-events.056");
 
       const bank = panel.querySelector("#cardsBank");
       const cols = panel.querySelector("#cardsCols");
@@ -437,9 +437,9 @@
           card.node.classList.toggle("picked", picked === card.id);
           card.node.classList.toggle("in-focus", focused === card.id);
           card.node.classList.toggle("placed", col !== "bank");
-          card.node.setAttribute("aria-label", card.text + "，" + (col === "bank" ? "还没放" : "放在" + columnName(col)));
+          card.node.setAttribute("aria-label", card.text + "，" + (col === "bank" ? OurStory.t("s04-events.112") : OurStory.t("s04-events.113") + columnName(col)));
         });
-        countEl.textContent = left ? "还有 " + left + " 张没放" : "五张都放好了";
+        countEl.textContent = left ? OurStory.t("s04-events.114") + left + OurStory.t("s04-events.057") : OurStory.t("s04-events.058");
         doneBtn.disabled = left > 0;
         COLUMNS.forEach(function (col) {
           const box = cols.querySelector('.cards-col[data-col="' + col.id + '"]');
@@ -677,31 +677,31 @@
    */
 
   const BULLETIN_SLOTS = [
-    { id: "title", name: "标题", sub: "上方居中" },
-    { id: "photo", name: "照片", sub: "左中" },
+    { id: "title", name: OurStory.t("s04-events.115"), sub: OurStory.t("s04-events.059") },
+    { id: "photo", name: OurStory.t("s04-events.116"), sub: OurStory.t("s04-events.117") },
     { id: "time", name: "时间", sub: "右中上" },
-    { id: "join", name: "参加方式", sub: "右中下" }
+    { id: "join", name: OurStory.t("s04-events.060"), sub: "右中下" }
   ];
 
   const BULLETIN_ITEMS = [
-    { id: "title", slot: "title", kind: "title", text: "秋季活动" },
-    { id: "photo", slot: "photo", kind: "photo", text: "活动照片", src: "minigame/act6/prop_activity_photo.png" },
-    { id: "time", slot: "time", kind: "card", text: "周五放学后 · 楼前空地" },
-    { id: "join", slot: "join", kind: "card", text: "想参加的直接来" }
+    { id: "title", slot: "title", kind: "title", text: OurStory.t("s04-events.061") },
+    { id: "photo", slot: "photo", kind: "photo", text: OurStory.t("s04-events.062"), src: "minigame/act6/prop_activity_photo.png" },
+    { id: "time", slot: "time", kind: "card", text: OurStory.t("s04-events.063") },
+    { id: "join", slot: "join", kind: "card", text: OurStory.t("s04-events.064") }
   ];
 
   const BULLETIN_PRAISE = {
-    title: ["朱里", "标题正了。"],
-    photo: ["朱里", "照片压着角就行。"],
-    time: ["由乃", "时间放右上。"],
-    join: ["由乃", "参加方式写这儿。"]
+    title: ["朱里", OurStory.t("s04-events.065")],
+    photo: ["朱里", OurStory.t("s04-events.066")],
+    time: ["由乃", OurStory.t("s04-events.067")],
+    join: ["由乃", OurStory.t("s04-events.068")]
   };
 
   const BULLETIN_WRONG = {
-    title: ["朱里", "标题再往上一点，别压到照片。"],
-    photo: ["朱里", "照片放左边，压着角也行。"],
-    time: ["由乃", "这张是时间，不是参加方式。"],
-    join: ["由乃", "参加方式写在最下面那格。"]
+    title: ["朱里", OurStory.t("s04-events.069")],
+    photo: ["朱里", OurStory.t("s04-events.070")],
+    time: ["由乃", OurStory.t("s04-events.071")],
+    join: ["由乃", OurStory.t("s04-events.072")]
   };
 
   /** 事件 04 的短反应写在面板自己身上：这一场不是小游戏，全局 #mgReact 是收起的。 */
@@ -734,11 +734,11 @@
       panel.id = "mgBulletin";
       panel.className = "bulletin-panel";
       panel.hidden = true;
-      panel.setAttribute("aria-label", "公告栏布置");
+      panel.setAttribute("aria-label", OurStory.t("s04-events.073"));
       panel.innerHTML =
         '<div class="bulletin-head">' +
-          '<h3>公告栏</h3>' +
-          '<p class="bulletin-lead">四样材料，四个虚线里。放错了只会有人说一句，不用重来。</p>' +
+          OurStory.t("s04-events.074") +
+          OurStory.t("s04-events.075") +
           '<p class="bulletin-say" id="bulletinSay" aria-live="polite"></p>' +
         '</div>' +
         '<div class="bulletin-board" id="bulletinBoard">' +
@@ -749,22 +749,22 @@
           // 板边的错带只在真的传丢过物品时才建；没玩过传话，DOM 里也没有这个人。
           (joke === "items" ? (
             '<div class="bulletin-joke" id="bulletinJoke" hidden>' +
-              '<img class="joke-friend" alt="朋友甲" src="' + asset("characters/act6/friend_a_idle_down.png") + '">' +
-              '<div class="joke-items"><span class="joke-scissors">剪刀</span>' +
-              '<img class="joke-water" alt="" src="' + asset("minigame/prop_cup.png") + '"><span>水</span></div>' +
-              '<p>……拿错了？</p>' +
+              OurStory.t("s04-events.076") + asset("characters/act6/friend_a_idle_down.png") + '">' +
+              OurStory.t("s04-events.077") +
+              '<img class="joke-water" alt="" src="' + asset("minigame/prop_cup.png") + OurStory.t("s04-events.078") +
+              OurStory.t("s04-events.079") +
             '</div>'
           ) : "") +
         '</div>' +
         '<div class="bulletin-tray">' +
-          '<span class="tray-label">还没放的材料</span>' +
+          OurStory.t("s04-events.080") +
           '<div class="tray-items" id="bulletinItems"></div>' +
         '</div>' +
         '<div class="bulletin-foot">' +
-          '<span id="bulletinCount">还有 4 样没放</span>' +
-          '<button id="bulletinDone" type="button" hidden>就这样</button>' +
+          OurStory.t("s04-events.081") +
+          OurStory.t("s04-events.082") +
         '</div>' +
-        '<p class="bulletin-tip">拖动材料，或者先点材料再点虚线；Tab 选材料，1–4 放进那一格，Enter 放进当前格。Esc 退出</p>';
+        OurStory.t("s04-events.083");
 
       const board = panel.querySelector("#bulletinBoard");
       const tray = panel.querySelector("#bulletinItems");
@@ -799,7 +799,7 @@
         } else {
           node.append(el("span", "bi-card-text", item.text));
         }
-        node.setAttribute("aria-label", item.text + "，还没放");
+        node.setAttribute("aria-label", item.text + OurStory.t("s04-events.084"));
         node.addEventListener("click", guard(function () { pick(item.id); }));
         node.addEventListener("keydown", guard(function (event) {
           if (event.key !== " " && event.key !== "Spacebar") return;
@@ -837,7 +837,7 @@
 
       function paint() {
         const left = BULLETIN_ITEMS.filter(function (i) { return !placements[i.id]; }).length;
-        countEl.textContent = left ? "还有 " + left + " 样没放" : "四样都放好了";
+        countEl.textContent = left ? OurStory.t("s04-events.118") + left + OurStory.t("s04-events.085") : OurStory.t("s04-events.086");
         doneBtn.hidden = left > 0;
         BULLETIN_SLOTS.forEach(function (s, i) {
           slotNodes[s.id].classList.toggle("cursor", i === cursor);
@@ -888,6 +888,7 @@
       function complete() {
         board.classList.add("done");
         doneBtn.hidden = false;
+        speak(["朱里", OurStory.t("s04-events.119")], 2800);
         try { D.audio && D.audio.right && D.audio.right(); } catch (error) { /* 同上 */ }
         clearTimeout(doneTimer);
         // 放完不用一直盯着：过一会儿自己收，也可以点「就这样」。
@@ -1028,7 +1029,7 @@
               break;
             }
           }
-          speak(["由乃", "我帮你放右边。"], 1500);
+          speak(["由乃", OurStory.t("s04-events.087")], 1500);
         }, 500);
       }
 
@@ -1039,7 +1040,7 @@
         jokeShown = true;
         jokeEl.hidden = false;
         requestAnimationFrame(function () { jokeEl.classList.add("show"); });
-        speak(["朋友甲", "我是不是……拿错了。"], 1900);
+        speak(["朋友甲", OurStory.t("s04-events.120")], 1900);
       }
 
       // ------------------------------------------------------------ 收尾
@@ -1113,27 +1114,27 @@
   const MEMORY_SEGMENTS = [
     {
       id: "meet",
-      label: "第一段 · 第一次相遇",
-      when: "周五 · 傍晚 · 记忆",
+      label: OurStory.t("s04-events.088"),
+      when: OurStory.t("s04-events.089"),
       bg: "scenes/cg_doorway.png",
-      past: [["旁白", "那天她站在门口，邀请我一起玩。"]],
-      later: [["旁白", "后来我才知道，在那之前，她已经在喜欢一个人了。"], ["旁白", "但那天她什么也没说。我也不知道。"]]
+      past: [["旁白", OurStory.t("s04-events.090")]],
+      later: [["旁白", OurStory.t("s04-events.091")], ["旁白", OurStory.t("s04-events.092")]]
     },
     {
       id: "door",
-      label: "第二段 · 四班门口",
-      when: "周五 · 傍晚 · 记忆",
+      label: OurStory.t("s04-events.093"),
+      when: OurStory.t("s04-events.094"),
       bg: "scenes/cg_doorway_wave_v2_512.png",
-      past: [["旁白", "她来找我，只是普通地打了个招呼。"]],
-      later: [["旁白", "在我认识她以前，她已经有自己的故事。"], ["旁白", "那些故事里没有我。"]]
+      past: [["旁白", OurStory.t("s04-events.095")]],
+      later: [["旁白", OurStory.t("s04-events.096")], ["旁白", OurStory.t("s04-events.097")]]
     },
     {
       id: "corridor",
-      label: "第三段 · 走廊",
-      when: "周五 · 傍晚 · 走廊",
+      label: OurStory.t("s04-events.098"),
+      when: OurStory.t("s04-events.099"),
       bg: "scenes/act6/school_corridor_door_dusk_512.png",
-      past: [["旁白", "走廊里没有人。"], ["旁白", "护栏边的光已经淡了。"]],
-      later: [["旁白", "我没有因此觉得她离我更远。"], ["旁白", "只是第一次意识到，我认识的她，不是她的全部。"]]
+      past: [["旁白", OurStory.t("s04-events.100")], ["旁白", OurStory.t("s04-events.101")]],
+      later: [["旁白", OurStory.t("s04-events.102")], ["旁白", OurStory.t("s04-events.103")]]
     }
   ];
 
@@ -1160,12 +1161,12 @@
         '<span class="memory-dots" id="memoryDots"></span></div>' +
         '<div class="memory-caption" id="memoryCaption"></div>' +
         '<div class="memory-control">' +
-          '<span>那时</span>' +
-          '<input id="memoryRange" type="range" min="0" max="100" step="1" value="0" aria-label="记忆滑块，从那时滑到后来">' +
-          '<span>后来</span>' +
+          OurStory.t("s04-events.104") +
+          OurStory.t("s04-events.105") +
+          OurStory.t("s04-events.106") +
         '</div>' +
-        '<p class="memory-note" id="memoryNote">拖动滑块，从那时滑到后来。</p>' +
-        '<button id="memoryNext" type="button" hidden>继续</button>';
+        OurStory.t("s04-events.107") +
+        OurStory.t("s04-events.108");
 
       const range = panel.querySelector("#memoryRange");
       const caption = panel.querySelector("#memoryCaption");
@@ -1215,10 +1216,10 @@
           dotsEl.append(el("i", i < index ? "done" : i === index ? "now" : ""));
         });
         nextBtn.hidden = true;
-        noteEl.textContent = "拖动滑块：左边是那时，右边是后来。拖回去可以再读一次。";
+        noteEl.textContent = OurStory.t("s04-events.109");
         renderCaption(true);
         const a = api();
-        if (a) a.scene("原来在那之前", seg.when, seg.bg);
+        if (a) a.scene(OurStory.t("s04-events.110"), seg.when, seg.bg);
       }
 
       function onInput() {
@@ -1227,10 +1228,23 @@
         if (value >= READY_AT && !unlocked) {
           unlocked = true;
           nextBtn.hidden = false;
-          noteEl.textContent = "可以继续，也可以拖回左边再读一次。";
+          noteEl.textContent = OurStory.t("s04-events.111");
           blip();
         }
         renderCaption();
+      }
+
+      // 触屏上也能直接对照两端，滑块仍可停在中间读过渡。
+      const control = range.parentElement;
+      for (const [label, target] of [[OurStory.t("s04-events.121"), 0], [OurStory.t("s04-events.122"), 100]]) {
+        const button = el("button", "memory-endpoint", label);
+        button.type = "button";
+        button.addEventListener("click", function () {
+          range.value = String(target);
+          onInput();
+        });
+        const endpoint = target === 0 ? control.firstElementChild : control.lastElementChild;
+        endpoint.replaceWith(button);
       }
 
       async function next() {

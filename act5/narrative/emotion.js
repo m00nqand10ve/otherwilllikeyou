@@ -2,9 +2,9 @@
 (function (global) {
   "use strict";
   const WORDS = {
-    encounter: { good: "刚才……你说什么？", bad: ["啊，没事。", "我、我不是那个意思！"] },
-    familiar: { good: "嗯，我在听。", bad: ["天气……挺好的。", "没、没有。"] },
-    quiet: { good: "……你说的，我听见了。", bad: ["算了。", "我不知道。"] }
+    encounter: { good: OurStory.t("s03.emotion.001"), bad: [OurStory.t("s03.emotion.002"), OurStory.t("s03.emotion.003")] },
+    familiar: { good: OurStory.t("s03.emotion.004"), bad: [OurStory.t("s03.emotion.005"), OurStory.t("s03.emotion.006")] },
+    quiet: { good: OurStory.t("s03.emotion.007"), bad: [OurStory.t("s03.emotion.008"), OurStory.t("s03.emotion.009")] }
   };
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
@@ -62,7 +62,7 @@
       this.dragging = false;
       this.flight = null;
       this.pull = { x: 190, y: 153 };
-      this.message.textContent = this.attempts ? "没关系。再拉一次，这回慢一点。" : "抓住胃部，向左拉。心跳放慢时松开。";
+      this.message.textContent = this.attempts ? OurStory.t("s03.emotion.010") : OurStory.t("s03.emotion.011");
       this.draw();
     }
     point(e) {
@@ -104,14 +104,14 @@
       this.unlock();
       const dx = 190-this.pull.x, dy = 153-this.pull.y;
       const power = Math.hypot(dx,dy);
-      if (power < 18) { this.message.textContent = "话还卡在喉咙里。再向后拉一点。"; return; }
+      if (power < 18) { this.message.textContent = OurStory.t("s03.emotion.012"); return; }
       const easy = Math.min(this.attempts,5);
       const angle = Math.abs(Math.atan2(dy,dx));
       const rhythm = Math.sin(this.phase);
       const good = dx > 0 && power >= 52-easy*8 && power <= 113+easy*12 && angle <= .20+easy*.09 && rhythm <= -.10+easy*.18;
-      const reason = dx <= 0 || angle > .20+easy*.09 ? "方向偏了" : power > 113+easy*12 ? "太用力了" : power < 52-easy*8 ? "力气太轻了" : "心跳抢先了一拍";
+      const reason = dx <= 0 || angle > .20+easy*.09 ? OurStory.t("s03.emotion.013") : power > 113+easy*12 ? OurStory.t("s03.emotion.014") : power < 52-easy*8 ? OurStory.t("s03.emotion.015") : OurStory.t("s03.emotion.016");
       this.flight = { t:0, dx, dy, good, reason, text:good ? WORDS[this.kind].good : WORDS[this.kind].bad[this.attempts%2] };
-      this.message.textContent = good ? "这句话，终于往她那边去了。" : `${reason}，话飞了出去……`;
+      this.message.textContent = good ? OurStory.t("s03.emotion.017") : OurStory.t("s03.emotion.018", { p1: reason });
     }
     update(dt) {
       if (!this.active) return;
@@ -122,7 +122,7 @@
         this.flight.t = Math.min(1, this.flight.t + dt*1.7);
         if (this.flight.t >= 1 && !this.timer) {
           const result = this.flight;
-          this.message.textContent = result.good ? `“${result.text}”` : `“${result.text}”——不是想说的那句。`;
+          this.message.textContent = result.good ? `“${result.text}”` : OurStory.t("s03.emotion.019", { p1: result.text });
           this.timer = global.setTimeout(() => {
             this.timer = null;
             if (result.good) this.finish();
@@ -145,17 +145,17 @@
       c.strokeRect(530-radius/2,153-radius/2,radius,radius);
       pixel(532,143,7,20,"#f3d9b7"); pixel(525,150,20,7,"#f3d9b7");
       c.font="18px Microsoft YaHei"; c.textAlign="center"; c.fillStyle="#fff0dc";
-      c.fillText("想说的话",538,108);
+      c.fillText(OurStory.t("s03.emotion.020"),538,108);
       c.fillStyle=this.kind==="quiet"?"#99b8ce":"#dc8c88";
       c.beginPath();c.arc(190,153,31+pulse*8,0,Math.PI*2);c.fill();
       c.fillStyle="#f4d2bb";c.beginPath();c.arc(190,153,24,0,Math.PI*2);c.fill();
-      c.fillStyle="#3b2e3b";c.font="15px Microsoft YaHei";c.fillText("胃",190,159);
+      c.fillStyle="#3b2e3b";c.font="15px Microsoft YaHei";c.fillText(OurStory.t("s03.emotion.021"),190,159);
       c.strokeStyle="#ffdaaf";c.lineWidth=3;c.beginPath();c.moveTo(190,153);c.lineTo(this.pull.x,this.pull.y);c.stroke();
       c.fillStyle="#ffdaa9";c.beginPath();c.arc(this.pull.x,this.pull.y,9,0,Math.PI*2);c.fill();
-      c.fillStyle="#f6e4d0";c.font="14px Microsoft YaHei";c.fillText("← 向后拉",175,223);
+      c.fillStyle="#f6e4d0";c.font="14px Microsoft YaHei";c.fillText(OurStory.t("s03.emotion.022"),175,223);
       pixel(276,262,180,7,"#725561");
       pixel(276,262,180*pulse,7,"#e5ab9c");
-      c.fillText("心跳",245,270);
+      c.fillText(OurStory.t("s03.emotion.023"),245,270);
       if(this.flight) {
         const f=this.flight, t=f.t, x=190+340*t, y=153-f.dy*t+(f.good?0:70*t*t);
         c.fillStyle=f.good?"#fff0d8":"#f0aba7";c.font="bold 18px Microsoft YaHei";

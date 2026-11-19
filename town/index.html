@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我们的故事 · 小镇</title>
+<link rel="stylesheet" href="town.css">
+</head>
+<body>
+<main id="stage" aria-label="小镇">
+  <div id="scenery"></div>
+  <div id="actors"></div>
+  <header id="date"></header>
+  <div id="guide"></div>
+  <button id="interact" type="button" hidden></button>
+  <section id="dialog" hidden aria-live="polite">
+    <b id="speaker"></b><p id="line"></p>
+    <div id="actions"></div>
+  </section>
+  <div id="pad" aria-label="移动">
+    <button type="button" data-key="ArrowUp" aria-label="向上">↑</button>
+    <button type="button" data-key="ArrowLeft" aria-label="向左">←</button>
+    <button type="button" data-key="ArrowDown" aria-label="向下">↓</button>
+    <button type="button" data-key="ArrowRight" aria-label="向右">→</button>
+  </div>
+</main>
+<script src="../script/our-story.script.js"></script>
+<script src="../shared/script-loader.js"></script>
+<script src="../shared/story-save.js"></script>
+<script src="../audio/bgm.js"></script>
+<script src="game-kit.js"></script>
+<script src="pond-game.js"></script>
+<script src="radio-game.js"></script>
+<script src="chalk-game.js"></script>
+<script src="weekend.js"></script>
+<script src="town.js"></script>
+</body>
+</html>

@@ -14,7 +14,8 @@ export class PromptCoach {
       const turn = wrap(player.yaw - call.yaw);
       const followed = call.side ? turn * call.side >= 0.35 : Math.abs(turn) >= 0.7;
       if (followed || call.remaining <= 0) {
-        story.enqueue([{ speaker: '朱里', text: followed ? '对，就是那儿。' : '……算了，你自己打吧。' }],
+        const replyId = followed ? "s01-04.coach.002" : "s01-04.coach.003";
+        story.enqueue([{ speaker: OurStory.who(replyId), text: OurStory.t(replyId) }],
           { key: 'coach-reply', mode: 'PLAYER', ttl: 5 });
         this.pending = null;
       }
@@ -29,10 +30,11 @@ export class PromptCoach {
     const back = Math.abs(angle) > 2.1;
     const side = back ? 0 : Math.sign(angle);
     const kind = back ? 'LOOK_BACK' : side > 0 ? 'LOOK_LEFT' : 'LOOK_RIGHT';
-    const text = back ? '后面！' : side > 0 ? '左边！' : '右边！';
+    const callId = back ? "s01-04.coach.004" : side > 0 ? "s01-04.coach.005" : "s01-04.coach.006";
+    const text = OurStory.t(callId);
     const call = { side, started: false, remaining: 1.5, yaw: player.yaw, expires: story.clock + 8 };
     this.pending = call;
-    const queued = story.enqueue([{ speaker: '朱里', text, onShow: () => {
+    const queued = story.enqueue([{ speaker: OurStory.who(callId), text, onShow: () => {
       if (this.pending !== call) return;
       call.started = true;
       call.yaw = player.yaw;

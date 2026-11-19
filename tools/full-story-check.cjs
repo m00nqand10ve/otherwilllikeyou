@@ -1,10 +1,11 @@
 /**
  * 全流程入口的衔接检查。
  *
- * 只查三件容易断掉的事：
+ * 检查容易断掉的入口和衔接：
  *   1. 根目录 index.html 是一个真正的开始页，能从第一幕一路播到最新；
  *   2. 「开始完整故事」会清掉各幕存档，避免校园日常跳过已经做过的日期；
  *   3. 「继续上次」按本机进度指向校园日常 / 收尾 / 第四幕，收尾的「去还本子」能跳出 storyframe。
+ *   4. 选章从该幕开头播放，跨页面沿用临时存档，回到主线时恢复原有进度。
  *
  * 各幕自己的玩法由 act5/tools/check.cjs、act5/narrative/tools/check.cjs 和
  * game/dust-corridor/tools/story-chain-check.mjs 检查；这里只验接缝。
@@ -104,14 +105,57 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
       fail("第四幕进行中，按钮没有写第四幕的标题");
     }
 
+    const chapters = page.getByRole("navigation", { name: "选择章节" });
+    const targets = [
+      ["第一幕", /prototype\.html$/],
+      ["第二幕", /school-preview\.html$/],
+      ["第三幕", /act5\/narrative\/index\.html$/],
+      ["第四幕", /act6\/index\.html$/]
+    ];
+    if (await chapters.getByRole("link").count() !== targets.length) fail("选章入口数量不对");
+    for (const [label, url] of targets) {
+      await page.goto(indexUrl);
+      await chapters.getByRole("link", { name: new RegExp(label) }).click();
+      await page.waitForURL(url);
+      if (await page.evaluate(() => StorySave.getItem("our-story-act6-v1")) !== null) {
+        fail(`${label}选章入口读取了主存档`);
+      }
+      if (label === "第一幕") {
+        await page.evaluate((src) => { document.getElementById("storyframe").src = src; }, "school-preview.html?start=1");
+        const frame = page.frames().find((entry) => /school-preview\.html/.test(entry.url()));
+        const school = frame || await page.waitForEvent("framenavigated", (entry) => /school-preview\.html/.test(entry.url()));
+        await school.waitForFunction(() => !!window.StorySave);
+        if (await school.evaluate(() => StorySave.getItem("our-story-act6-v1")) !== null) {
+          fail("从第一幕进入学校时读取了主存档");
+        }
+      }
+      if (label === "第三幕" && (await page.evaluate(() => window.__narrative.save.disclosureHeard))) {
+        fail("第三幕选章跳过了收尾前的剧情");
+      }
+    }
+    if (await page.evaluate(() => window.__act6.state.event) !== 0) fail("第四幕选章没有从开头进入");
+    await page.evaluate(() => window.__act6.startAt(1));
+    await page.waitForFunction(() => window.__act6?.state.event === 1);
+    await page.goto(pathToFileURL(path.join(ROOT, "act5/daily.html")).href);
+    const replayProgress = await page.evaluate(() => ({
+      replay: JSON.parse(StorySave.getItem("our-story-act6-v1"))?.event,
+      main: JSON.parse(localStorage.getItem("our-story-act6-v1"))?.event
+    }));
+    if (replayProgress.replay !== 1 || replayProgress.main !== 3) fail("跨页后选章和主存档没有保持独立");
+    await page.goto(indexUrl);
+    await page.click("#resume");
+    await page.waitForFunction(() => !!window.__act6);
+    if (await page.evaluate(() => window.__act6.state.event) !== 3) fail("退出选章后没有恢复第四幕原进度");
+
     // 接缝的静态检查
     const narrative = read("act5/narrative/story.js");
-    if (!narrative.includes('"../../act6/index.html", "第二天 · 去还本子"')) {
+    if (!narrative.includes('"../../act6/index.html", OurStory.t("s03.091")')) {
       fail("第三幕收尾没有接到第四幕");
     }
     if (!narrative.includes("{ top: true }")) fail("收尾的第四幕入口没有指定跳出 storyframe");
     if (!fs.existsSync(path.join(ROOT, "act6/index.html"))) fail("第四幕入口 act6/index.html 不存在");
-    if (!read("act4/after-broadcast/index.html").includes("../../act5/narrative/index.html")) {
+    if (!read("act4/after-broadcast/index.html").includes("../../town/index.html?scene=broadcast")
+      || !read("town/town.js").includes("../act5/narrative/index.html")) {
       fail("第四幕没有接入第三幕剧情");
     }
     if (!read("act5/daily.html").includes("narrative/index.html?phase=after")) {

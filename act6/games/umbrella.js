@@ -13,8 +13,10 @@
   D.games = D.games || {};
 
   const ROUTES = {
-    near: { label: "近路", duration: 15, drops: 110, windGap: [3.2, 5.0], tip: "近路：人多，雨大，快一点" },
-    far: { label: "远路", duration: 22, drops: 72, windGap: [5.5, 7.5], tip: "远路：安静，雨小，慢一点" }
+    near: { duration: 43, drops: 110, windGap: [3.2, 5.0],
+      sections: [OurStory.t("s04-umbrella.001"), OurStory.t("s04-umbrella.002"), OurStory.t("s04-umbrella.003"), OurStory.t("s04-umbrella.004"), OurStory.t("s04-umbrella.005")] },
+    far: { duration: 52, drops: 72, windGap: [5.5, 7.5],
+      sections: [OurStory.t("s04-umbrella.006"), OurStory.t("s04-umbrella.007"), "屋檐下", OurStory.t("s04-umbrella.008"), OurStory.t("s04-umbrella.009")] }
   };
 
   D.games.umbrella = function (host) {
@@ -38,6 +40,14 @@
     let disposed = false;
     let barks = 0;
     let nextBark = 5;
+    let slow = false;
+    let handedOver = false;
+    let slowTime = 0;
+    let stretch = -1;
+    const paceBtn = D.ui.el("button", "umb-pace", OurStory.t("s04-umbrella.010"));
+    paceBtn.type = "button";
+    paceBtn.setAttribute("aria-pressed", "false");
+    paceBtn.onclick = togglePace;
     const drops = [];
     const splashes = [];
 
@@ -85,17 +95,19 @@
           dir: 1, face: "right", moving: walk, phase: 0.9
         };
         const boy = {
-          key: "boy", x: SPOT.three.outsider, y: SPOT.three.feet,
+          key: "boy", x: SPOT.three.outsider + (!slow && (stretch === 1 || stretch === 3) ? 10 : 0), y: SPOT.three.feet,
           dir: 1, face: "right", moving: walk, phase: 0
         };
         return { holder: holder, companions: [friend, boy], all: [friend, boy, holder] };
       }
+      const kind = handedOver ? "girl" : "boy";
       const holder = {
-        key: HOLDERS.boy.key, umb: "boy", x: SPOT.two.holder, y: SPOT.two.feet,
+        key: HOLDERS[kind].key, umb: kind, x: SPOT.two.holder, y: SPOT.two.feet,
         dir: 1, face: "right", moving: walk, phase: 0
       };
       const mate = {
-        key: partner === "jurie" ? "girl" : "friend", x: SPOT.two.partner, y: SPOT.two.feet,
+        key: handedOver ? "boy" : partner === "jurie" ? "girl" : "friend",
+        x: SPOT.two.partner + (!slow && (stretch === 1 || stretch === 3) ? 10 : 0), y: SPOT.two.feet,
         dir: 1, face: "right", moving: walk, phase: 0.5
       };
       return { holder: holder, companions: [mate], all: [mate, holder] };
@@ -249,6 +261,14 @@
       ctx.fillStyle = "rgba(24,30,54,.46)";
       ctx.fillRect(0, 0, D.W, D.H);
 
+      if (state === "walk" && route === "near" && (stretch === 1 || stretch === 3)) {
+        const x = Math.round(490 - (walked * 510 % 185));
+        ctx.fillStyle = "rgba(106,142,172,.46)";
+        ctx.fillRect(x - 27, 262, 54, 3);
+        ctx.fillRect(x - 19, 259, 39, 8);
+        ctx.fillStyle = "rgba(177,210,222,.36)";
+        ctx.fillRect(x - 15, 261, 24, 1);
+      }
       // 走路时地面轻微横移，代替卷轴
       const sway = state === "walk" ? Math.sin(t * 2.4) * 3 : 0;
       ctx.save();
@@ -281,7 +301,15 @@
 
       ctx.restore();
 
+      ctx.save();
+      if (route === "far" && stretch === 2) {
+        ctx.beginPath();
+        ctx.rect(0, 0, 165, D.H);
+        ctx.rect(360, 0, D.W - 360, D.H);
+        ctx.clip();
+      }
       drawRain(ctx);
+      ctx.restore();
 
       // 进度：走到头之前只在最下面留一条很细的线
       if (state === "walk") {
@@ -314,6 +342,24 @@
 
       if (state !== "walk" || frozen || D.dialogOpen()) return;
 
+      const nextStretch = walked < .23 ? 0 : walked < .43 ? 1 : walked < .58 ? 2 : walked < .81 ? 3 : 4;
+      if (stretch !== nextStretch) {
+        stretch = nextStretch;
+        if (stretch === 2 && partner === "jurie") {
+          handedOver = true;
+          D.react("朱里", OurStory.t("s04-umbrella.011"), 2400);
+        }
+      }
+      const shelter = route === "far" && stretch === 2;
+      const tight = stretch === 1 || stretch === 3;
+      const corner = route === "far" && stretch === 3;
+      const section = ROUTES[route].sections[stretch];
+      const tip = section + (tight ? slow ? OurStory.t("s04-umbrella.012") : OurStory.t("s04-umbrella.013")
+        : shelter ? OurStory.t("s04-umbrella.014") : OurStory.t("s04-umbrella.015"));
+      if (tipEl.textContent !== tip) tipEl.textContent = tip;
+      paceBtn.disabled = !tight;
+      if (slow && tight) slowTime += dt;
+
       // 按键 / 指针调整角度
       const ax = D.axisX();
       if (ax !== 0) {
@@ -328,7 +374,7 @@
       if (nextGust <= 0 && gustT <= 0) {
         gustT = 1.2;
         // 阵风要能真的把伞吹歪：不操作时也会积一点湿肩。
-        gust = (Math.random() < 0.5 ? -1 : 1) * (0.26 + Math.random() * 0.22);
+        gust = (Math.random() < 0.5 ? -1 : 1) * (0.26 + Math.random() * 0.22 + (corner ? 0.18 : 0));
         nextGust = D.lerp(ROUTES[route].windGap[0], ROUTES[route].windGap[1], Math.random());
         seedSplash(120 + Math.random() * 280);
       }
@@ -338,15 +384,16 @@
       }
 
       // 伞歪到一定程度，同行的人肩膀开始湿（和臣自己不画）
-      const over = Math.max(0, Math.abs(effective()) - 0.30);
-      wet = D.clamp(wet + over * dt * (route === "near" ? 0.72 : 0.55), 0, 1);
+      const over = Math.max(0, Math.abs(effective()) - (slow ? 0.38 : 0.30));
+      const splatter = !slow && tight ? (route === "near" ? 0.035 : 0.018) : 0;
+      if (!shelter) wet = D.clamp(wet + (over * 0.32 + splatter) * dt, 0, 1);
 
       if (tiltBar) {
         tiltBar.style.left = (50 + effective() * 45).toFixed(1) + "%";
         tiltBar.classList.toggle("over", over > 0.02);
       }
 
-      walked += dt / ROUTES[route].duration;
+      walked += dt * (slow && tight ? 0.57 : 1) / ROUTES[route].duration;
 
       // 路上偶尔一句，不打断操作
       nextBark -= dt;
@@ -355,10 +402,10 @@
         nextBark = 5 + Math.random() * 3;
         const who = partner === "jurie" ? "朱里" : partner === "yuno" ? "由乃" : "朱里";
         const lines = [
-          "前面有个水坑。",
-          "你伞拿歪了。",
-          "走慢一点也行。",
-          "雨好像小了一点。"
+          OurStory.t("s04-umbrella.016"),
+          OurStory.t("s04-umbrella.017"),
+          OurStory.t("s04-umbrella.018"),
+          OurStory.t("s04-umbrella.019")
         ];
         D.react(who, lines[Math.floor(Math.random() * lines.length)], 1600);
       }
@@ -381,33 +428,33 @@
       let lines;
       if (partner === "both") {
         lines = [
-          ["朱里", "你怎么不打伞？"],
-          ["和臣", "伞不够。"],
-          ["由乃", "……你是不是傻。"],
-          ["旁白", "雨落在身上，反而没那么冷。"]
+          [OurStory.t("s04-umbrella.020"), OurStory.t("s04-umbrella.021")],
+          [OurStory.t("s04-umbrella.022"), OurStory.t("s04-umbrella.023")],
+          [OurStory.t("s04-umbrella.024"), OurStory.t("s04-umbrella.025")],
+          ["旁白", OurStory.t("s04-umbrella.026")]
         ];
       } else if (partner === "yuno") {
         lines = [
-          ["由乃", "你伞拿歪了。"],
-          ["和臣", "风太大了。"],
-          ["由乃", "嗯。风太大。"],
-          ["旁白", "她没有再说什么。"]
+          [OurStory.t("s04-umbrella.027"), veryWet ? OurStory.t("s04-umbrella.028") : OurStory.t("s04-umbrella.029")],
+          [OurStory.t("s04-umbrella.030"), veryWet ? OurStory.t("s04-umbrella.031") : OurStory.t("s04-umbrella.032")],
+          ["旁白", OurStory.t("s04-umbrella.033")]
         ];
       } else {
         lines = [
-          ["朱里", "你肩膀湿了。"],
-          ["和臣", "没事。"],
-          ["朱里", "下次带大一点的伞。"],
-          ["旁白", "她说下次。我记住了这两个字。"]
+          [OurStory.t("s04-umbrella.034"), veryWet ? OurStory.t("s04-umbrella.035") : OurStory.t("s04-umbrella.036")],
+          [OurStory.t("s04-umbrella.037"), OurStory.t("s04-umbrella.038")],
+          ["朱里", OurStory.t("s04-umbrella.039")],
+          ["旁白", OurStory.t("s04-umbrella.040")]
         ];
       }
       if (veryWet && partner !== "both") {
-        lines.push(["旁白", "说到一半，她看了一眼我右肩，没再说下去。"]);
+        lines.push([OurStory.t("s04-umbrella.041"), OurStory.t("s04-umbrella.042")]);
       }
+      if (slowTime >= 2) lines.push([partner === "yuno" ? "由乃" : "朱里", OurStory.t("s04-umbrella.043")]);
       // 近路和远路各留一句，别让路线选择只影响时长。
       lines.push(route === "near"
-        ? ["旁白", "近路的屋檐下站满了人，我们挤着走完了最后一段。"]
-        : ["旁白", "远路多绕了一个路口，雨在伞上慢慢变小。"]);
+        ? [OurStory.t("s04-umbrella.044"), OurStory.t("s04-umbrella.045")]
+        : ["旁白", OurStory.t("s04-umbrella.046")]);
 
       await D.lines(lines);
       if (disposed) return;
@@ -425,57 +472,58 @@
     // ------------------------------------------------------------ 流程
 
     async function run() {
-      D.objective("把伞端稳，送她们回家", "← → 调整方向");
+      D.objective(OurStory.t("s04-umbrella.047"), OurStory.t("s04-umbrella.048"));
       seedRain();
 
       await D.lines([
-        ["旁白", "放学的时候，天已经下起来了。"],
-        ["旁白", "由乃从书包里抽出两把伞，一把撑开就卡住了。"],
-        ["由乃", "……这把坏了。"],
-        ["朱里", "那就一把。"],
-        ["旁白", "雨打在楼前的台阶上，一片响。"]
+        [OurStory.t("s04-umbrella.049"), OurStory.t("s04-umbrella.050")],
+        [OurStory.t("s04-umbrella.051"), OurStory.t("s04-umbrella.052")],
+        ["由乃", OurStory.t("s04-umbrella.053")],
+        ["朱里", OurStory.t("s04-umbrella.054")],
+        ["旁白", OurStory.t("s04-umbrella.055")]
       ]);
       if (disposed) return;
 
-      const who = await host.choose("一把伞，怎么走。", ["和朱里一起撑", "和由乃一起撑", "把伞给她们，我自己淋"]);
+      const who = await host.choose(OurStory.t("s04-umbrella.056"), [OurStory.t("s04-umbrella.057"), OurStory.t("s04-umbrella.058"), OurStory.t("s04-umbrella.059")]);
       partner = who === 0 ? "jurie" : who === 1 ? "yuno" : "both";
       if (disposed) return;
 
-      const which = await host.choose("走哪边。", ["走近路", "走远路"]);
+      const which = await host.choose(OurStory.t("s04-umbrella.060"), [OurStory.t("s04-umbrella.076"), OurStory.t("s04-umbrella.077")]);
       route = which === 0 ? "near" : "far";
       seedRain();
       if (disposed) return;
 
       if (partner === "both") {
         await D.lines([
-          ["和臣", "你们撑吧。我没事。"],
-          ["由乃", "……那你走里面。"],
-          ["旁白", "她们俩挤在一把伞下面，走得很慢。"]
+          [OurStory.t("s04-umbrella.061"), OurStory.t("s04-umbrella.062")],
+          [OurStory.t("s04-umbrella.063"), OurStory.t("s04-umbrella.064")],
+          [OurStory.t("s04-umbrella.065"), OurStory.t("s04-umbrella.066")]
         ]);
       } else {
         await D.lines([
-          [partner === "jurie" ? "朱里" : "由乃", "你撑中间一点。"],
-          ["和臣", "知道。"],
-          ["旁白", "伞面不大，两个人的肩膀刚好都露在外面一点。"]
+          [partner === "jurie" ? "朱里" : "由乃", OurStory.t("s04-umbrella.067")],
+          [OurStory.t("s04-umbrella.068"), OurStory.t("s04-umbrella.069")],
+          ["旁白", OurStory.t("s04-umbrella.070")]
         ]);
       }
       if (disposed) return;
 
       state = "walk";
       if (hud) hud.hidden = false;
-      if (tipEl) tipEl.textContent = ROUTES[route].tip;   // HUD 上已经写着，别再压一条提示在人物脸上
+      if (tipEl) tipEl.textContent = OurStory.t("s04-umbrella.071");
     }
 
     // ------------------------------------------------------------ 壳
 
     function start() {
       D.clearReact();
-      host.setChapter("第 5 天 · 放学后");
+      host.setChapter(OurStory.t("s04-umbrella.072"));
       D.hint(null);
       seedRain();
 
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
+      hud.appendChild(paceBtn);
 
       run().catch(function (error) {
         console.error(error);
@@ -496,14 +544,22 @@
     }
 
     function press(key) {
-      // 方向键是按住调整的，这里不用单次按键
+      if (key === " ") togglePace();
       if (state === "walk" && key.toLowerCase() === "escape") walked = 1;
+    }
+
+    function togglePace() {
+      if (state !== "walk" || frozen || D.dialogOpen() || (stretch !== 1 && stretch !== 3)) return;
+      slow = !slow;
+      paceBtn.textContent = slow ? OurStory.t("s04-umbrella.073") : OurStory.t("s04-umbrella.074");
+      paceBtn.setAttribute("aria-pressed", String(slow));
     }
 
     function dispose() {
       disposed = true;
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
+      paceBtn.remove();
       if (hud) hud.hidden = true;
       D.objective(null);
       D.hint(null);
@@ -512,7 +568,7 @@
 
     return {
       id: "umbrella",
-      title: "雨里的伞",
+      title: OurStory.t("s04-umbrella.075"),
       start: start,
       update: update,
       draw: draw,

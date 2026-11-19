@@ -13,18 +13,18 @@
   D.games = D.games || {};
 
   const BLOCKS = [
-    { id: "time", label: "时间", text: "放学后", wrong: "午休时" },
-    { id: "place", label: "地点", text: "公告栏", wrong: "教室后墙" },
-    { id: "items", label: "物品", text: "胶带、名单", wrong: "剪刀、水" }
+    { id: "time", label: OurStory.t("s04-relay.001"), text: OurStory.t("s04-relay.002"), wrong: OurStory.t("s04-relay.066") },
+    { id: "place", label: OurStory.t("s04-relay.003"), text: OurStory.t("s04-relay.004"), wrong: OurStory.t("s04-relay.005") },
+    { id: "items", label: OurStory.t("s04-relay.006"), text: OurStory.t("s04-relay.007"), wrong: OurStory.t("s04-relay.008") }
   ];
 
   const HOPS = [
-    { lead: "第一棒 · 告诉同桌", who: "同桌", note: "走廊太吵，他只听清你说的一半。" },
-    { lead: "第二棒 · 同桌转告前排", who: "前排的同学", note: "前排的同学正低头翻书，没听全。" },
-    { lead: "第三棒 · 前排转告朋友甲", who: "朋友甲", note: "前排的同学回头叫了一声。" }
+    { lead: OurStory.t("s04-relay.009"), who: OurStory.t("s04-relay.010"), note: OurStory.t("s04-relay.011") },
+    { lead: OurStory.t("s04-relay.012"), who: OurStory.t("s04-relay.013"), note: OurStory.t("s04-relay.014") },
+    { lead: OurStory.t("s04-relay.015"), who: OurStory.t("s04-relay.016"), note: OurStory.t("s04-relay.017") }
   ];
 
-  const ORIGIN = "放学后，公告栏，带胶带和名单。";
+  const ORIGIN = OurStory.t("s04-relay.018");
 
   D.games.relay = function (host) {
     const panel = document.getElementById("relay");
@@ -47,6 +47,7 @@
     let resolveCompare = null;
     let compareTimer = 0;
     let disposed = false;
+    let wrongItemsArrived = false;
 
     // ------------------------------------------------------------ 画面
 
@@ -63,6 +64,14 @@
       const list = cast.slice().sort(function (a, b) { return a.y - b.y; });
       for (const a of list) D.shadow(ctx, a.x, a.y + 1, D.FRAME_W * (a.scale || 1));
       for (const a of list) D.drawActor(ctx, a, t);
+      if (wrongItemsArrived) {
+        if (D.img.cup) ctx.drawImage(D.img.cup, 420, 208, 13, 18);
+        ctx.fillStyle = "#2f2530";
+        ctx.fillRect(397, 204, 25, 15);
+        ctx.fillStyle = "#ffe7ca";
+        ctx.font = '9px "Microsoft YaHei", sans-serif';
+        ctx.fillText(OurStory.t("s04-relay.019"), 400, 215);
+      }
     }
 
     // ------------------------------------------------------------ 信息块
@@ -120,6 +129,7 @@
     // ------------------------------------------------------------ 三棒
 
     async function runHops() {
+      let corrected = false;
       for (hop = 0; hop < HOPS.length; hop++) {
         kept = [];
         state = "pick";
@@ -154,6 +164,22 @@
 
         await D.lines([[HOPS[hop].who, sentence() + "？"]]);
         if (disposed) return;
+        const mistakes = blocks.filter(function (block) { return block.mutated; });
+        if (!corrected && mistakes.length) {
+          const pick = await host.choose(OurStory.t("s04-relay.020"), mistakes.map(function (block) {
+            return OurStory.t("s04-relay.067") + BLOCKS.find(function (original) { return original.id === block.id; }).text;
+          }).concat(OurStory.t("s04-relay.021")), mistakes.length);
+          if (disposed) return;
+          const block = mistakes[pick];
+          if (block) {
+            block.text = BLOCKS.find(function (original) { return original.id === block.id; }).text;
+            block.mutated = false;
+            corrected = true;
+            await D.lines([[OurStory.t("s04-relay.022"), OurStory.t("s04-relay.023") + block.text + "」。"],
+              [HOPS[hop].who, OurStory.t("s04-relay.024")]]);
+            if (disposed) return;
+          }
+        }
       }
 
       // 三棒走完：原句和传到的那句并排放。
@@ -197,15 +223,15 @@
         { key: "boy", x: 300, y: 250, dir: -1, face: "left", phase: 0 },
         { key: "friend", x: 176, y: 250, dir: 1, face: "down", phase: 0.8 }
       ]);
-      D.objective("把一句话带回四班", "三块信息，每次只能原样带两块");
+      D.objective(OurStory.t("s04-relay.025"), OurStory.t("s04-relay.026"));
 
       await D.lines([
-        ["由乃", "正好，帮我带句话给四班的朋友甲。"],
-        ["和臣", "现在？"],
-        ["由乃", "放学后公告栏集合，带胶带和名单。"],
-        ["和臣", "……公告栏，胶带和名单。"],
-        ["由乃", "别记错了。三个说法，一个都不能少。"],
-        ["旁白", "走廊里全是人。走过去这一路，能不能原样带到他耳朵里，很难说。"]
+        [OurStory.t("s04-relay.027"), OurStory.t("s04-relay.028")],
+        [OurStory.t("s04-relay.029"), OurStory.t("s04-relay.030")],
+        [OurStory.t("s04-relay.031"), OurStory.t("s04-relay.032")],
+        ["和臣", OurStory.t("s04-relay.033")],
+        ["由乃", OurStory.t("s04-relay.034")],
+        ["旁白", OurStory.t("s04-relay.035")]
       ]);
       if (disposed) return;
 
@@ -229,38 +255,39 @@
         { key: "friend", x: 318, y: 252, dir: -1, face: "down", phase: 1.1 },
         { key: "friendA", x: 414, y: 252, dir: -1, face: "left", phase: 0.2 }
       ]);
-      D.objective("放学后 · 公告栏", "看看他到底带了什么");
+      D.objective(OurStory.t("s04-relay.036"), OurStory.t("s04-relay.037"));
       await D.sleep(320);
       if (disposed) return;
 
       const itemsLost = lost.indexOf("items") >= 0;
-      const lines = [["旁白", "放学后，公告栏前面站着四个人。"]];
-      if (lost.indexOf("time") >= 0) lines.push(["朋友甲", "我中午就来了一趟，没人。"]);
-      if (lost.indexOf("place") >= 0) lines.push(["朋友甲", "教室后墙那边我也找了。"]);
+      wrongItemsArrived = itemsLost;
+      const lines = [[OurStory.t("s04-relay.038"), OurStory.t("s04-relay.039")]];
+      if (lost.indexOf("time") >= 0) lines.push([OurStory.t("s04-relay.040"), OurStory.t("s04-relay.041")]);
+      if (lost.indexOf("place") >= 0) lines.push([OurStory.t("s04-relay.042"), OurStory.t("s04-relay.043")]);
       if (itemsLost) {
         lines.push(
-          ["朋友甲", "我来了。剪刀，还有水。"],
-          ["由乃", "……我让你带胶带和名单。"],
-          ["朋友甲", "你不是说剪刀吗？"],
-          ["朱里", "所以到底是带胶带还是带剪刀？"]
+          [OurStory.t("s04-relay.044"), OurStory.t("s04-relay.045")],
+          [OurStory.t("s04-relay.046"), OurStory.t("s04-relay.047")],
+          ["朋友甲", OurStory.t("s04-relay.048")],
+          ["朱里", OurStory.t("s04-relay.049")]
         );
       } else {
         lines.push(
-          ["朋友甲", "我来了。胶带，名单。"],
-          ["由乃", "……你怎么全带对了。"],
-          ["朱里", "那就省得再跑一趟。"]
+          [OurStory.t("s04-relay.050"), OurStory.t("s04-relay.051")],
+          [OurStory.t("s04-relay.052"), OurStory.t("s04-relay.053")],
+          ["朱里", OurStory.t("s04-relay.054")]
         );
       }
       lines.push(
-        ["由乃", "我让你带句话，不是让你玩传话游戏。"],
-        ["和臣", "……差不多。"],
-        ["旁白", "朱里看了我一眼，没忍住笑了一下。"]
+        [OurStory.t("s04-relay.055"), OurStory.t("s04-relay.056")],
+        [OurStory.t("s04-relay.057"), OurStory.t("s04-relay.058")],
+        ["旁白", OurStory.t("s04-relay.059")]
       );
       await D.lines(lines);
       if (disposed) return;
 
       if (lost.length) {
-        await D.lines([["由乃", "以后有话我自己去说。"], ["和臣", "……好。"]]);
+        await D.lines([[OurStory.t("s04-relay.060"), OurStory.t("s04-relay.061")], [OurStory.t("s04-relay.062"), OurStory.t("s04-relay.063")]]);
       }
       if (disposed) return;
 
@@ -273,7 +300,7 @@
 
     function start() {
       D.clearReact();
-      host.setChapter("第 1 天 · 课间");
+      host.setChapter(OurStory.t("s04-relay.064"));
       D.hint(null);
       confirmEl.addEventListener("click", submit);
       run().catch(function (error) {
@@ -320,7 +347,7 @@
 
     return {
       id: "relay",
-      title: "一句话经过三个人",
+      title: OurStory.t("s04-relay.065"),
       start: start,
       update: update,
       draw: draw,

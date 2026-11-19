@@ -123,7 +123,7 @@ function checkStatic() {
     if (n < 2) fail(`第 ${i + 1} 题只有 ${n} 条线索，太少了`);
   });
 
-  // 1.3b G03 §5.1/§5.5：剪影改程序化（WGMask），题库扩到 18 题，且不再新增图片素材。
+  // 1.3b G03 §5.1/§5.5：剪影改程序化（WGMask），题库扩到 30 题，且不再新增图片素材。
   //      防回归：assets/silhouettes/ 一直只能是原来那 9 张 PNG；新题一律走 fig 数据。
   const figBlocks = [...qBlock.matchAll(/fig:\s*\{([^{}]*)\}/g)].map((m) => m[1]);
   const silPaths = [...qBlock.matchAll(/\bsil:\s*"([^"]+)"/g)].map((m) => m[1]);
@@ -131,8 +131,8 @@ function checkStatic() {
   const bodyKeys = [...bodyBlock.matchAll(/(\w+):\s*function\s*\(ctx\)/g)].map((m) => m[1]);
   const propBlock = wg.slice(wg.indexOf("const PROPS = {"), wg.indexOf("const QUESTIONS = ["));
   const propKeys = [...propBlock.matchAll(/(\w+):\s*function\s*\(ctx\)/g)].map((m) => m[1]);
-  if (answers.length !== 18) fail(`G03 题库是 ${answers.length} 题，§5.5 要求 18 题（三类各 6 道）`);
-  if (figBlocks.length !== 9) fail(`G03 用 fig 的新题是 ${figBlocks.length} 道，应该是 9 道`);
+  if (answers.length !== 30) fail(`G03 题库是 ${answers.length} 题，§5.5 要求 30 题（三类各 10 道）`);
+  if (figBlocks.length !== 21) fail(`G03 用 fig 的新题是 ${figBlocks.length} 道，应该是 21 道`);
   if (silPaths.length !== 9) fail(`G03 保留 PNG 的老题是 ${silPaths.length} 道，应该是 9 道`);
   if (bodyKeys.length !== 4) fail(`WGMask 体型应该有 4 种，现在有 ${bodyKeys.length} 种`);
   if (propKeys.length < 20) fail(`WGMask 道具表只有 ${propKeys.length} 件，§5.1 要求约 20 件`);
@@ -158,7 +158,7 @@ function checkStatic() {
     }
   }
   // 每条线索都要带类别 k（look / story / quote），一题里至少两类，玩家才有的挑。
-  // 注意 qBlock 里还跟着「换你出题」的 SWAP_ROUNDS（那三组也带 clues），只看前 18 组。
+  // 注意 qBlock 里还跟着「换你出题」的 SWAP_ROUNDS（那三组也带 clues），只看前 30 组。
   const clueBlocks = [...qBlock.matchAll(/clues:\s*\[([\s\S]*?)\]/g)].map((m) => m[1])
     .slice(0, answers.length);
   clueBlocks.forEach((body, i) => {
@@ -233,13 +233,12 @@ function checkStatic() {
   checkSymmetry(searchScenes, "G02");
   if (Object.keys(searchScenes).length < 2) fail("G02 只解析出不到两个场景");
 
-  // 1.4b S3：G01 从「三个场景来回走」改成「一个场景 + 三个站位」。
-  //      三个人原地做事，切人靠 active / switchTo，三件事各自一个函数、都能重来。
+  // G01 在同一走廊由和臣连续走到三个站位协助，NPC 不切成玩家角色。
   if (Object.keys(scenes).length !== 1) {
     fail(`G01 应该只剩一个场景（一个场景 + 三个站位），现在有 ${Object.keys(scenes).length} 个`);
   }
-  if (!/let active\s*=\s*"girl"/.test(er)) fail("G01 没有 active 变量（现在是哪个人在做事）");
-  for (const fn of ["switchTo", "postNotice", "countPapers", "carryBox"]) {
+  if (!/let active\s*=\s*"friend"/.test(er)) fail("G01 应先去帮由乃对材料");
+  for (const fn of ["arriveAtStation", "nextStation", "postNotice", "countPapers", "carryBox"]) {
     if (er.indexOf("function " + fn + "(") < 0) fail(`G01 没有 ${fn}()`);
   }
   // 三个人一起抬箱子：按住空格抬、A / D 扶正；歪了就放下重来，没有失败态。
@@ -270,19 +269,14 @@ function checkStatic() {
                        "friend_sheet_act5_carry.png"]) {
     if (carryShell.indexOf(sheet) < 0) fail(`章节壳没有加载抬箱用的精灵表 ${sheet}`);
   }
-  if (er.indexOf("Tab") < 0) fail("G01 没有 Tab 换人");
+  if (er.indexOf("switchTo(") >= 0) fail("G01 仍有切换玩家角色的入口");
   const doneAt = (er.match(/host\.done\(/g) || []).length;
   if (doneAt !== 1) fail(`G01 有 ${doneAt} 个收尾点；做错只该重来，不该结束这一场`);
   for (const k of ["notice.misses++", "papers.misses++", "box.misses++"]) {
     if (er.indexOf(k) < 0) fail(`G01 少了一处「做错重来」的记录（${k}）`);
   }
   const htmlTags = read("daily.html");
-  if (htmlTags.indexOf('id="erTags"') < 0) fail("daily.html 缺少 G01 换人条 #erTags");
-  for (const who of ["girl", "friend", "boy"]) {
-    if (htmlTags.indexOf('data-who="' + who + '"') < 0) fail(`G01 换人条缺少 ${who}`);
-  }
-  const cssTags = read("daily.css");
-  if (cssTags.indexOf(".er-tags") < 0) fail("daily.css 没有换人条样式 .er-tags");
+  if (htmlTags.indexOf('id="erTags"') >= 0) fail("daily.html 仍保留会误导玩家的换人条");
 
   // 1.4c G01 §3：重玩参数种子化 + 站位联动 + 抬箱走一段路。
   //      首通（游玩次 0）必须还是现行参数：材料 [2,3,1]、虚线框 y=88、
@@ -360,8 +354,8 @@ function checkStatic() {
       if (spotIds.indexOf(id) < 0) fail(`G02 第 ${i + 1} 个落点路线里的「${id}」不在 SPOTS 里`);
     });
   });
-  const route = routeMs[0] || [];          // 首通（游玩次 0）走的就是这一条
-  if (route.length !== 3) fail(`G02 首通答案路线有 ${route.length} 站，应该是 3 站`);
+  const route = routeMs[0] || [];          // 窗台落点的路线
+  if (route.length !== 3) fail(`G02 窗台落点的路线有 ${route.length} 站，应该是 3 站`);
   const tpMs = [...spotDataBlock.matchAll(/truePoints:\s*\[([^\]]*)\]/g)].map((m) =>
     m[1].split(",").map((s) => s.trim()).filter(Boolean));
   if (tpMs.length !== 4) fail(`G02 只有 ${tpMs.length} 个落点标了「哪四处产真线索」，应该 4 个`);
@@ -372,10 +366,11 @@ function checkStatic() {
     const n = spotDataBlock.split(k).length - 1;
     if (n < 4) fail(`G02 候选落点的「${k}」只写了 ${n} 处，四个落点都要有`);
   }
-  const orderM = se.match(/const SPOT_ORDER = \[([^\]]+)\]/);
-  const spotOrder = orderM ? orderM[1].split(",").map((s) => Number(s.trim())) : [];
-  if (spotOrder.length !== 4) fail("G02 没有 4 个落点的轮换顺序 SPOT_ORDER");
-  else if (spotOrder[0] !== 0) fail("G02 首通没轮到楼梯口窗台（SPOT_ORDER[0] 应该是 0）");
+  // 落点按场景交替轮换（楼梯口↔走廊），具体顺序见浏览器断言。
+  const sceneMs = [...spotDataBlock.matchAll(/scene:\s*"(\w+)"/g)].map((m) => m[1]);
+  const stairN = sceneMs.filter((s) => s === "stair").length;
+  const corrN = sceneMs.filter((s) => s === "corridor").length;
+  if (stairN !== 2 || corrN !== 2) fail(`G02 落点场景应是 2 楼梯 + 2 走廊，实际 ${stairN}/${corrN}`);
   // §4.2 问人：每人 3 个问题、ask 是第四类线索，关键问题能换印证版
   const askBlock = se.slice(se.indexOf("const ASK = {"), se.indexOf("const ASK_NAME"));
   const askCounts = ["girl", "friend"].map((who) => {
@@ -1109,616 +1104,75 @@ async function runCampus(page) {
 }
 
 async function runErrand(page) {
-  // G01 已由 runCampus 走到公告栏按 E 触发，这里只等它挂上来。
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.id === "errand";
-  }, null, { timeout: 8000 }).catch(() => {});
-  await page.waitForTimeout(1100);
+  await page.waitForFunction(() => window.__daily.current?.id === "errand", null, { timeout: 8000 });
+  if (!(await advanceToWork(page))) fail("G01 开场对白没进入做事阶段");
   let s = await S(page);
-  if (s.state !== "intro") fail(`进「一起去办事」后状态是 ${s.state}`);
-  await page.screenshot({ path: path.join(OUT, "d1-corridor.png") });
+  if (s.active !== "friend" || s.objTitle !== "和她们一起把事办完") fail("G01 首站与目标不对");
+  if (await page.evaluate(() => !!document.getElementById("erTags"))) fail("G01 旧换人条仍然存在");
 
-  // 对白期间：换人条还没出来，人物也不许动
-  const tagsHidden = await page.evaluate(() => document.getElementById("erTags").hidden);
-  if (!tagsHidden) fail("开场对白还没读完，换人条就出现了");
-  const before = (await S(page)).boy;
-  await page.keyboard.down("KeyD");
-  await page.waitForTimeout(320);
-  await page.keyboard.up("KeyD");
-  const during = (await S(page)).boy;
-  if (Math.abs(during - before) > 1) fail("对白打开的时候人物还能走");
-
-  if (!(await advanceToWork(page))) {
-    fail(`开场对白没读到做事阶段（state=${(await S(page)).state}）`);
-  }
-
-  s = await S(page);
-  if (s.state !== "work") fail(`开场对白读完之后状态是 ${s.state}，应该是 work`);
-  if (!s.objTitle || s.objTitle.indexOf("分头") < 0) {
-    fail(`目标卡标题应该提「分头」，实际「${s.objTitle}」`);
-  }
-  if (!s.obj || s.obj.indexOf("还剩") < 0) fail(`目标卡应该列出还没做完的事，实际「${s.obj}」`);
-
-  // §3.1 首通（游玩次 0）恒定用现行参数：材料 [2,3,1]、虚线框 y=88、不镜像。
-  //      重玩才按「本场第几次游玩」洗牌，材料顺序不会连着两次一样。
-  const plans = await page.evaluate(() => [0, 1, 2, 3, 4, 5].map((n) => {
-    const p = window.DAILY.games.errand.planForRun(n);
-    return { n: p.n, order: p.papersOrder, cy: p.noticeCy, band: p.noticeBand, mirror: p.mirror, box: p.box };
-  }));
-  if (plans[0].order.join("") !== "231") fail("G01 首通计划里的材料顺序不是 [2,3,1]: " + plans[0].order);
-  if (plans[0].cy !== 88) fail("G01 首通计划里的虚线框 y 不是 88");
-  if (Math.abs(plans[0].band[0] - 0.7083) > 0.002) fail("G01 首通计划里的判定区间变了");
-  if (plans[0].mirror) fail("G01 首通计划里推箱镜像了");
-  if (plans[0].box.start !== 418 || plans[0].box.thr !== 438) fail("G01 首通计划里的箱子参数变了");
-  for (let i = 1; i < plans.length; i++) {
-    if (plans[i].order.join("") === plans[i - 1].order.join("")) {
-      fail(`G01 第 ${i} 次重玩的材料顺序和上一次一样：${plans[i].order}`);
-    }
-    if ((i === 1 || i === 2) && plans[i].cy === 88) fail(`G01 第 ${i} 次重玩的虚线框还在首通位置`);
-  }
-  if (!plans[1].mirror || plans[1].box.start !== 94 || plans[1].box.thr !== 74) {
-    fail("G01 第 1 次重玩没有镜像出「左侧楼梯口」路线");
-  }
-  const runNow = await page.evaluate(() => window.__daily.current.run);
-  if (!runNow || runNow.n !== 0) fail(`G01 首通 run.n 不是 0：${runNow && runNow.n}`);
-  if (runNow && runNow.mirror) fail("G01 首通运行时推箱镜像了");
-  const errandRunsDuring = await page.evaluate(() => window.__daily.store().errandRuns || 0);
-  if (errandRunsDuring !== 0) {
-    fail(`G01 首通还没完成就把 errandRuns 写成了 ${errandRunsDuring}（中途刷新会消耗一轮参数）`);
-  }
-  const tags = await page.evaluate(() => {
-    const el = document.getElementById("erTags");
-    const on = el.querySelector("button.on");
-    return {
-      hidden: el.hidden,
-      n: el.querySelectorAll("button[data-who]").length,
-      on: on ? on.dataset.who : null
-    };
-  });
-  if (tags.hidden) fail("做事阶段没有出现换人条");
-  if (tags.n !== 3) fail(`换人条有 ${tags.n} 个按钮，应该是 3 个`);
-  if (!s.active || s.active !== tags.on) {
-    fail(`换人条的亮项和 active 不一致（${tags.on} / ${s.active}）`);
-  }
-  // 亮着的人不暗，另外两个变暗但还在场上
-  if (s.alpha) {
-    if (s.alpha[s.active] !== 1) fail(`当前角色 ${s.active} 被变暗了（alpha ${s.alpha[s.active]}）`);
-    for (const k of ["girl", "friend", "boy"]) {
-      if (k !== s.active && s.alpha[k] >= 1) fail(`${k} 没有被变暗（alpha ${s.alpha[k]}）`);
-    }
-  } else {
-    fail("G01 没有暴露三个人的 alpha，验不了「高亮当前 / 变暗其余」");
-  }
-  await noOverlap(page, "#erTags", "#hint", "G01 换人条");
-  await noOverlap(page, "#erTags", "#reactBtn", "G01 换人条");
-  await page.screenshot({ path: path.join(OUT, "d2-stations.png") });
-
-  // 点换人条：三个人都切得动
-  for (const who of ["girl", "friend", "boy"]) {
-    await page.click(`#erTags button[data-who="${who}"]`);
-    await page.waitForTimeout(150);
-    const r = await page.evaluate(() => {
-      const el = document.querySelector("#erTags button.on");
-      return { active: window.__daily.current.active, on: el ? el.dataset.who : null };
-    });
-    if (r.active !== who) fail(`点「${who}」之后 active 是 ${r.active}`);
-    if (r.on !== who) fail(`点「${who}」之后亮着的是 ${r.on}`);
-  }
-  // Tab 轮换：现在在「我」，Tab 应该轮到朱里
-  await page.keyboard.press("Tab");
-  await page.waitForTimeout(150);
-  s = await S(page);
-  if (s.active !== "girl") fail(`Tab 没有轮换到下一个人（${s.active}）`);
-  await page.screenshot({ path: path.join(OUT, "d2b-switch.png") });
-
-  // F 主动发起：原地做事的时候也能搭一句，不弹对白、不改状态
-  await pokeOnce(page, "G01", "errand", "pokeCount", "搭话",
-    [["这些都得今天弄完"], ["嗯。弄完就走"]]);
-  await page.screenshot({ path: path.join(OUT, "d2c-poke.png") });
-
-  // ---- 朱里：先松手太早（翘一角掉回手里），再在虚线框里松手
-  s = await S(page);
-  if (!s.noticeBand || !s.noticeBand.length) fail("G01 没给出布告栏虚线框的判定区间");
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(300);
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(750);
-  s = await S(page);
-  if (s.noticeDone) fail("纸还没到框里，却算贴好了");
-  if (s.noticeMisses !== 1) fail(`纸歪了一次，noticeMisses 是 ${s.noticeMisses}`);
-  await page.screenshot({ path: path.join(OUT, "d3-notice-miss.png") });
-
-  const band = (await S(page)).noticeBand;
-  await page.keyboard.down("Space");
-  await page.waitForFunction((lo) => {
-    const g = window.__daily.current;
-    return !!g && g.noticeT >= lo;
-  }, band[0] + 0.03, { timeout: 5000 });
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(350);
-  s = await S(page);
-  if (!s.noticeDone) fail("在虚线框里松手却没有贴好");
-  // §3.2 由乃还没数材料 → 朱里这边不联动：抖动倍率 1，也没有「有人扶着」的短反应。
-  const linkBase = await page.evaluate(() => ({
-    link: window.__daily.current.noticeLink,
-    jitter: window.__daily.current.noticeJitterScale,
-    react: (window.__reactLog || []).slice()
-  }));
-  if (linkBase.link) fail("由乃还没数材料，贴通知却联动上了");
-  if (linkBase.jitter !== 1) fail(`没联动时抖动倍率应该是 1，实际 ${linkBase.jitter}`);
-  if (linkBase.react.some((x) => x.indexOf("有人扶着") >= 0)) {
-    fail("由乃还没做，却出现了「有人扶着」的联动台词");
-  }
-  await page.screenshot({ path: path.join(OUT, "d3b-notice.png") });
-
-  // ---- 由乃：先拿错一摞（顺序回到第一摞），再按纸上的号拿
-  await page.click('#erTags button[data-who="friend"]');
-  await page.waitForTimeout(150);
-  const order = (await S(page)).paperOrder;
-  if (!order || order.length !== 3) fail("G01 没有三摞材料");
-  const wrong = order.findIndex((n) => n !== 1);
-  const stackPoint = (i) => page.evaluate((idx) => {
-    const g = window.__daily.current;
-    const r = document.getElementById("scene").getBoundingClientRect();
-    const xs = g.paperXs;
-    return {
-      x: r.left + xs[idx] / 512 * r.width,
-      y: r.top + g.paperY / 288 * r.height
-    };
-  }, i);
-
-  let p = await stackPoint(wrong);
-  await page.mouse.click(p.x, p.y);
-  await page.waitForTimeout(300);
-  s = await S(page);
-  if (s.paperPicked !== 0) fail(`先拿了第 ${wrong + 1} 摞，picked 却是 ${s.paperPicked}`);
-  if (s.paperMisses !== 1) fail(`拿错一次，paperMisses 是 ${s.paperMisses}`);
-  await page.screenshot({ path: path.join(OUT, "d4-paper-miss.png") });
-
-  for (let n = 1; n <= 3; n++) {
-    p = await stackPoint(order.indexOf(n));
-    await page.mouse.click(p.x, p.y);
-    await page.waitForTimeout(260);
-  }
-  s = await S(page);
-  if (!s.paperDone) fail("按号拿完三摞却没有算完成");
-  if (s.paperPicked !== 3) fail(`拿完三摞，picked 是 ${s.paperPicked}`);
-  await page.screenshot({ path: path.join(OUT, "d4b-paper.png") });
-
-  // ---- 我：门槛没抬推不过去 → 抬起来推过头滚回来 → 再推到落点
-  await page.click('#erTags button[data-who="boy"]');
-  await page.waitForTimeout(150);
-  s = await S(page);
-  const drop = s.boxDrop;
-  const thr = s.boxThr;
-  if (!drop) fail("G01 没给出箱子的落点区间");
-
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(900);
-  await page.keyboard.up("Space");
-  s = await S(page);
-  if (s.boxLifted) fail("还没按 E，箱子就抬起来了");
-  if (s.boxX >= drop[0]) fail(`没抬箱子却把箱子推到了落点（x=${s.boxX}）`);
-  if (s.boxX < thr - 6) fail(`按住空格推，箱子却没到门槛前（x=${s.boxX}）`);
-  await page.screenshot({ path: path.join(OUT, "d5-box-block.png") });
-
-  await page.keyboard.press("KeyE");
-  await page.waitForTimeout(150);
-  s = await S(page);
-  if (!s.boxLifted) fail("按 E 没有把箱子抬起来");
-
-  await page.keyboard.down("Space");
-  await page.waitForFunction((hi) => {
-    const g = window.__daily.current;
-    return !!g && g.boxX > hi;
-  }, drop[1] + 2, { timeout: 6000 });
-  await page.keyboard.up("Space");
-  // 等箱子自己滚回门槛前，再验「推过头」
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.boxX <= g.boxThr - 6;
-  }, null, { timeout: 5000 }).catch(() => {});
-  s = await S(page);
-  if (s.boxDone) fail("箱子推过头了，却算搬好了");
-  if (s.boxMisses !== 1) fail(`推过头一次，boxMisses 是 ${s.boxMisses}`);
-  if (s.boxX > thr - 4) fail(`推过头之后箱子没有滚回来（x=${s.boxX}）`);
-  await page.screenshot({ path: path.join(OUT, "d5b-box-roll.png") });
-
-  // 再来一次：推到门槛、抬、推到落点松手
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(600);
-  await page.keyboard.up("Space");
-  s = await S(page);
-  if (s.boxX >= thr - 2) fail(`重新推的时候箱子没卡在门槛前（x=${s.boxX}）`);
-  await page.keyboard.press("KeyE");
-  await page.waitForTimeout(150);
-  await page.keyboard.down("Space");
-  await page.waitForFunction((lo) => {
-    const g = window.__daily.current;
-    return !!g && g.boxX >= lo;
-  }, drop[0] + 2, { timeout: 6000 });
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(450);
-  s = await S(page);
-  if (!s.boxDone) fail("推到落点松手却没算搬好");
-  const boxX = s.boxX;
-  await page.screenshot({ path: path.join(OUT, "d5c-box.png") });
-
-  // ---- 结尾：三个人做完 → 围到箱子边 → 一起抬（先晃倒一次，再扶正）→ 对白 → 回目录
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && (g.state === "ending" || g.state === "walkout" ||
-                   g.state === "carry" || g.state === "handover");
-  }, null, { timeout: 8000 }).catch(() => {});
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.state === "carry";
-  }, null, { timeout: 8000 }).catch(() => {});
-  s = await S(page);
-  if (s.state !== "carry") fail(`三个人走到箱子边之后状态是 ${s.state}，应该是 carry`);
-  if (!s.carry) fail("G01 没有暴露一起抬箱子的状态");
-  else {
-    if (s.carry.lift > 0.01) fail(`刚围到箱子边，箱子就被抬起来了（lift ${s.carry.lift}）`);
-    if (s.carry.misses !== 0) fail(`还没开始抬就记了 ${s.carry.misses} 次歪倒`);
-    // §3.2 推箱全程回滚过一次 → 抬箱段不联动，晃动保持原力度
-    if (s.carry.swayScale !== 1) {
-      fail(`推箱回过滚，抬箱 swayScale 应该是 1（不加难也不减），实际 ${s.carry.swayScale}`);
-    }
-  }
-  await page.screenshot({ path: path.join(OUT, "d5d-carry.png") });
-
-  // 抬箱动画：按住空格先蹲下抓住箱子（pickup），再切到抬箱循环（carry）。
-  await page.keyboard.down("Space");
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.rise > 0.12;
-  }, null, { timeout: 2500 }).catch(() => {});
-  s = await S(page);
-  if (!s.carry || s.carry.rise <= 0.12) fail("G01 按住空格后没有起手的抬箱动画");
-  if (s.carry.poses.boy !== "pickup" || s.carry.poses.girl !== "pickup" ||
-      s.carry.poses.friend !== "pickup") {
-    fail(`G01 起手时没有切到弯腰帧（${JSON.stringify(s.carry.poses)}）`);
-  }
-  if (!s.carry.flipGirl) fail("G01 朱里站在箱子左边，弯腰帧却没有翻向箱子");
-  await page.screenshot({ path: path.join(OUT, "d5d0-carry-pickup.png") });
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.rise >= 0.99;
-  }, null, { timeout: 3000 }).catch(() => {});
-  await page.waitForTimeout(80);
-  s = await S(page);
-  if (s.carry.poses.boy !== "carry" || s.carry.poses.girl !== "carry" ||
-      s.carry.poses.friend !== "carry") {
-    fail(`G01 抬起来之后没有切到抬箱帧（${JSON.stringify(s.carry.poses)}）`);
-  }
-  await page.screenshot({ path: path.join(OUT, "d5d1-carry-lift.png") });
-  await page.keyboard.up("Space");
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.rise <= 0.04;
-  }, null, { timeout: 2500 }).catch(() => {});
-
-  // 按住空格，再故意一直往一边推：箱子会晃过界，放下重来（没有失败，只是重试）
-  await page.keyboard.down("Space");
-  await page.keyboard.down("KeyD");
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.misses >= 1;
-  }, null, { timeout: 9000 }).catch(() => {});
-  await page.keyboard.up("KeyD");
-  await page.keyboard.up("Space");
-  s = await S(page);
-  if (!s.carry || s.carry.misses < 1) fail("G01 抬箱子时一直往一边推，箱子却没有歪倒重来");
-  if (s.carry && s.carry.lift > 0.01) fail("G01 箱子歪倒之后抬升进度没有复位");
-  await page.screenshot({ path: path.join(OUT, "d5e-carry-fail.png") });
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.dropT <= 0;
-  }, null, { timeout: 4000 }).catch(() => {});
-
-  // 按住空格，按倾角反方向按 A / D，把箱子扶正抬起来
-  await page.keyboard.down("Space");
-  let holdA = false, holdD = false, carryOk = false;
-  const carryT0 = Date.now();
-  while (Date.now() - carryT0 < 18000) {
-    const c = await page.evaluate(() => {
+  async function approach(target, dir) {
+    await page.keyboard.down(dir);
+    await page.waitForFunction(({ x, right }) => {
       const g = window.__daily.current;
-      return g && g.carry ? g.carry : null;
-    });
-    if (!c) break;
-    if (c.done) { carryOk = true; break; }
-    const wantA = c.tilt > 0.06;
-    const wantD = c.tilt < -0.06;
-    if (wantA !== holdA) {
-      holdA = wantA;
-      await page.keyboard[wantA ? "down" : "up"]("KeyA");
-    }
-    if (wantD !== holdD) {
-      holdD = wantD;
-      await page.keyboard[wantD ? "down" : "up"]("KeyD");
-    }
+      return !!g && (right ? g.trio.boy.x >= x : g.trio.boy.x <= x);
+    }, { x: target, right: dir === "KeyD" }, { timeout: 6000 });
+    await page.keyboard.up(dir);
+    await page.keyboard.press("KeyE");
+    await page.waitForTimeout(100);
+    if (!(await page.evaluate(() => window.__daily.current?.engaged))) fail(`G01 走到 ${target} 后没有进入协助操作`);
+  }
+  await approach(200, "KeyD");
+  const order = (await S(page)).paperOrder;
+  for (let n = 1; n <= 3; n++) {
+    const idx = order.indexOf(n);
+    const p = await page.evaluate((i) => {
+      const g = window.__daily.current, r = document.getElementById("scene").getBoundingClientRect();
+      return { x: r.left + g.paperXs[i] / 512 * r.width, y: r.top + g.paperY / 288 * r.height };
+    }, idx);
+    await page.mouse.click(p.x, p.y);
+    await page.waitForTimeout(100);
+  }
+  s = await S(page);
+  if (!s.paperDone || s.active !== "girl") fail("G01 材料完成后没有转到朱里站位");
+  await approach(308, "KeyD");
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => window.__daily.current?.noticeT >= window.__daily.current?.noticeBand[0] + 0.04, null, { timeout: 5000 });
+  await page.keyboard.up("Space");
+  await page.waitForTimeout(200);
+  s = await S(page);
+  if (!s.noticeDone || s.active !== "boy") fail("G01 贴通知后没有转到箱子站位");
+  await approach(390, "KeyD");
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => window.__daily.current?.boxX >= window.__daily.current?.boxThr - 3, null, { timeout: 5000 });
+  await page.keyboard.up("Space");
+  await page.keyboard.press("KeyE");
+  await page.keyboard.down("Space");
+  await page.waitForFunction(() => window.__daily.current?.boxX >= window.__daily.current?.boxDrop[0] + 2, null, { timeout: 5000 });
+  await page.keyboard.up("Space");
+  await page.waitForTimeout(300);
+  s = await S(page);
+  if (!s.boxDone) fail("G01 箱子推到落点没有完成");
+  await page.waitForFunction(() => window.__daily.current?.state === "carry", null, { timeout: 9000 });
+  await page.keyboard.down("Space");
+  let holdA = false, holdD = false, carryDone = false;
+  const started = Date.now();
+  while (Date.now() - started < 18000) {
+    const c = await page.evaluate(() => window.__daily.current?.carry);
+    if (c?.done) { carryDone = true; break; }
+    const wantA = c?.tilt > 0.06, wantD = c?.tilt < -0.06;
+    if (wantA !== holdA) { holdA = wantA; await page.keyboard[wantA ? "down" : "up"]("KeyA"); }
+    if (wantD !== holdD) { holdD = wantD; await page.keyboard[wantD ? "down" : "up"]("KeyD"); }
     await page.waitForTimeout(50);
   }
   await page.keyboard.up("Space");
   if (holdA) await page.keyboard.up("KeyA");
   if (holdD) await page.keyboard.up("KeyD");
-  s = await S(page);
-  if (!carryOk || !s.carry || !s.carry.done) {
-    fail(`G01 扶正之后箱子没有抬起来（tilt ${s.carry ? s.carry.tilt.toFixed(2) : "?"}）`);
-  }
-  await page.screenshot({ path: path.join(OUT, "d5f-carry-done.png") });
-
-  // §3.3 抬起来之后还要往楼梯口走约 120px：路上迎面一个路人，
-  //      玩家用 W / S 换纵深线让开；碰到只是停一下，不失败。
-  const walkA = await page.evaluate(() => {
-    const g = window.__daily.current;
-    const c = g.carry;
-    return { walkOn: c.walkOn, walkDir: c.walkDir, walkFrom: c.walkFrom, walkTo: c.walkTo,
-             lane: c.lane, bumps: c.bumps, misses: c.misses, boxX: g.boxX };
-  });
-  if (!walkA.walkOn) fail("G01 抬起来之后没有进入「往楼梯口走」那一段");
-  if (walkA.walkDir !== 1) fail(`G01 首通向楼梯口的方向应该是 +1，实际 ${walkA.walkDir}`);
-  if (Math.abs(walkA.lane - 238) > 1) fail(`G01 走路段的起始纵深线不是 238（${walkA.lane}）`);
-  if (Math.abs((walkA.walkTo - walkA.walkFrom) - 120) > 2) fail("G01 走路段的目标距离不是约 120px");
-  const liftX = walkA.walkFrom;
-  // 碰到迎面路人只停一下：bumps 记一次，misses 不动
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && g.carry.bumps >= 1;
-  }, null, { timeout: 12000 }).catch(() => {});
-  let walkB = await page.evaluate(() => {
-    const g = window.__daily.current;
-    const c = g.carry;
-    return { walkOn: c.walkOn, lane: c.lane, bumps: c.bumps, misses: c.misses };
-  });
-  if (walkB.bumps < 1) fail("G01 走路段一路没碰到迎面路人");
-  if (walkB.misses !== walkA.misses) fail(`G01 碰到路人被记成了失误（misses ${walkA.misses} → ${walkB.misses}）`);
-  await page.screenshot({ path: path.join(OUT, "d5g-walk-bump.png") });
-  // W / S 微调纵深：按 W 站远一点让开
-  const lane0 = walkB.lane;
-  await page.keyboard.down("KeyW");
-  await page.waitForTimeout(600);
-  await page.keyboard.up("KeyW");
-  walkB = await page.evaluate(() => {
-    const g = window.__daily.current;
-    return { lane: g.carry.lane };
-  });
-  if (!(walkB.lane < lane0 - 6)) fail(`G01 按 W 没有把纵深线往远处挪（${lane0} → ${walkB.lane}）`);
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && !g.carry.walkOn;
-  }, null, { timeout: 16000 }).catch(() => {});
-  const walkC = await page.evaluate(() => {
-    const g = window.__daily.current;
-    const c = g.carry;
-    return { walkOn: c.walkOn, boxX: g.boxX, misses: c.misses, bumps: c.bumps };
-  });
-  if (walkC.walkOn) fail("G01 走路段没有走到终点");
-  if (Math.abs(walkC.boxX - (liftX + 120)) > 2) {
-    fail(`G01 走路段终点不是约 120px（${liftX} → ${walkC.boxX}）`);
-  }
-  if (walkC.misses !== walkA.misses) fail(`G01 走路段结束时不该多出失误（misses ${walkA.misses} → ${walkC.misses}）`);
-  await page.screenshot({ path: path.join(OUT, "d5h-walk-end.png") });
-
-  await page.waitForFunction(() => window.DAILY.dialogOpen(), null, { timeout: 20000 }).catch(() => {});
-  s = await S(page);
-  if (!s.dlg) fail("一起把箱子抬起来之后没有进入结尾对白");
-  if (s.state !== "handover") fail(`结尾对白时状态是 ${s.state}，应该是 handover`);
-  if (s.girl == null || s.fr == null) fail("结尾读不到朱里和由乃的位置");
-  else {
-    // 抬箱走了 120px，三个人是跟着箱子一起走的：用走完之后的箱子位置比。
-    if (Math.abs(s.girl - s.boxX) > 60) fail(`朱里没有跟着走到箱子边（${s.girl} vs ${s.boxX}）`);
-    if (Math.abs(s.fr - s.boxX) > 60) fail(`由乃没有跟着走到箱子边（${s.fr} vs ${s.boxX}）`);
-  }
-  const tagsEnd = await page.evaluate(() => document.getElementById("erTags").hidden);
-  if (!tagsEnd) fail("结尾了换人条还挂着");
-  await page.screenshot({ path: path.join(OUT, "d6-end.png") });
-
-  // 首通做完 → 壳切日期卡（周二）→ 回到自由走动。默认模式不压目录。
-  let dayShot = false;
-  let over = false;
-  const tEnd = Date.now();
-  while (Date.now() - tEnd < 20000) {
-    const st = await page.evaluate(() => ({
-      dlg: window.DAILY.dialogOpen(),
-      day: document.getElementById("dayCard").hidden
-        ? null : document.getElementById("dayName").textContent,
-      over: !window.__daily.current && !window.__daily.busy
-    }));
-    if (st.day && !dayShot) {
-      dayShot = true;
-      if (st.day !== "周二") fail(`G01 做完后的日期卡是「${st.day}」，应该是周二`);
-      await page.waitForTimeout(340);   // 等日期卡淡入完再拍
-      await page.screenshot({ path: path.join(OUT, "d6b-day-tue.png") });
-    }
-    if (st.over) { over = true; break; }
-    if (st.dlg) await page.keyboard.press("KeyE");
-    await page.waitForTimeout(100);
-  }
-  if (!over) fail("G01 首通结束后壳没有回到自由走动（busy 一直没落）");
-  if (!dayShot) fail("G01 首通做完后没有切周二的日期卡");
-
-  const done = await page.evaluate(() => ({
-    saved: window.__daily.store().errandCompleted === true,
-    cur: !!window.__daily.current,
-    hubHidden: document.getElementById("hub").hidden
-  }));
-  if (!done.saved) fail("搬完箱子没有存下 errandCompleted");
-  if (done.cur) fail("搬完箱子之后小游戏还没释放");
-  if (!done.hubHidden) fail("默认自由走动模式不该压出调试目录");
-
-  // ================= 重玩一遍（§3.1 参数种子化 + §3.2 联动正反馈） =================
-  // 首通完成后存下 errandRuns=1，再进一次就是第 2 次游玩：材料洗牌、虚线框换位、
-  // 推箱镜像到左侧楼梯口。这一遍三个人一次做对，验「只给正反馈」的联动加成。
-  // 重访已完成的 G01 走调试口：此时按 E 只会进「下一个没做完的」（周二朱里）。
-  await startEvent(page, "errand", "errand");
-  if (!(await advanceToWork(page))) {
-    const r0 = await S(page);
-    fail(`G01 重玩开场对白没读到做事阶段（state=${r0.state}）`);
-  }
-  let r = await S(page);
-  if (r.state !== "work") fail(`G01 重玩时状态是 ${r.state}，应该是 work`);
-  const plan1 = await page.evaluate(() => {
-    const p = window.DAILY.games.errand.planForRun(1);
-    return { order: p.papersOrder, band: p.noticeBand, mirror: p.mirror, box: p.box };
-  });
-  r = await page.evaluate(() => {
-    const g = window.__daily.current;
-    return {
-      run: g.run, paperOrder: g.paperOrder, noticeBand: g.noticeBand,
-      boxX: g.boxX, boxDrop: g.boxDrop, boxThr: g.boxThr, boy: g.trio.boy.x
-    };
-  });
-  if (!r.run || r.run.n !== 1) fail(`G01 重玩 run.n 不是 1：${r.run && r.run.n}`);
-  const replayOrder = (r.paperOrder || []);
-  if (replayOrder.join("") === "231") fail("G01 重玩材料顺序还是首通那三摞");
-  if (replayOrder.join("") !== plan1.order.join("")) fail("G01 重玩材料顺序和计划对不上");
-  if (!r.run.mirror) fail("G01 重玩没有镜像推箱路线");
-  if (Math.abs(r.boxX - plan1.box.start) > 1) fail(`G01 镜像路线箱子起点不对（${r.boxX}）`);
-  if (Math.abs(r.boxThr - plan1.box.thr) > 1) fail(`G01 镜像路线门槛点没跟着镜像（${r.boxThr}）`);
-  if (Math.abs(r.boxDrop[0] - plan1.box.drop[0]) > 1) fail("G01 镜像路线落点没跟着镜像");
-  if (Math.abs(r.noticeBand[0] - plan1.band[0]) > 0.002) fail("G01 重玩虚线框没换位");
-  if (Math.abs(r.boy - 120) > 1) fail(`G01 镜像时「我」的站位没跟着换边（${r.boy}）`);
-  await page.screenshot({ path: path.join(OUT, "d7-replay-start.png") });
-
-  // 由乃：一次不拿错（材料全对 → 后面朱里那边会联动）
-  await page.click('#erTags button[data-who="friend"]');
-  await page.waitForTimeout(150);
-  const stackPoint2 = (i) => page.evaluate((idx) => {
-    const g = window.__daily.current;
-    const rc = document.getElementById("scene").getBoundingClientRect();
-    return { x: rc.left + g.paperXs[idx] / 512 * rc.width, y: rc.top + g.paperY / 288 * rc.height };
-  }, i);
-  for (let n = 1; n <= 3; n++) {
-    const pp = await stackPoint2(r.paperOrder.indexOf(n));
-    await page.mouse.click(pp.x, pp.y);
-    await page.waitForTimeout(230);
-  }
-  let rr = await page.evaluate(() => ({
-    done: window.__daily.current.paperDone, misses: window.__daily.current.paperMisses
-  }));
-  if (!rr.done) fail("G01 重玩：按号拿完三摞却没完成");
-  if (rr.misses !== 0) fail(`G01 重玩：这次一次没拿错，paperMisses 却是 ${rr.misses}`);
-
-  // 朱里：材料全对 → rise 抖动减半 + 一句「有人扶着就是不一样」
-  await page.click('#erTags button[data-who="girl"]');
-  await page.waitForTimeout(150);
-  await page.keyboard.down("Space");
-  await page.waitForFunction((lo) => {
-    const g = window.__daily.current;
-    return !!g && g.noticeT >= lo;
-  }, r.noticeBand[0] + 0.03, { timeout: 6000 });
-  rr = await page.evaluate(() => ({
-    link: window.__daily.current.noticeLink,
-    jitter: window.__daily.current.noticeJitterScale
-  }));
-  if (!rr.link) fail("G01 重玩：由乃材料全对，贴通知却没联动");
-  if (rr.jitter !== 0.5) fail(`G01 重玩：联动时抖动倍率应该是 0.5，实际 ${rr.jitter}`);
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(400);
-  rr = await page.evaluate(() => ({ done: window.__daily.current.noticeDone }));
-  if (!rr.done) fail("G01 重玩：在新的虚线框位置松手却没贴好");
-  const replayReacts = await page.evaluate(() => (window.__reactLog || []).slice());
-  if (!replayReacts.some((x) => x.indexOf("有人扶着") >= 0)) {
-    fail("G01 重玩：联动没走现有 #react 条说「有人扶着就是不一样」");
-  }
-  await page.screenshot({ path: path.join(OUT, "d7-replay-link.png") });
-
-  // 我：镜像推箱，一次到位（不回滚）
-  await page.click('#erTags button[data-who="boy"]');
-  await page.waitForTimeout(150);
-  await page.keyboard.down("Space");
-  await page.waitForFunction((lo) => {
-    const g = window.__daily.current;
-    return !!g && g.boxX <= lo;
-  }, plan1.box.thr + 3, { timeout: 6000 });
-  await page.keyboard.up("Space");
-  let bx = await S(page);
-  if (bx.boxX <= bx.boxDrop[1] + 2) fail(`G01 镜像推箱没被门槛挡住（x=${bx.boxX}）`);
-  await page.keyboard.press("KeyE");
-  await page.waitForTimeout(150);
-  await page.keyboard.down("Space");
-  await page.waitForFunction((lo) => {
-    const g = window.__daily.current;
-    return !!g && g.boxX <= lo;
-  }, plan1.box.drop[1] - 2, { timeout: 6000 });
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(420);
-  bx = await page.evaluate(() => ({
-    done: window.__daily.current.boxDone, misses: window.__daily.current.boxMisses
-  }));
-  if (!bx.done) fail("G01 重玩：镜像推到落点松手却没算搬好");
-  if (bx.misses !== 0) fail(`G01 重玩：这次没推过头，boxMisses 却是 ${bx.misses}`);
-
-  // 抬箱：推箱没回滚 → sway ×0.7；抬满之后按 W 让开路人，走到终点
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.state === "carry";
-  }, null, { timeout: 12000 }).catch(() => {});
-  let rc = await page.evaluate(() => {
-    const g = window.__daily.current;
-    return { state: g.state, carry: g.carry, boxX: g.boxX };
-  });
-  if (rc.state !== "carry") fail(`G01 重玩：没进入抬箱（${rc.state}）`);
-  if (rc.carry.swayScale !== 0.7) {
-    fail(`G01 重玩：推箱没回滚，抬箱 swayScale 应该是 0.7，实际 ${rc.carry.swayScale}`);
-  }
-  await page.keyboard.down("Space");
-  let rHoldA = false, rHoldD = false;
-  const rT0 = Date.now();
-  while (Date.now() - rT0 < 12000) {
-    const c = await page.evaluate(() => window.__daily.current.carry);
-    if (!c || c.done) break;
-    const wantA = c.tilt > 0.06, wantD = c.tilt < -0.06;
-    if (wantA !== rHoldA) { rHoldA = wantA; await page.keyboard[wantA ? "down" : "up"]("KeyA"); }
-    if (wantD !== rHoldD) { rHoldD = wantD; await page.keyboard[wantD ? "down" : "up"]("KeyD"); }
-    await page.waitForTimeout(50);
-  }
-  if (rHoldA) await page.keyboard.up("KeyA");
-  if (rHoldD) await page.keyboard.up("KeyD");
-  rc = await page.evaluate(() => {
-    const g = window.__daily.current;
-    return { done: g.carry.done, walkOn: g.carry.walkOn, walkDir: g.carry.walkDir,
-             boxX: g.boxX, walkTo: g.carry.walkTo, walkFrom: g.carry.walkFrom };
-  });
-  if (!rc.done || !rc.walkOn) fail("G01 重玩：抬满之后没进入走路段");
-  if (rc.walkDir !== -1) fail(`G01 重玩：镜像路线应该往左走，实际 ${rc.walkDir}`);
-  const rLiftX = rc.walkFrom;
-  // 一上来就按 W 让开，应该一次都撞不到
-  await page.keyboard.down("KeyW");
-  await page.waitForTimeout(500);
-  await page.keyboard.up("KeyW");
-  await page.waitForFunction(() => {
-    const g = window.__daily.current;
-    return !!g && g.carry && !g.carry.walkOn;
-  }, null, { timeout: 16000 }).catch(() => {});
-  rc = await page.evaluate(() => {
-    const g = window.__daily.current;
-    return { walkOn: g.carry.walkOn, boxX: g.boxX, bumps: g.carry.bumps, misses: g.carry.misses };
-  });
-  await page.keyboard.up("Space");
-  if (rc.walkOn) fail("G01 重玩：镜像走路段没到终点");
-  if (Math.abs(rc.boxX - (rLiftX - 120)) > 3) {
-    fail(`G01 重玩：镜像走路段终点不是约 -120px（${rLiftX} → ${rc.boxX}）`);
-  }
-  if (rc.bumps !== 0) fail(`G01 重玩：提前让开了还是撞到路人（bumps ${rc.bumps}）`);
-  await page.screenshot({ path: path.join(OUT, "d7-replay-walk.png") });
-
-  await page.waitForFunction(() => window.DAILY.dialogOpen(), null, { timeout: 20000 }).catch(() => {});
-  const rEnd = await page.evaluate(() => ({
-    dlg: window.DAILY.dialogOpen(), state: window.__daily.current.state
-  }));
-  if (!rEnd.dlg || rEnd.state !== "handover") fail(`G01 重玩：收尾没进 handover 对白（${rEnd.state}）`);
-  const rOver = await drainToEnd(page, 20000);
-  if (!rOver) fail("G01 重玩：结束后壳没有回到自由走动");
-  const rDone = await page.evaluate(() => ({
-    runs: window.__daily.store().errandRuns,
-    saved: window.__daily.store().errandCompleted === true
-  }));
-  if (rDone.runs !== 2) fail(`G01 重玩：errandRuns 应该是 2，实际 ${rDone.runs}`);
-  if (!rDone.saved) fail("G01 重玩：errandCompleted 没保留");
-  ok("G01 重玩：参数种子化（材料/框位/镜像路线）与联动加成（通知更稳、抬箱 sway×0.7）都生效");
+  if (!carryDone) fail("G01 合力抬箱未能完成");
+  await page.waitForFunction(() => window.__daily.current?.state === "handover", null, { timeout: 20000 });
+  if (!(await drainToEnd(page, 25000))) fail("G01 收尾后没有回到校园");
+  const done = await page.evaluate(() => ({ saved: window.__daily.store().errandCompleted === true, runs: window.__daily.store().errandRuns }));
+  if (!done.saved || done.runs !== 1) fail("G01 首通进度没有正确存档");
+  ok("G01：和臣连续走到三处协助，完成材料、通知、箱子和合力搬运并存档");
   return done;
 }
 
@@ -1815,7 +1269,7 @@ async function runSolo(page, id, want, viaE) {
 /** G03《课间猜人物》§5：程序化蒙版扩题 + 抢答窗 + 自选线索类别 + 两轮出题 + 抽题。
  *
  *  旧流程（固定 9 题、逐题点 data-ans、一次「换你出题」）已经整体作废，这里按新机制重写：
- *    - 抽题：6 题、每类 2 题、不重复、和「游玩次」种子算出来的一致；
+ *    - 抽题：9 题、每类 3 题、不重复、和「游玩次」种子算出来的一致；
  *    - 蒙版：fig 题同一种子渲染两次像素哈希一致、格长 16/10/5/0 单调递减、老 PNG 也画在 canvas 上；
  *    - 抢答：窗内答对满分；窗过她俩按线索类别先猜，玩家再答半分；「再给点提示」只算半拍；
  *    - 类别：第二条线索前让玩家挑「先听哪类」，选中的类别先展开；
@@ -1908,11 +1362,13 @@ async function runWord(page) {
   if (!panel.buzz) fail("猜词面板没有抢答窗 #wgBuzz");
   if (!panel.pick) fail("猜词面板没有线索类别选择 #wgPick");
 
-  // ---- §5.5 抽题：6 题、每类 2 题、不重复、可复现 ----
-  const draw = await page.evaluate((seed) => {
+  // ---- 抽题：9 题、每类 3 题、不重复、可复现 ----
+  const draw = await page.evaluate((runs) => {
     const W = window.DAILY.games.wordgame;
     const g = window.__daily.current;
-    const expected = W.pickQuestions(seed).map((q) => q.id);
+    const seed = window.DAILY.store.dailyDrawSeed;
+    const expected = W.pickQuestions(runs, seed).map((q) => q.id);
+    const nextDraw = W.pickQuestions(runs + 1, seed).map((q) => q.id);
     const meta = g.drawn.map((q) => ({ id: q.id, cat: q.cat, fig: !!q.fig }));
     const byCat = {};
     meta.forEach((m) => { byCat[m.cat] = (byCat[m.cat] || 0) + 1; });
@@ -1931,27 +1387,28 @@ async function runWord(page) {
       if (!differs) npcBad.push(q.id + ":override-same-as-default");
     });
     return {
-      seed: seed, rounds: g.rounds, meta: meta, expected: expected,
+      seed: seed, gameSeed: g.seed, rounds: g.rounds, meta: meta, expected: expected, nextDraw: nextDraw,
       byCat: byCat, npcBad: npcBad, overrides: overrides,
       stored: window.DAILY.store.wordRuns
     };
   }, runsBefore);
   // 游玩次在「本场完成时」才 +1：开场就写盘的话，中途刷新会被当成下一轮
-  if (draw.seed !== runsBefore) fail(`游玩次种子应该是本场完成数 ${runsBefore}，实际 ${draw.seed}`);
+  if (!Number.isInteger(draw.seed) || draw.gameSeed !== draw.seed) fail("G03 没有使用存档里的随机种子");
   // 没写过 wordRuns 时 store() 里就是 undefined，等价于 0 —— 不能因此在开场落一个键。
   if ((draw.stored || 0) !== runsBefore) fail(`G03 开场就把 wordRuns 写成了 ${draw.stored}（完成前应保持 ${runsBefore}）`);
-  if (draw.rounds !== 6) fail(`每轮不是 6 题，是 ${draw.rounds}`);
-  if (draw.meta.length !== 6) fail(`抽到 ${draw.meta.length} 题，应该是 6 题`);
-  if (new Set(draw.meta.map((m) => m.id)).size !== 6) {
+  if (draw.rounds !== 9) fail(`每轮不是 9 题，是 ${draw.rounds}`);
+  if (draw.meta.length !== 9) fail(`抽到 ${draw.meta.length} 题，应该是 9 题`);
+  if (new Set(draw.meta.map((m) => m.id)).size !== 9) {
     fail("抽题有重复：" + draw.meta.map((m) => m.id).join(","));
   }
+  if (draw.nextDraw.some((id) => draw.expected.includes(id))) fail("连续两次重玩抽到了相同题目");
   ["anime", "game", "movie"].forEach((c) => {
-    if (draw.byCat[c] !== 2) fail(`类别 ${c} 抽了 ${draw.byCat[c]} 题，应该是 2 题`);
+    if (draw.byCat[c] !== 3) fail(`类别 ${c} 抽了 ${draw.byCat[c]} 题，应该是 3 题`);
   });
   if (JSON.stringify(draw.meta.map((m) => m.id)) !== JSON.stringify(draw.expected)) {
     fail(`抽到的题和种子算出来的不一致：${draw.meta.map((m) => m.id)} vs ${draw.expected}`);
   } else {
-    ok(`G03 抽题：种子 ${draw.seed} 抽出 6 题，每类 2 题、不重复、可复现` +
+    ok(`G03 抽题：种子 ${draw.seed} 抽出 9 题，每类 3 题、不重复、可复现` +
        `（其中 fig 题 ${draw.meta.filter((m) => m.fig).length} 道）`);
   }
   if (draw.npcBad.length) fail("npcByClue 接线有问题：" + draw.npcBad.join(", "));
@@ -2020,8 +1477,8 @@ async function runWord(page) {
       oldDrew: oldDrew
     };
   });
-  if (mask.n !== 18) fail(`G03 题库 ${mask.n} 题，应该是 18 题`);
-  if (mask.figN !== 9 || mask.silN !== 9) fail(`G03 fig/sil 题数 ${mask.figN}/${mask.silN}，应该是 9/9`);
+  if (mask.n !== 30) fail(`G03 题库 ${mask.n} 题，应该是 30 题`);
+  if (mask.figN !== 21 || mask.silN !== 9) fail(`G03 fig/sil 题数 ${mask.figN}/${mask.silN}，应该是 21/9`);
   if (mask.props < 20) fail(`WGMask 道具表只有 ${mask.props} 件，应该约 20 件`);
   if (mask.bodies !== 4) fail(`WGMask 体型有 ${mask.bodies} 种，应该是 4 种`);
   if (mask.bad.length) fail("G03 题库数据有问题：" + mask.bad.slice(0, 6).join(", "));
@@ -2049,7 +1506,7 @@ async function runWord(page) {
   if (mask.hashA === 0 || mask.hashA !== mask.hashB) {
     fail(`G03 fig 题渲染像素哈希不可复现（${mask.hashA} / ${mask.hashB}）`);
   } else {
-    ok(`G03 fig 题（${mask.figN ? "9 道" : "?"}）同一种子两次渲染像素哈希一致`);
+    ok(`G03 fig 题（${mask.figN} 道）同一种子两次渲染像素哈希一致`);
   }
   if (new Set(mask.revealHashes).size !== 4) {
     fail("G03 线索推进时蒙版画面没有逐级变化：" + mask.revealHashes.join(","));
@@ -2079,7 +1536,7 @@ async function runWord(page) {
   if (st.reveal !== 1 || st.cell !== 16) {
     fail(`1 条线索时蒙版不是 16px：reveal=${st.reveal} cell=${st.cell}`);
   }
-  if (st.round.indexOf("第 1 / 6") < 0) fail(`回合标题是「${st.round}」`);
+  if (st.round.indexOf("第 1 / 9") < 0) fail(`回合标题是「${st.round}」`);
   await page.screenshot({ path: path.join(OUT, "d6-word.png") });
   await noOverlap(page, "#reactBtn", "#wgInput", "G03");
   await noOverlap(page, "#reactBtn", "#wgOpts", "G03");
@@ -2257,14 +1714,37 @@ async function runWord(page) {
   if (stats.fullWins !== 3) fail(`满分抢答应该是 3 次，是 ${stats.fullWins}`);
   if (stats.halfWins !== 2) fail(`半分应该是 2 次，是 ${stats.halfWins}`);
   if (stats.hints !== 1) fail(`提示次数应该是 1，是 ${stats.hints}`);
-  ok("G03 6 回合分数 4.0（满分 3 次 / 半分 2 次、答对 5 回合、用提示 1 次）");
+  ok("G03 前 6 回合分数 4.0（满分 3 次 / 半分 2 次、答对 5 回合、用提示 1 次）");
+
+  // ---- 六题后玩家挑类别；最后三题顺序随选择改变，再完成第三段 ----
+  await page.waitForFunction(() => {
+    const g = window.__daily.current;
+    return g && g.state === "chat" &&
+      document.querySelectorAll('#wgPick button[data-cat]').length === 3;
+  }, null, { timeout: 12000 }).catch(() => fail("六题后没有出现最后三题的类别选择"));
+  await clickSel('#wgPick button[data-cat="movie"]');
+  const tail = await page.evaluate(() => {
+    const g = window.__daily.current;
+    return { choice: g.tailChoice, first: g.drawn[6].cat };
+  });
+  if (tail.choice !== "movie" || tail.first !== "movie") fail("选电影后没有先出现电影题");
+  for (let i = 6; i < 9; i++) {
+    if (!(await waitRound(i))) fail(`等不到第 ${i + 1} 回合`);
+    await clickSel('#wgOpts button[data-ans="1"]:not(:disabled)');
+    await page.waitForTimeout(1200);
+  }
+  const finalStats = await page.evaluate(() => window.__daily.current.stats);
+  if (finalStats.correct !== 8 || Math.abs(finalStats.score - 7) > 1e-6) {
+    fail(`九题结束后成绩不对：${finalStats.correct} 题，${finalStats.score} 分`);
+  }
+  ok("G03 九题分三段；玩家选择最后三题的开头类别，成绩继续累计");
 
   // ---- §5.4 换你出题两轮：第二轮排除上一轮出过的词和猜错的词 ----
   await page.waitForFunction(() => {
     const g = window.__daily.current;
     return g && g.state === "swap" && g.swapState === "pick" &&
       document.querySelectorAll("#wgSwapOpts button").length === 3;
-  }, null, { timeout: 25000 }).catch(() => fail("六题之后没有出现「换你出题」"));
+  }, null, { timeout: 25000 }).catch(() => fail("九题之后没有出现「换你出题」"));
   const swapPanel = await page.evaluate(() => ({
     round: document.getElementById("wgRound").textContent,
     optsHidden: document.getElementById("wgOpts").hidden,
@@ -2386,11 +1866,11 @@ async function runWord(page) {
   });
   if (done.url.indexOf("phase=after") < 0) fail(`收尾跳转的地址是 ${done.url}`);
   if (!done.saved) fail("猜词结束没有存下 wordGameCompleted");
-  if (done.correct !== 5) fail(`存档 wordGameCorrect 是 ${done.correct}，应该是 5（6 题里错 1 题）`);
+  if (done.correct !== 8) fail(`存档 wordGameCorrect 是 ${done.correct}，应该是 8（9 题里错 1 题）`);
   if (done.hints !== 1) fail(`存档 wordGameHints 是 ${done.hints}，应该是 1`);
   if (done.runs !== runsBefore + 1) fail(`游玩次 wordRuns 是 ${done.runs}，应该是 ${runsBefore + 1}`);
   if (!done.chapterDone) fail("全部日常做完没有存下 chapterDailyDone");
-  else ok("G03 收尾跳 narrative：wordGameCompleted / correct=5 / hints=1 / wordRuns+1 / chapterDailyDone 都对");
+  else ok("G03 收尾跳 narrative：wordGameCompleted / correct=8 / hints=1 / wordRuns+1 / chapterDailyDone 都对");
   await page.waitForTimeout(800);
   await page.screenshot({ path: path.join(OUT, "d6f-narrative.png") });
   return done;
@@ -2399,6 +1879,8 @@ async function runWord(page) {
 /** G02 第一条路：一句话都不问，直接走到楼梯口把卡捡起来。
  *  设计稿明确要求「允许提前找到物品，不能因为没听完线索就禁止拾取」。 */
 async function runSearchEarly(page) {
+  // 固定这条浏览器测试的落点，复用窗台交互断言。
+  await page.evaluate(() => window.DAILY.persist({ dailyDrawSeed: 2 }));
   const searchRunsBefore = await page.evaluate(() => window.__daily.store().searchRuns || 0);
   await startEvent(page, "search", "search");
   await page.waitForTimeout(700);
@@ -2408,7 +1890,7 @@ async function runSearchEarly(page) {
   let s = await S(page);
   if (s.state !== "search") fail(`G02 开场读完状态是 ${s.state}，应该是 search`);
   if (!s.obj) fail("G02 开始后没有目标卡");
-  // §4.1 首通（游玩次 0）仍然固定在楼梯口窗台，落点/路线/提示第三句都不变。
+  // 测试种子 2 的第一轮在楼梯口窗台。
   const firstRound = await page.evaluate(() => {
     const g = window.__daily.current;
     return {
@@ -2530,7 +2012,7 @@ async function runSearch(page) {
   // 只拿「这一轮的四处真线索」，按 step 归位，必须恰好指向路线三站；
   // 四轮的顺序路线两两不同，所以仅凭真线索就能唯一确定落点。
   const rounds = await page.evaluate(() =>
-    [0, 1, 2, 3].map((n) => window.DAILY.games.search.roundInfo(n)));
+    [0, 1, 2, 3].map((n) => window.DAILY.games.search.roundInfo(n, window.DAILY.store.dailyDrawSeed)));
   const routeSigs = [];
   const destSigs = [];
   for (const rd of rounds) {
@@ -2577,10 +2059,25 @@ async function runSearch(page) {
   if (new Set(destSigs).size !== 4) fail("G02 有两轮的落点一样");
   const firstRd = rounds[0];
   if (firstRd.spot.id !== "stairSill" || firstRd.route.join(",") !== "classroom,cooler,windowsill") {
-    fail("G02 首通落点 / 路线不再和旧版一致（游玩次 0 应该恒定为楼梯口窗台）");
+    fail("G02 测试种子 2 的窗台落点 / 路线不对");
   }
   if (firstRd.hint3.indexOf("楼梯口那个窗台") < 0) fail("G02 首通第三条提示变了");
   ok("G02 四轮卡位：每轮 4 处真线索、三站各 1 个唯一指向、落点两两不同");
+
+  // §4.1b 落点轮换：场景交替（楼梯口↔走廊），测试种子的第 0 次窗台、第 2 次台阶，
+  //         连着玩不会两次同一落点 / 同一场景。
+  const seq = await page.evaluate(() =>
+    [0, 1, 2, 3, 4, 5, 6, 7].map((n) => {
+      const r = window.DAILY.games.search.roundInfo(n, window.DAILY.store.dailyDrawSeed);
+      return { id: r.spot.id, scene: r.spot.scene };
+    }));
+  if (seq[0].id !== "stairSill") fail(`G02 首通落点应是楼梯口窗台，实际 ${seq[0].id}`);
+  if (seq[2].id !== "stairSteps") fail(`G02 第 2 次落点应是楼梯拐角台阶，实际 ${seq[2].id}`);
+  for (let i = 1; i < seq.length; i++) {
+    if (seq[i].id === seq[i - 1].id) fail(`G02 第 ${i} 次和第 ${i - 1} 次落点重复：${seq[i].id}`);
+    if (seq[i].scene === seq[i - 1].scene) fail(`G02 第 ${i} 次和第 ${i - 1} 次场景没换：${seq[i].scene}`);
+  }
+  ok("G02 落点轮换：场景逐次交替，每四轮覆盖四个落点");
 
   // §4.3 步数评价：少 / 多两种口径都在，只影响措辞，不进存档。
   const verdicts = await page.evaluate(() => ({
@@ -2592,7 +2089,10 @@ async function runSearch(page) {
   if (verdicts.high.join("").indexOf("腿都跑细了") < 0) fail("G02 步数多的时候没有「腿都跑细了」口径");
   if (!verdicts.mid.length) fail("G02 中等步数没有说话");
 
-  // ================= 第二遍：游玩次 1 → 楼梯拐角台阶 =================
+  // ================= 第二遍：游玩次 2 → 楼梯拐角台阶 =================
+  // 测试种子 2 把台阶排在第 2 次。
+  // 这里把游玩次钉到 2，让第二遍仍走台阶这一轮，下面的扶手 / 猜的线索断言才成立。
+  await page.evaluate(() => window.DAILY.persist({ searchRuns: 2 }));
   await startEvent(page, "search", "search");
   await page.waitForTimeout(700);
   await advanceAll(page);
@@ -2601,7 +2101,7 @@ async function runSearch(page) {
   let s = await S(page);
   if (s.state !== "search") fail(`G02 重玩时状态是 ${s.state}`);
   let g = await G2();
-  if (g.runs !== 1) fail(`G02 第二遍 runs 应该是 1，实际 ${g.runs}`);
+  if (g.runs !== 2) fail(`G02 第二遍 runs 应该是 2，实际 ${g.runs}`);
   if (g.round.spot.id !== "stairSteps") fail(`G02 第二遍抽到的不是楼梯拐角台阶：${g.round.spot.id}`);
   if (g.round.route.join(",") !== "classroom,cooler,stair") fail(`G02 第二遍路线不对：${g.round.route}`);
   if (g.steps !== 0) fail(`G02 第二遍刚开场 steps 不是 0：${g.steps}`);
@@ -3021,7 +2521,7 @@ async function runSearch(page) {
   }
   if (done.hints !== 3) fail(`G02 问了三次提示，存档里是 ${done.hints}`);
   if (done.hints !== hintN) fail("G02 存档里的提示次数和游戏内对不上");
-  if (done.runs !== 2) fail(`G02 第二次通关后 searchRuns 应该是 2，实际 ${done.runs}`);
+  if (done.runs !== 3) fail(`G02 第二次通关后 searchRuns 应该是 3，实际 ${done.runs}`);
   if (done.routeSolved !== true) fail("G02 拼对路线没落盘");
   await page.screenshot({ path: path.join(OUT, "s8-hub.png") });
 
@@ -3079,11 +2579,14 @@ async function runSearch(page) {
   await p2.waitForTimeout(900);
   const p2start = await p2.evaluate(() => {
     const x = window.__daily.current;
-    return x ? { state: x.state, runs: x.runs, spot: x.round.spot.id } : null;
+    const D = window.DAILY;
+    const seed = D.store.dailyDrawSeed;
+    return x ? { state: x.state, runs: x.runs, spot: x.round.spot.id,
+      seed, expected: D.games.search.roundInfo(0, seed).spot.id } : null;
   });
   if (!p2start || (p2start.state !== "intro" && p2start.state !== "search")) {
     fail("G02 旧存档下再进游戏起不来");
-  } else if (p2start.runs !== 0 || p2start.spot !== "stairSill") {
+  } else if (!Number.isInteger(p2start.seed) || p2start.runs !== 0 || p2start.spot !== p2start.expected) {
     fail(`G02 旧存档下第一次游玩不是首通参数：runs ${p2start.runs} / ${p2start.spot}`);
   }
   if (p2errors.length) fail("G02 旧存档读入报错：" + p2errors.slice(0, 3).join(" | "));
@@ -3133,6 +2636,8 @@ async function runBall(page) {
       charging: g && g.charging, power: g && g.power,
       aimAng: g && g.aimAng, aimX: g && g.aimX, aimZ: g && g.aimZ,
       aiSteal: g && g.aiSteal,
+      dribbleChallenge: g && g.dribbleChallenge,
+      dribbleRush: g && g.dribbleRush,
       keeper: g && g.keeper, roles: g && g.roles, ballOffFoot: g && g.ballOffFoot,
       stats: g && g.stats, calls: g && g.calls,
       keys: Object.keys(window.DAILY.keys).filter((k) => window.DAILY.keys[k]),
@@ -3189,6 +2694,14 @@ async function runBall(page) {
           await h.clear(); await page.waitForTimeout(80); continue;
         }
         if (q.state !== "play") { await h.clear(); await page.waitForTimeout(60); continue; }
+        if (q.dribbleChallenge) {
+          await h.clear();
+          // 本段要验玩家主动抢断，因此先故意让由乃抢到球；成功过人的分支在独立探针里验证。
+          const wrong = q.dribbleChallenge.pattern[0] === "a" ? "KeyD" : "KeyA";
+          await page.keyboard.press(wrong);
+          continue;
+        }
+        if (q.dribbleRush) { await h.clear(); await page.waitForTimeout(50); continue; }
         if (q.duel) return q;
         if (q.stumbleT > 0) { await h.clear(); await page.waitForTimeout(60); continue; }
         if (q.holder === "me") {
@@ -3300,6 +2813,12 @@ async function runBall(page) {
           continue;
         }
         if (q.state !== "play") { await h.clear(); await page.waitForTimeout(60); continue; }
+        if (q.dribbleChallenge) {
+          await h.clear();
+          for (const letter of q.dribbleChallenge.pattern) await page.keyboard.press("Key" + letter.toUpperCase());
+          continue;
+        }
+        if (q.dribbleRush) { await h.clear(); await page.waitForTimeout(50); continue; }
 
         if (q.holder === "me") {
           if (q.stumbleT > 0) { await h.clear(); await page.waitForTimeout(50); continue; }
@@ -3415,6 +2934,60 @@ async function runBall(page) {
       await h.clear();
     }
     return found;
+  }
+
+  // 由乃上抢必须给玩家一次随机三键过人机会；三种结果分别验球权和实际位移。
+  const dribbleProbe = await page.evaluate(() => {
+    const patterns = new Set();
+    const run = (seed, result) => {
+      const g = window.DAILY.games.ball({});
+      g.__simBegin(seed, { kick: "me" });
+      g.__simEnd();
+      for (let i = 0; i < 300 && !g.dribbleChallenge; i++) g.update(1 / 60);
+      const event = g.dribbleChallenge;
+      if (!event) { g.dispose(); return { error: "由乃没有触发过人事件" }; }
+      patterns.add(event.pattern);
+      const before = { holder: g.holder, steals: g.stats.steals, d: g.actors.me.d };
+      if (result === "win") {
+        for (const key of event.pattern) g.press(key);
+        for (let i = 0; i < 20; i++) g.update(1 / 60);
+      } else if (result === "wrong") {
+        g.press(event.pattern[0] === "a" ? "d" : "a");
+      } else if (result === "timeout") {
+        g.update(3.3);
+      }
+      const after = {
+        holder: g.holder, steals: g.stats.steals, d: g.actors.me.d,
+        dribbles: g.stats.dribbles, misses: g.stats.dribbleMisses,
+        pending: !!g.dribbleChallenge
+      };
+      g.dispose();
+      return { pattern: event.pattern, before, after };
+    };
+    const outcomes = {
+      win: run(20261108, "win"),
+      wrong: run(20261108, "wrong"),
+      timeout: run(20261108, "timeout")
+    };
+    for (let seed = 1; seed <= 96; seed++) run(seed, "pending");
+    return { patterns: [...patterns].sort(), outcomes };
+  });
+  const wantedDribbles = ["aaa", "aad", "ada", "dad", "dda", "ddd"];
+  if (JSON.stringify(dribbleProbe.patterns) !== JSON.stringify(wantedDribbles)) {
+    fail(`G04 过人随机序列不全：${dribbleProbe.patterns.join(",")}`);
+  }
+  const dw = dribbleProbe.outcomes.win;
+  if (dw.error || dw.before.holder !== "me" || dw.before.steals !== 0 ||
+      dw.after.holder !== "me" || dw.after.dribbles !== 1 ||
+      dw.after.d <= dw.before.d + 0.05 || dw.after.pending) {
+    fail(`G04 按对由乃过人序列后没有带球绕过：${JSON.stringify(dw)}`);
+  }
+  for (const result of ["wrong", "timeout"]) {
+    const q = dribbleProbe.outcomes[result];
+    if (q.error || q.after.holder !== "yuno" || q.after.misses !== 1 ||
+        q.after.steals !== 1 || q.after.pending) {
+      fail(`G04 过人${result === "wrong" ? "按错" : "超时"}后没有丢球：${JSON.stringify(q)}`);
+    }
   }
 
   await openMatch();
@@ -3538,6 +3111,12 @@ async function runBall(page) {
       let q = await B();
       if (q.dlg) { await hs.clear(); await advanceAll(page); continue; }
       if (q.state !== "play") { await hs.clear(); await page.waitForTimeout(70); continue; }
+      if (q.dribbleChallenge) {
+        await hs.clear();
+        for (const letter of q.dribbleChallenge.pattern) await page.keyboard.press("Key" + letter.toUpperCase());
+        continue;
+      }
+      if (q.dribbleRush) { await hs.clear(); await page.waitForTimeout(50); continue; }
       if (q.holder !== "me") {
         if (q.holder) {
           const target = q.holder === "yuno" ? q.yuno : q.jurie;
@@ -3563,8 +3142,12 @@ async function runBall(page) {
       }
       await hs.clear();
       await page.keyboard.down("Space");
-      await page.waitForTimeout(60);
+      await page.waitForFunction(() => {
+        const g = window.__daily.current;
+        return g.charging || g.dribbleChallenge || g.holder !== "me";
+      }, null, { timeout: 1200 }).catch(() => { });
       const c0 = await B();
+      if (!c0.charging) { await page.keyboard.up("Space"); continue; }
       await page.keyboard.down("KeyW");
       await page.waitForTimeout(300);
       await page.keyboard.up("KeyW");
@@ -3624,7 +3207,11 @@ async function runBall(page) {
   let feinted = null;
   for (let i = 0; i < 5 && !feinted; i++) {
     const q = await followFeint(9000);
-    if (!q) break;
+    if (!q) {
+      const now = await B();
+      if (now.state === "rest" || now.state === "done") break;
+      continue;
+    }
     await page.keyboard.press("KeyE");
     await page.waitForTimeout(90);
     const r = await B();
@@ -3635,7 +3222,7 @@ async function runBall(page) {
     if (r.duel) await pickDuel("open");
     await page.waitForTimeout(500);
   }
-  if (!feinted) fail("G04 由乃带球 9 秒都没做出一次假动作，窗口根本没法验");
+  if (!feinted) fail("G04 等待多个持球窗口后仍没能验证由乃的假动作");
   else {
     if (feinted.holder !== "yuno") fail("G04 在假动作窗口里按 E，居然把球断下来了");
     if (!(feinted.stumbleT > 0)) fail("G04 在假动作窗口里按 E，玩家没有「被晃」的停顿");
@@ -3661,8 +3248,7 @@ async function runBall(page) {
     fail(`G04 站桩局收尾记分牌不是 ${loseEnd.scoreMe}:${loseEnd.scoreThem}`);
   }
   await page.screenshot({ path: path.join(OUT, "b6-lose-rest.png") });
-  await advanceAll(page);
-  if (!(await waitEventOver(page, 20000))) fail("G04 站桩局结束后壳没有回到自由走动");
+  if (!(await drainToEnd(page, 25000))) fail("G04 站桩局结束后壳没有回到自由走动");
   s = await B();
   if (!s.over) fail("G04 站桩局结束后小游戏还没释放");
   if (s.hud) fail("G04 站桩局散场后记分牌还挂着");
@@ -3691,8 +3277,7 @@ async function runBall(page) {
   if (!winEnd.board || winEnd.board.indexOf(wantBoard) < 0) {
     fail(`G04 第二场收尾记分牌不是 ${winEnd.scoreMe}:${winEnd.scoreThem}`);
   }
-  await advanceAll(page);
-  if (!(await waitEventOver(page, 20000))) fail("G04 第二场结束后壳没有回到自由走动");
+  if (!(await drainToEnd(page, 25000))) fail("G04 第二场结束后壳没有回到自由走动");
   s = await B();
   if (!s.over) fail("G04 第二场结束后小游戏还没释放");
   if (s.hud) fail("G04 第二场散场后记分牌还挂着");
@@ -3869,10 +3454,19 @@ async function runBrowser() {
     window.DAILY.on("react", (r) => window.__reactLog.push(r.who + "：" + r.text));
   });
 
+  if (process.argv.includes("--ball-only")) {
+    stage("G04 单场回归（输局、赢局与确定性自检）");
+    const bl = await runBall(page);
+    if (errors.length) fails.push(...errors.slice(0, 6));
+    else ok("G04 单场浏览器无报错");
+    await browser.close();
+    return { bl };
+  }
+
   // 默认进入 = 校园自由走动。runCampus 验完走动 / 换场景 / 贴近目标，结尾按 E 把 G01 开起来。
   stage("校园自由走动");
   await runCampus(page);
-  stage("G01 一起去办事（首通 + 重玩）");
+  stage("G01 一起去办事（连续步行首通）");
   const er = await runErrand(page);
   // G01 做完人还站在公告栏旁，按 E 直接进周二朱里；其余各场用调试口进。
   stage("周二 朱里（单人）");

@@ -24,6 +24,7 @@ desktop.ini
 
 # local backups
 *.before-*.html
+script/_backup/
 
 # Vercel CLI link state
 .vercel/

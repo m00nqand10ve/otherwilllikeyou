@@ -1,0 +1,14 @@
+{
+  "character": "broadcast-president",
+  "sheet": "president_sheet.png",
+  "frameWidth": 48,
+  "frameHeight": 72,
+  "feetBaseline": 70,
+  "frames": {
+    "idle_down": 0,
+    "idle_right": 1,
+    "offer_script_right": 2,
+    "step_right": 3
+  },
+  "mirroredSprites": ["idle_left.png", "offer_script_left.png", "step_left.png"]
+}

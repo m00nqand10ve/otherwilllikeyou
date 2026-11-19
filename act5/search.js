@@ -7,7 +7,7 @@
  *     不是假线索。找东西的时候本来就大部分白看。
  *  2. 线索分三种：亲眼看见 / 我记得 / 我猜的。猜的那条在对话里就把话说全了
  *     （「也可能只是谁的手蹭到了」），线索本里也单独归一类，不和观察混着放。
- *  3. 卡一直就在楼梯口的窗台上。不需要先听完线索才能捡——
+ *  3. 卡会落在四个候选地点之一。不需要先听完线索才能捡——
  *     提前找到的话，收尾对话会承认「你怎么直接就找到了」。
  *  4. 摊开线索之后能打开二楼平面图，把地点钉出来，拼「她上午去过哪」。
  *     钉的先后就是画的线——三站顺序不对，线也拐不到一块儿去。
@@ -26,257 +26,258 @@
   const SCENES = {
     corridor: { bg: "corridor", walk: [46, 468], y: FLOOR, left: "stair", name: "走廊" },
     stair: { bg: "stair", walk: [64, 456], y: FLOOR, left: "railing", right: "corridor", name: "楼梯口" },
-    railing: { bg: "railing", walk: [52, 466], y: FLOOR, right: "stair", name: "楼上 · 走廊" }
+    railing: { bg: "railing", walk: [52, 466], y: FLOOR, right: "stair", name: OurStory.t("s03-search.001") }
   };
 
-  // 卡在楼梯口窗台上 —— 首通固定在这儿（CARD_SPOTS[0]），重玩按游玩次轮换。
+  // 每份存档随机决定落点顺序，重玩按游玩次轮换。
   // 每个落点配一张线索链表：八处观察点里哪四处产出真线索、每条线索钉在哪、
   // 它是「她上午走过的路」里的第几站（step 1/2/3）。仅凭这组真线索就能唯一
   // 确定落点——自检里用纯数据求解验这一条，不靠玩家背台词。
   const CARD_SPOTS = [
     {
-      // 0 · 首通（现行）
-      id: "stairSill", name: "楼梯口窗台", place: "楼梯口的窗台", short: "窗台",
+      id: "stairSill", name: OurStory.t("s03-search.002"), place: OurStory.t("s03-search.003"), short: "窗台",
       scene: "stair", x: 300, y: 150, standY: 214,
-      findHint: "E · 看看窗台",
-      findFirst: "窗台上落着一层薄灰。靠外那一角，压着一张卡。",
+      findHint: OurStory.t("s03-search.004"),
+      findFirst: OurStory.t("s03-search.005"),
       dest: "windowsill",
       route: ["classroom", "cooler", "windowsill"],
-      hint3: "楼梯口那个窗台。你去看一眼就知道了。",
+      hint3: OurStory.t("s03-search.006"),
       truePoints: ["door", "sill", "plate", "can"],
       variants: {
         door: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "教室里的桌子没收，笔搁在练习册上，笔帽没盖——她是先出去的。"
+          text: OurStory.t("s03-search.007")
         }],
         plate: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "门边的小牌子下沿被指甲刮花了一小块——她出门的时候从这儿过。"
+          text: OurStory.t("s03-search.008")
         }],
         sill: [{
           kind: "remember", pin: "cooler", step: 2,
-          text: "她说过，卡只在接水的时候拿出来——接水是出去以后的事。"
+          text: OurStory.t("s03-search.009")
         }, {
           kind: "see", pin: "windowsill", step: 3,
-          text: "左边窗台的灰里有一块干净的长方形印子——最后卡搁在这儿，又被拿走了。"
+          text: OurStory.t("s03-search.010")
         }],
         can: [{
           kind: "see", pin: "cooler", step: 2,
-          text: "垃圾桶最上面那个面包袋是今天的——她接水回来路过这儿时还拿着。"
+          text: OurStory.t("s03-search.011")
         }]
       },
       answers: {
         girl: [
-          { text: "朱里说，最后一次刷卡是第二节下课，接水的时候。", pin: "cooler" },
-          { text: "朱里说，去了。接水的时候卡还刷了一下。", pin: "cooler" },
-          { text: "朱里说，卡套是蓝的，挂绳断了——她去监控室问过。", pin: "cctv" }
+          { text: OurStory.t("s03-search.012"), pin: "cooler" },
+          { text: OurStory.t("s03-search.013"), pin: "cooler" },
+          { text: OurStory.t("s03-search.014"), pin: "cctv" }
         ],
         friend: [
-          { text: "由乃说，她出去就一会儿，回来的时候手里是空的。", pin: null },
-          { text: "由乃说，她接完水才去窗边站的。", pin: "windowsill" },
-          { text: "由乃说，她没敢说卡落在哪儿，只说刷过卡。", pin: "cooler" }
+          { text: OurStory.t("s03-search.015"), pin: null },
+          { text: OurStory.t("s03-search.016"), pin: "windowsill" },
+          { text: OurStory.t("s03-search.017"), pin: "cooler" }
         ]
       },
       confirms: [
         { who: "girl", q: 1, point: "sill", pin: "cooler",
-          text: "朱里说卡就是接水时刷的——窗台上那块干净印子，是卡躺过的地方。" },
+          text: OurStory.t("s03-search.018") },
         { who: "friend", q: 1, point: "sill", pin: "windowsill",
-          text: "由乃说接完水才去窗边——窗台那块印子对上了，卡最后被人拿走。" }
+          text: OurStory.t("s03-search.019") }
       ]
     },
     {
       // 1 · 开水房刷卡机旁（第二轮抽到它）
-      id: "waterReader", name: "开水房刷卡机旁", place: "开水房的刷卡机旁边", short: "刷卡机",
+      id: "waterReader", name: OurStory.t("s03-search.020"), place: OurStory.t("s03-search.021"), short: "刷卡机",
       scene: "corridor", x: 448, y: 168, standY: 214,
-      findHint: "E · 看看刷卡机旁边",
-      findFirst: "刷卡机的台面上，卡贴着墙根搁着。",
+      findHint: OurStory.t("s03-search.022"),
+      findFirst: OurStory.t("s03-search.023"),
       dest: "cooler",
       route: ["classroom", "windowsill", "cooler"],
-      hint3: "开水房那台刷卡机旁边。你去看一眼就知道了。",
+      hint3: OurStory.t("s03-search.024"),
       truePoints: ["door", "sill", "plate", "board"],
       variants: {
         door: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "教室里的桌子没收，笔搁在练习册上，笔帽没盖——她是先出去的。"
+          text: OurStory.t("s03-search.025")
         }],
         plate: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "门边的小牌子下沿被指甲刮花了一小块——她出门的时候从这儿过。"
+          text: OurStory.t("s03-search.026")
         }],
         sill: [{
           kind: "see", pin: "windowsill", step: 2,
-          text: "左边窗台的灰里有一块干净的长方形印子——她出来以后先在这儿站了一会儿，卡掏出来过。"
+          text: OurStory.t("s03-search.027")
         }, {
           kind: "remember", pin: "cooler", step: 3,
-          text: "她说过，卡只在接水的时候拿出来——站完窗边才去接的水。"
+          text: OurStory.t("s03-search.028")
         }],
         board: [{
           kind: "see", pin: "cooler", step: 3,
-          text: "布告栏上钉着一张「开水房刷卡机又吞卡了」的纸条——她接水的时候卡就是在那儿没的。"
+          text: OurStory.t("s03-search.029")
         }]
       },
       answers: {
         girl: [
-          { text: "朱里说，最后一次刷卡是第二节下课，接完水就没再掏过。", pin: "cooler" },
-          { text: "朱里说，去了。卡在刷卡机上贴了一下。", pin: "cooler" },
-          { text: "朱里说，卡套是蓝的，挂绳断了——她去监控室问过。", pin: "cctv" }
+          { text: OurStory.t("s03-search.030"), pin: "cooler" },
+          { text: OurStory.t("s03-search.031"), pin: "cooler" },
+          { text: OurStory.t("s03-search.032"), pin: "cctv" }
         ],
         friend: [
-          { text: "由乃说，她出去就一会儿，回来的时候手里是空的。", pin: null },
-          { text: "由乃说，她先去窗边站了一会儿，才去接的水。", pin: "windowsill" },
-          { text: "由乃说，卡大概是接水的时候落在刷卡机边上的。", pin: "cooler" }
+          { text: OurStory.t("s03-search.033"), pin: null },
+          { text: OurStory.t("s03-search.034"), pin: "windowsill" },
+          { text: OurStory.t("s03-search.035"), pin: "cooler" }
         ]
       },
       confirms: [
         { who: "girl", q: 1, point: "board", pin: "cooler",
-          text: "朱里说卡在刷卡机上贴了一下——布告栏那张「又吞卡了」的纸条，说的就是她那回。" },
+          text: OurStory.t("s03-search.036") },
         { who: "friend", q: 1, point: "sill", pin: "windowsill",
-          text: "由乃说先去窗边——窗台那块干净印子对上了，卡是在那儿拿出来的。" }
+          text: OurStory.t("s03-search.037") }
       ]
     },
     {
       // 2 · 布告栏下方
-      id: "underBoard", name: "布告栏下方", place: "布告栏下面", short: "布告栏",
+      id: "underBoard", name: OurStory.t("s03-search.038"), place: OurStory.t("s03-search.039"), short: "布告栏",
       scene: "corridor", x: 392, y: 202, standY: 226,
-      findHint: "E · 看看布告栏下面",
-      findFirst: "布告栏底下，靠墙根的地砖上，压着一张卡。",
+      findHint: OurStory.t("s03-search.040"),
+      findFirst: OurStory.t("s03-search.041"),
       dest: "lostfound",
       route: ["classroom", "cooler", "lostfound"],
-      hint3: "布告栏下面。你去看一眼就知道了。",
+      hint3: OurStory.t("s03-search.042"),
       truePoints: ["door", "plate", "sill", "board"],
       variants: {
         door: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "教室里的桌子没收，笔搁在练习册上，笔帽没盖——她是先出去的。"
+          text: OurStory.t("s03-search.043")
         }],
         plate: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "门边的小牌子下沿被指甲刮花了一小块——她出门的时候从这儿过。"
+          text: OurStory.t("s03-search.044")
         }],
         sill: [{
           kind: "remember", pin: "cooler", step: 2,
-          text: "她说过，卡只在接水的时候拿出来——接水是出去以后的事。"
+          text: OurStory.t("s03-search.045")
         }],
         board: [{
           kind: "see", pin: "lostfound", step: 3,
-          text: "布告栏最上面新钉的「校园卡挂失补办流程」下沿还翘着——她接完水回来，在这儿停过。"
+          text: OurStory.t("s03-search.046")
         }]
       },
       answers: {
         girl: [
-          { text: "朱里说，接水的时候刷的卡，刷完就塞兜里了。", pin: "cooler" },
-          { text: "朱里说，去了。刷完卡还站在机器旁边缓了一会儿。", pin: "cooler" },
-          { text: "朱里说，卡套是蓝的，挂绳断了——她去监控室问过。", pin: "cctv" }
+          { text: OurStory.t("s03-search.047"), pin: "cooler" },
+          { text: OurStory.t("s03-search.048"), pin: "cooler" },
+          { text: OurStory.t("s03-search.049"), pin: "cctv" }
         ],
         friend: [
-          { text: "由乃说，她出去就一会儿，回来的时候手里是空的。", pin: null },
-          { text: "由乃说，她先去接的水，后来才往布告栏那边走。", pin: "cooler" },
-          { text: "由乃说，卡大概是回教室路上丢的，她在布告栏底下站过。", pin: "lostfound" }
+          { text: OurStory.t("s03-search.050"), pin: null },
+          { text: OurStory.t("s03-search.051"), pin: "cooler" },
+          { text: OurStory.t("s03-search.052"), pin: "lostfound" }
         ]
       },
       confirms: [
         { who: "girl", q: 1, point: "sill", pin: "cooler",
-          text: "朱里说接水时刷的卡——窗台那块干净印子，是卡掏出来又塞回去留下的。" },
+          text: OurStory.t("s03-search.053") },
         { who: "friend", q: 2, point: "board", pin: "lostfound",
-          text: "由乃说她在布告栏底下站过——挂失通知下沿还翘着，对上了。" }
+          text: OurStory.t("s03-search.054") }
       ]
     },
     {
       // 3 · 楼梯拐角台阶（第二轮抽到它）
-      id: "stairSteps", name: "楼梯拐角台阶", place: "楼梯拐角的台阶上", short: "台阶",
+      id: "stairSteps", name: OurStory.t("s03-search.055"), place: OurStory.t("s03-search.056"), short: "台阶",
       scene: "stair", x: 72, y: 228, standY: 238,
-      findHint: "E · 看看台阶",
-      findFirst: "台阶最下面一级，卡卡在缝里，露出一角。",
+      findHint: OurStory.t("s03-search.057"),
+      findFirst: OurStory.t("s03-search.058"),
       dest: "stair",
       route: ["classroom", "cooler", "stair"],
-      hint3: "楼梯拐角那几级台阶。你去看一眼就知道了。",
+      hint3: OurStory.t("s03-search.059"),
       truePoints: ["door", "plate", "sill", "rail"],
       variants: {
         door: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "教室里的桌子没收，笔搁在练习册上，笔帽没盖——她是先出去的。"
+          text: OurStory.t("s03-search.060")
         }],
         plate: [{
           kind: "see", pin: "classroom", step: 1,
-          text: "门边的小牌子下沿被指甲刮花了一小块——她出门的时候从这儿过。"
+          text: OurStory.t("s03-search.061")
         }],
         sill: [{
           kind: "remember", pin: "cooler", step: 2,
-          text: "她说过，卡只在接水的时候拿出来——接水是出去以后的事。"
+          text: OurStory.t("s03-search.062")
         }],
         rail: [{
           kind: "guess", pin: "stair", step: 3,
-          text: "扶手上有一道没干的白灰，可能刚有人扶着上过楼。（这是猜的。可她刚接完水，往楼梯这边走了。）"
+          text: OurStory.t("s03-search.063")
         }]
       },
       answers: {
         girl: [
-          { text: "朱里说，接水的时候刷的卡，刷完就攥在手里。", pin: "cooler" },
-          { text: "朱里说，去了。刷卡机就在楼梯拐角那边。", pin: "cooler" },
-          { text: "朱里说，卡套是蓝的，挂绳断了——她去监控室问过。", pin: "cctv" }
+          { text: OurStory.t("s03-search.064"), pin: "cooler" },
+          { text: OurStory.t("s03-search.065"), pin: "cooler" },
+          { text: OurStory.t("s03-search.066"), pin: "cctv" }
         ],
         friend: [
-          { text: "由乃说，她出去就一会儿，回来的时候手里是空的。", pin: null },
-          { text: "由乃说，她先接的水，接完往楼梯那边去了。", pin: "cooler" },
-          { text: "由乃说，卡可能是上楼梯的时候掉的。", pin: "stair" }
+          { text: OurStory.t("s03-search.067"), pin: null },
+          { text: OurStory.t("s03-search.068"), pin: "cooler" },
+          { text: OurStory.t("s03-search.069"), pin: "stair" }
         ]
       },
       confirms: [
         { who: "girl", q: 1, point: "sill", pin: "cooler",
-          text: "朱里说接水时刷的卡——窗台那块干净印子，是卡掏出来的时候留下的。" },
+          text: OurStory.t("s03-search.070") },
         { who: "friend", q: 2, point: "rail", pin: "stair",
-          text: "由乃说卡可能是在楼梯上掉的——扶手上那道白灰对上了，她确实往楼梯去了。" }
+          text: OurStory.t("s03-search.071") }
       ]
     }
   ];
 
   // 收尾里那几句按落点换词：谁都听得出来她在问「哪儿」。
   const SPOT_TEXT = {
-    stairSill: { echo: "窗台？", low: "……在楼梯口，窗台上。", detail: "压在最外头那一角。", mid: "楼梯口的窗台上。" },
-    waterReader: { echo: "刷卡机？", low: "……在开水房，刷卡机旁边。", detail: "贴着墙根搁着。", mid: "开水房刷卡机旁边。" },
-    underBoard: { echo: "布告栏？", low: "……在布告栏下面。", detail: "靠墙根的地砖上。", mid: "布告栏下面。" },
-    stairSteps: { echo: "台阶上？", low: "……在楼梯拐角的台阶上。", detail: "最下面一级的缝里。", mid: "楼梯拐角的台阶上。" }
+    stairSill: { echo: OurStory.t("s03-search.072"), low: OurStory.t("s03-search.073"), detail: OurStory.t("s03-search.074"), mid: OurStory.t("s03-search.075") },
+    waterReader: { echo: OurStory.t("s03-search.076"), low: OurStory.t("s03-search.077"), detail: OurStory.t("s03-search.078"), mid: OurStory.t("s03-search.079") },
+    underBoard: { echo: OurStory.t("s03-search.080"), low: OurStory.t("s03-search.081"), detail: OurStory.t("s03-search.082"), mid: OurStory.t("s03-search.083") },
+    stairSteps: { echo: OurStory.t("s03-search.084"), low: OurStory.t("s03-search.085"), detail: OurStory.t("s03-search.086"), mid: OurStory.t("s03-search.087") }
   };
 
-  // 每轮抽哪个落点：按「游玩次」分块，一块 4 场、每块用一个种子洗牌，
-  // 所以同一块里四个落点各来一次、重玩不会连着两次同一个位置。
-  // 首通那一块固定成 [0, 3, 1, 2]：第 0 次（楼梯口窗台）保持不变，
-  // 后面三轮也是同一套顺序——和旧版第一次玩的体验对齐。
-  const SPOT_ORDER = [0, 3, 1, 2];
+  // 每轮抽哪个落点：按「游玩次」分块，一块 4 场，每块都是四个落点各来一次。
+  // 首场可以在任意地点；同一存档内楼梯口和走廊始终交替。
+  const STAIR_SPOTS = [0, 3];
+  const CORRIDOR_SPOTS = [1, 2];
   function makeRnd(seed) {          // 和 ball.js / errand.js 同一个确定性伪随机
     let s = seed >>> 0;
     return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   }
-  const spotBlocks = [SPOT_ORDER];
-  function spotBlockAt(block) {
-    if (spotBlocks[block]) return spotBlocks[block];
-    const rnd = makeRnd(0x51ed270b ^ Math.imul(block + 1, 2654435761));
-    const arr = [0, 1, 2, 3];
+  function shuffle(arr, rnd) {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
       const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
     }
-    spotBlocks[block] = arr;
     return arr;
   }
-  function spotIndexForRun(n) {
-    const block = Math.floor(n / SPOT_ORDER.length);
-    const k = ((n % SPOT_ORDER.length) + SPOT_ORDER.length) % SPOT_ORDER.length;
-    return spotBlockAt(block)[k];
+  function spotBlockAt(block, saveSeed) {
+    const rnd = makeRnd(Math.imul(saveSeed, 0x85ebca6b) ^ Math.imul(block + 1, 2654435761));
+    const stair = shuffle(STAIR_SPOTS.slice(), rnd);
+    const corr = shuffle(CORRIDOR_SPOTS.slice(), rnd);
+    return saveSeed % 2 === 0
+      ? [stair[0], corr[0], stair[1], corr[1]]
+      : [corr[0], stair[0], corr[1], stair[1]];
+  }
+  function spotIndexForRun(n, saveSeed) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    const block = Math.floor(n / 4);
+    return spotBlockAt(block, saveSeed)[n % 4];
   }
 
   // 问人的问题（每人 3 个，答案随这一轮的落点变）。第 3 个问题里，
   // 朱里那句永远指向监控（不在任何一条答案路线上），是地图上的干扰项。
   const ASK = {
     girl: [
-      "最后一次刷卡是什么时候？",
-      "上午去过开水房吗？",
-      "卡套是什么颜色？"
+      OurStory.t("s03-search.088"),
+      OurStory.t("s03-search.089"),
+      OurStory.t("s03-search.090")
     ],
     friend: [
-      "她出去多久？",
-      "她先去的哪儿？",
-      "她说过卡在哪儿丢的吗？"
+      OurStory.t("s03-search.091"),
+      OurStory.t("s03-search.092"),
+      OurStory.t("s03-search.093")
     ]
   };
   const ASK_NAME = { girl: "朱里", friend: "由乃" };
@@ -292,134 +293,134 @@
   const POINTS = {
     corridor: [
       {
-        id: "door", x: 256, r: 46, label: "看一眼门缝",
+        id: "door", x: 256, r: 46, label: OurStory.t("s03-search.094"),
         lines: [
-          ["旁白", "门没关严，留了一道缝。"],
-          ["旁白", "里面桌子都没收，练习册摊着，笔搁在页边上。"],
-          ["我", "……笔帽都没盖。"],
-          ["旁白", "走得很急。"]
+          [OurStory.t("s03-search.095"), OurStory.t("s03-search.096")],
+          [OurStory.t("s03-search.097"), OurStory.t("s03-search.098")],
+          ["我", OurStory.t("s03-search.099")],
+          ["旁白", OurStory.t("s03-search.100")]
         ],
         clues: [{
           kind: "see",
           pin: "classroom",
-          text: "教室里的桌子没收，笔搁在练习册上，笔帽没盖。",
-          from: "走廊 · 门缝"
+          text: OurStory.t("s03-search.101"),
+          from: OurStory.t("s03-search.102")
         }]
       },
       {
-        id: "board", x: 338, r: 44, label: "看布告栏",
+        id: "board", x: 338, r: 44, label: OurStory.t("s03-search.103"),
         lines: [
-          ["旁白", "布告栏上钉着几张通知，最上面那张是新的。"],
-          ["我", "「校园卡挂失补办流程」……"],
-          ["旁白", "底下那张被撕掉了一半，只剩日期。"]
+          [OurStory.t("s03-search.104"), OurStory.t("s03-search.105")],
+          [OurStory.t("s03-search.106"), OurStory.t("s03-search.107")],
+          ["旁白", OurStory.t("s03-search.108")]
         ],
         clues: [{
           kind: "see",
           pin: "lostfound",
-          text: "布告栏最上面新钉了一张「校园卡挂失补办流程」。",
-          from: "走廊 · 布告栏"
+          text: OurStory.t("s03-search.109"),
+          from: OurStory.t("s03-search.110")
         }]
       },
       {
-        id: "sill", x: 95, r: 44, label: "看左边窗台",
+        id: "sill", x: 95, r: 44, label: OurStory.t("s03-search.111"),
         lines: [
-          ["旁白", "窗台上落了一层灰，被太阳照得发白。"],
-          ["我", "……这块是干净的。"],
-          ["旁白", "灰里有一个长方形的印子，边角很齐。有东西在这儿放过一阵，又被拿走了。"],
-          ["我", "她只在一个地方会把卡掏出来。"],
-          ["旁白", "接水的时候。开水房要刷卡。"]
+          [OurStory.t("s03-search.112"), OurStory.t("s03-search.113")],
+          [OurStory.t("s03-search.114"), OurStory.t("s03-search.115")],
+          ["旁白", OurStory.t("s03-search.116")],
+          ["我", OurStory.t("s03-search.117")],
+          ["旁白", OurStory.t("s03-search.118")]
         ],
         clues: [
           {
             kind: "see",
             pin: "windowsill",
-            text: "左边窗台的灰里有一块干净的长方形印子——有东西在这儿放过，又被拿走了。",
-            from: "走廊 · 左边窗台"
+            text: OurStory.t("s03-search.119"),
+            from: OurStory.t("s03-search.120")
           },
           {
             kind: "remember",
             pin: "cooler",
-            text: "她说过，卡她只在接水的时候拿出来——开水房要刷卡。",
-            from: "走廊 · 左边窗台"
+            text: OurStory.t("s03-search.121"),
+            from: OurStory.t("s03-search.122")
           }
         ]
       },
       {
-        id: "plate", x: 203, r: 40, label: "看门边的牌子",
+        id: "plate", x: 203, r: 40, label: OurStory.t("s03-search.123"),
         lines: [
-          ["旁白", "门边钉着一块小牌子。"],
-          ["我", "高二（三）班。"],
-          ["旁白", "牌子下沿被人用指甲刮花了一小块，看不出原来是什么。"]
+          [OurStory.t("s03-search.124"), OurStory.t("s03-search.125")],
+          [OurStory.t("s03-search.126"), OurStory.t("s03-search.127")],
+          ["旁白", OurStory.t("s03-search.128")]
         ],
         clues: [{
           kind: "see",
           pin: "classroom",
-          text: "门边的牌子写着高二（三）班，下沿被刮花了一小块。",
-          from: "走廊 · 班级牌"
+          text: OurStory.t("s03-search.129"),
+          from: OurStory.t("s03-search.130")
         }]
       }
     ],
 
     stair: [
       {
-        id: "rail", x: 120, r: 44, label: "看扶手",
+        id: "rail", x: 120, r: 44, label: OurStory.t("s03-search.131"),
         lines: [
-          ["旁白", "扶手是铁的，摸上去冰手。"],
-          ["我", "这儿蹭了一道白灰。"],
-          ["旁白", "还没干透。"],
-          ["我", "……有人刚扶着这儿上过楼。"],
-          ["旁白", "（这是猜的。也可能只是谁的手蹭到了。）"]
+          [OurStory.t("s03-search.132"), OurStory.t("s03-search.133")],
+          [OurStory.t("s03-search.134"), OurStory.t("s03-search.135")],
+          ["旁白", OurStory.t("s03-search.136")],
+          ["我", OurStory.t("s03-search.137")],
+          ["旁白", OurStory.t("s03-search.138")]
         ],
         clues: [{
           kind: "guess",
           pin: "stair",
-          text: "扶手上有一道没干的白灰，可能刚有人扶着上过楼。",
-          from: "楼梯口 · 扶手"
+          text: OurStory.t("s03-search.139"),
+          from: OurStory.t("s03-search.140")
         }]
       },
       {
-        id: "can", x: 430, r: 44, label: "看垃圾桶",
+        id: "can", x: 430, r: 44, label: OurStory.t("s03-search.141"),
         lines: [
-          ["旁白", "垃圾桶快满了，边上还压着一个没塞进去的纸袋。"],
-          ["我", "……面包袋。"],
-          ["旁白", "袋子上的日期是今天。"]
+          [OurStory.t("s03-search.142"), OurStory.t("s03-search.143")],
+          [OurStory.t("s03-search.144"), OurStory.t("s03-search.145")],
+          ["旁白", OurStory.t("s03-search.146")]
         ],
         clues: [{
           kind: "see",
           pin: "bin",
-          text: "垃圾桶快满了，最上面那个面包袋的日期是今天。",
-          from: "楼梯口 · 垃圾桶"
+          text: OurStory.t("s03-search.147"),
+          from: OurStory.t("s03-search.148")
         }]
       }
     ],
 
     railing: [
       {
-        id: "ledge", x: 200, r: 46, label: "看栏杆平台",
+        id: "ledge", x: 200, r: 46, label: OurStory.t("s03-search.149"),
         lines: [
-          ["旁白", "栏杆平台上放着一个空水瓶，瓶身被晒得发烫。"],
-          ["我", "不是她的。"],
-          ["旁白", "瓶子上贴着一张写了名字的标签，字不是她的。"]
+          [OurStory.t("s03-search.150"), OurStory.t("s03-search.151")],
+          [OurStory.t("s03-search.152"), OurStory.t("s03-search.153")],
+          ["旁白", OurStory.t("s03-search.154")]
         ],
         clues: [{
           kind: "see",
           pin: "stair",
-          text: "栏杆平台上有个空水瓶，标签上的名字不是她。",
-          from: "楼上 · 栏杆"
+          text: OurStory.t("s03-search.155"),
+          from: OurStory.t("s03-search.156")
         }]
       },
       {
-        id: "column", x: 336, r: 44, label: "看柱子",
+        id: "column", x: 336, r: 44, label: OurStory.t("s03-search.157"),
         lines: [
-          ["旁白", "柱子上有几道很浅的铅笔印，一道压着一道。"],
-          ["我", "她说过，她们班的人爱在这根柱子上画道道。"],
-          ["旁白", "一道一道，从低到高。"]
+          [OurStory.t("s03-search.158"), OurStory.t("s03-search.159")],
+          [OurStory.t("s03-search.160"), OurStory.t("s03-search.161")],
+          ["旁白", OurStory.t("s03-search.162")]
         ],
         clues: [{
           kind: "remember",
           pin: "stair",
-          text: "她说过，她们班的人爱在这根柱子上画道道。",
-          from: "楼上 · 柱子"
+          text: OurStory.t("s03-search.163"),
+          from: OurStory.t("s03-search.164")
         }]
       }
     ]
@@ -450,22 +451,19 @@
     stair: { x: 238, y: 39, name: "楼梯" }
   };
 
-  // 首通（游玩次 0）的路线：教室 → 饮水机 → 楼梯口窗台，和旧版一致。
-  const FIRST_ROUTE = CARD_SPOTS[0].route;
-
   // 三级提示。前两条不说具体位置；第三条按这一轮的落点换。
   const HINTS = [
-    "你先别翻了。她上午就出去过一次，就一会儿。",
-    "出去那次是接水。接水得刷卡。"
+    OurStory.t("s03-search.165"),
+    OurStory.t("s03-search.166")
   ];
 
   // 线索分四类：亲眼看见 / 我记得 / 我猜的 / 问到的。
   // 「问到的」是这一版新加的一类，和前三类并列摆在线索本里。
   const KIND = {
-    see: { label: "亲眼看见", cls: "k-see" },
-    remember: { label: "我记得", cls: "k-rem" },
-    guess: { label: "我猜的", cls: "k-gue" },
-    ask: { label: "问到的", cls: "k-ask" }
+    see: { label: OurStory.t("s03-search.167"), cls: "k-see" },
+    remember: { label: OurStory.t("s03-search.168"), cls: "k-rem" },
+    guess: { label: OurStory.t("s03-search.169"), cls: "k-gue" },
+    ask: { label: OurStory.t("s03-search.170"), cls: "k-ask" }
   };
 
   // 八个观察点的位置索引：自检按 id 走到点位上，不用背坐标。
@@ -478,8 +476,8 @@
 
   /** 第 n 次游玩的这一轮：落点、路线、真线索、问话答案、印证版。
    *  纯数据，自检可以直接求解「仅凭真线索能不能唯一确定落点」。 */
-  function roundInfo(n) {
-    const si = spotIndexForRun(n);
+  function roundInfo(n, saveSeed = 0) {
+    const si = spotIndexForRun(n, saveSeed);
     const s = CARD_SPOTS[si];
     return {
       n: n,
@@ -505,9 +503,9 @@
 
   /** 跨场景步数的收尾评价。只影响措辞，不进任何存档字段。 */
   function stepVerdict(n) {
-    if (n <= 3) return ["由乃", "你心里有谱啊，都没怎么绕。"];
-    if (n >= 7) return ["由乃", "腿都跑细了吧你。"];
-    return ["由乃", "跑了几趟，也不算白跑。"];
+    if (n <= 3) return ["由乃", OurStory.t("s03-search.171")];
+    if (n >= 7) return ["由乃", OurStory.t("s03-search.172")];
+    return ["由乃", OurStory.t("s03-search.173")];
   }
 
   // ---------------------------------------------------------------- 游戏
@@ -538,7 +536,7 @@
 
     // 本场第几次游玩 → 这一轮的落点。计数在完成时落盘（刷新重进沿用同一轮）。
     const runs = Math.max(0, Number(D.store.searchRuns) || 0);
-    const round = roundInfo(runs);
+    const round = roundInfo(runs, D.getDailyDrawSeed());
     const cardSpot = CARD_SPOTS[round.spotIndex];
     const hintList = HINTS.concat([round.hint3]);
     let steps = 0;                  // 跨场景次数（只影响收尾措辞）
@@ -606,9 +604,9 @@
     let returnChoice = -1;          // -1 = 没选（超时照常往下走）
     let choiceTimer = 0, choiceKey = null;
     const MUMBLE = [
-      { me: "她上午到底去哪儿了……", who: "由乃", back: "我哪能一直盯着她。" },
-      { me: "会不会压根没带出来？", who: "由乃", back: "那就更找不着了。" },
-      { me: "先上楼看一眼吧。", who: "由乃", back: "随你，慢点走。" }
+      { me: OurStory.t("s03-search.174"), who: OurStory.t("s03-search.175"), back: OurStory.t("s03-search.176") },
+      { me: OurStory.t("s03-search.177"), who: OurStory.t("s03-search.178"), back: OurStory.t("s03-search.179") },
+      { me: OurStory.t("s03-search.180"), who: OurStory.t("s03-search.181"), back: OurStory.t("s03-search.182") }
     ];
 
     // ---------------------------------------------------------------- 线索本
@@ -652,7 +650,7 @@
       }
       el.empty.hidden = any;
       el.hintBtn.disabled = hints >= hintList.length;
-      el.hintBtn.textContent = hints >= hintList.length ? "问过了" : "问问由乃";
+      el.hintBtn.textContent = hints >= hintList.length ? OurStory.t("s03-search.267") : OurStory.t("s03-search.183");
     }
 
     /** 线索本的图例在 daily.html 里只写了三类，第四类「问到的」起场时补上。 */
@@ -662,11 +660,11 @@
       legend.dataset.ask = "1";
       legend.appendChild(document.createTextNode("　·　"));
       const i = document.createElement("i");
-      i.textContent = "问到的";
+      i.textContent = OurStory.t("s03-search.268");
       i.style.color = "#a9d6a0";
       i.style.fontStyle = "normal";
       legend.appendChild(i);
-      legend.appendChild(document.createTextNode("是她们说的"));
+      legend.appendChild(document.createTextNode(OurStory.t("s03-search.184")));
     }
 
     function openNotebook() {
@@ -716,7 +714,7 @@
       askBtns.innerHTML = "";
       askSaid.textContent = "";
       if (!askWho) {
-        askLead.textContent = "回教室门口了。问谁？";
+        askLead.textContent = OurStory.t("s03-search.185");
         for (const who of ["girl", "friend"]) {
           const b = document.createElement("button");
           b.type = "button";
@@ -726,7 +724,7 @@
           askBtns.appendChild(b);
         }
       } else {
-        askLead.textContent = ASK_NAME[askWho] + "——问什么？";
+        askLead.textContent = ASK_NAME[askWho] + OurStory.t("s03-search.186");
         ASK[askWho].forEach(function (q, i) {
           const b = document.createElement("button");
           b.type = "button";
@@ -738,14 +736,14 @@
         const back = document.createElement("button");
         back.type = "button";
         back.dataset.back = "1";
-        back.textContent = "换个人";
+        back.textContent = OurStory.t("s03-search.269");
         back.addEventListener("click", function () { askWho = null; renderAsk(); });
         askBtns.appendChild(back);
       }
       const close = document.createElement("button");
       close.type = "button";
       close.dataset.close = "1";
-      close.textContent = "先不问";
+      close.textContent = OurStory.t("s03-search.270");
       close.addEventListener("click", closeAsk);
       askBtns.appendChild(close);
     }
@@ -792,18 +790,18 @@
         pin: ans.pin || null,
         point: null,
         text: ans.text,
-        from: "走廊 · 问" + ASK_NAME[who]
+        from: OurStory.t("s03-search.187") + ASK_NAME[who]
       }]);
       let matched = false;
       for (const c of round.confirms) {
         if (c.who !== who || c.q !== qi) continue;
         if (applyConfirm(c)) matched = true;
       }
-      askSaid.textContent = ans.text + (matched ? "（和刚才看到的那处对上了。）" : "");
+      askSaid.textContent = ans.text + (matched ? OurStory.t("s03-search.188") : "");
       // 问完不用关面板：可以接着问，也可以换个人。不限次数。
       D.audio.blip();
       renderNotebook();
-      if (matched && !nbOpen) D.react("我", "……对上了。", 1200);
+      if (matched && !nbOpen) D.react("我", OurStory.t("s03-search.189"), 1200);
     }
 
     // ---------------------------------------------------------------- 平面图
@@ -882,7 +880,7 @@
         b.classList.toggle("pin", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
         b.setAttribute("aria-label", on
-          ? SPOTS[b.dataset.spot].name + "，第 " + (i + 1) + " 站，证据：" + pinClue[b.dataset.spot].text
+          ? SPOTS[b.dataset.spot].name + OurStory.t("s03-search.271") + (i + 1) + OurStory.t("s03-search.272") + pinClue[b.dataset.spot].text
           : SPOTS[b.dataset.spot].name);
         b.title = on
           ? SPOTS[b.dataset.spot].name + "：" + pinClue[b.dataset.spot].text
@@ -893,7 +891,7 @@
           ord.textContent = on ? String(i + 1) : "";
         }
       }
-      el.mapCount.textContent = "钉了 " + pins.length + " 个";
+      el.mapCount.textContent = OurStory.t("s03-search.273") + pins.length + " 个";
       // 钉到第二站才连线；线按照玩家点的先后走，拼错的时候也在
       const pts = pins.map(function (id) {
         return SPOTS[id].x + "," + SPOTS[id].y;
@@ -911,8 +909,8 @@
       refreshPins();
       if (!routeSolved) {
         el.mapSaid.textContent = pins.length >= 2
-          ? "线往哪儿拐，她就往哪儿走。顺序也能点错。"
-          : "她上午可能去过哪儿？";
+          ? OurStory.t("s03-search.190")
+          : OurStory.t("s03-search.191");
       }
       mapOpen = true;
       el.map.hidden = false;
@@ -948,7 +946,7 @@
     function openPick(id) {
       pickFor = id;
       el.map.classList.add("picking");
-      el.mapPickLead.textContent = "「" + SPOTS[id].name + "」——哪一句能证明她来过这儿？";
+      el.mapPickLead.textContent = "「" + SPOTS[id].name + OurStory.t("s03-search.192");
       el.mapPickList.innerHTML = "";
       availableClues().forEach(function (c) {
         const b = document.createElement("button");
@@ -963,7 +961,7 @@
       });
       el.mapPick.hidden = false;
       D.audio.click();
-      el.mapSaid.textContent = "先别急着钉——看哪一句真的指向这儿。";
+      el.mapSaid.textContent = OurStory.t("s03-search.193");
     }
 
     /** 挑中的句子得真的属于这个地点，才钉得上。
@@ -973,7 +971,7 @@
       const id = pickFor;
       if (c.pin !== id) {
         D.audio.wrong();
-        el.mapSaid.textContent = "这句说的是别的地方。再读一遍它写的是哪儿。";
+        el.mapSaid.textContent = OurStory.t("s03-search.194");
         return;
       }
       D.audio.right();
@@ -986,9 +984,9 @@
     }
 
     function sayPins() {
-      if (!pins.length) el.mapSaid.textContent = "她上午可能去过哪儿？";
-      else if (pins.length === 1) el.mapSaid.textContent = "钉上了。接着找下一句能对上的。";
-      else el.mapSaid.textContent = "线往哪儿拐，她就往哪儿走。顺序也能点错。";
+      if (!pins.length) el.mapSaid.textContent = OurStory.t("s03-search.195");
+      else if (pins.length === 1) el.mapSaid.textContent = OurStory.t("s03-search.196");
+      else el.mapSaid.textContent = OurStory.t("s03-search.197");
     }
 
     /** 点地点：钉过了就取消（把证据放回线索池）；没钉过就先摊开线索让她挑。 */
@@ -1007,8 +1005,8 @@
       if (!availableClues().length) {
         D.audio.wrong();
         el.mapSaid.textContent = clues.some(function (c) { return c.pin; })
-          ? "手里的线索都钉完了。想想还有没有别的地方没看。"
-          : "还没有能钉的线索。先去走廊和楼梯口看看。";
+          ? OurStory.t("s03-search.198")
+          : OurStory.t("s03-search.199");
         return;
       }
       openPick(id);
@@ -1019,20 +1017,20 @@
     function verifyRoute() {
       const ROUTE = round.route;      // 这一轮的答案路线（每一轮不一样）
       if (pins.length < ROUTE.length) {
-        return { ok: false, said: "少了一站。她上午出去，不止这一会儿。" };
+        return { ok: false, said: OurStory.t("s03-search.200") };
       }
       if (pins.length > ROUTE.length) {
-        return { ok: false, said: "多了一站。有一站，我其实没看见她。" };
+        return { ok: false, said: OurStory.t("s03-search.201") };
       }
       const same = ROUTE.every(function (id) { return pins.indexOf(id) >= 0; });
-      if (!same) return { ok: false, said: "这条线对不上。再想想。" };
+      if (!same) return { ok: false, said: OurStory.t("s03-search.202") };
       for (let i = 0; i < ROUTE.length; i++) {
         if (pins[i] !== ROUTE[i]) {
           return {
             ok: false,
             said: routeTries >= 3
-              ? "地方都对。她是先出的教室，再去接的水，最后才上的楼梯。"
-              : "地方都对，可顺序不对。线得顺着她走过的先后画。"
+              ? OurStory.t("s03-search.203")
+              : OurStory.t("s03-search.204")
           };
         }
       }
@@ -1041,7 +1039,7 @@
 
     function checkRoute() {
       if (!mapOpen || routeSolved) return;
-      if (!pins.length) { el.mapSaid.textContent = "还没钉。先点一个地方。"; return; }
+      if (!pins.length) { el.mapSaid.textContent = OurStory.t("s03-search.205"); return; }
       routeTries += 1;
       const r = verifyRoute();
       if (!r.ok) {
@@ -1065,11 +1063,11 @@
       el.map.classList.remove("drawing");
       el.map.classList.add("solved");
       el.mapCheck.disabled = true;
-      el.mapCheck.textContent = "就是这条";
-      el.mapSaid.textContent = "那就是这条。先出教室，去" + SPOTS[round.route[1]].name +
-        "，最后到" + SPOTS[round.route[2]].name + "。";
-      D.objective("帮她把校园卡找回来",
-        "她上午去过 " + round.routeNames.join("、") + " —— 卡多半在" + cardSpot.place);
+      el.mapCheck.textContent = OurStory.t("s03-search.206");
+      el.mapSaid.textContent = OurStory.t("s03-search.207") + SPOTS[round.route[1]].name +
+        OurStory.t("s03-search.208") + SPOTS[round.route[2]].name + "。";
+      D.objective(OurStory.t("s03-search.209"),
+        OurStory.t("s03-search.210") + round.routeNames.join("、") + OurStory.t("s03-search.211") + cardSpot.place);
     }
 
     // ---------------------------------------------------------------- 消息
@@ -1089,7 +1087,7 @@
     function askFriend() {
       if (hints >= hintList.length) return;
       // 第一次问的时候她在走廊里看不见你，所以先问一句「你在哪儿呢」
-      const text = hints === 0 ? "你在哪儿呢。　" + hintList[0] : hintList[hints];
+      const text = hints === 0 ? OurStory.t("s03-search.212") + hintList[0] : hintList[hints];
       hints += 1;
       toast(text);
       D.audio.click();
@@ -1128,7 +1126,7 @@
           returnChoice = i;
           D.reactHint(false);
           if (i >= 0) {
-            D.react("我", ["给，找到了。", "放你桌上了。", "朱里——"][i], 1200);
+            D.react("我", [OurStory.t("s03-search.213"), OurStory.t("s03-search.214"), OurStory.t("s03-search.215")][i], 1200);
           }
           resolve(i);
         }
@@ -1171,7 +1169,7 @@
       addClues(cluesForPoint(p));
       D.audio.click();
       // 玩家刚看完一处，马上落一句自己的反应，别让「记线索」像交作业
-      D.react("我", "记一下。", 1200);
+      D.react("我", OurStory.t("s03-search.216"), 1200);
       ex.enable(true);
     }
 
@@ -1184,9 +1182,9 @@
       D.reactHint(false);
       D.clearReact();
       await D.lines([
-        ["旁白", cardSpot.findFirst],
-        ["我", routeSolved ? "……果然在这儿。" : "……还真是这儿。"],
-        ["旁白", "卡的边角被晒得有点卷。上面是她的照片，头发比现在短。"]
+        [OurStory.t("s03-search.217"), cardSpot.findFirst],
+        [OurStory.t("s03-search.218"), routeSolved ? OurStory.t("s03-search.219") : OurStory.t("s03-search.220")],
+        ["旁白", OurStory.t("s03-search.221")]
       ]);
 
       // 还卡之前让玩家拿一下主意。不选也会自己往下走，不拦关。
@@ -1226,43 +1224,43 @@
      *  「怎么还」那一步只给最前面添一句，不改后面任何一句、不改结局。
      *  跨场景步数只往中间加一句评价（少步数 / 多步数口径），也不进存档。 */
     function closing() {
-      const lead = returnChoice === 1 ? [["我", "放你桌上了。"]]
-                 : returnChoice === 2 ? [["我", "朱里——找到了。"]]
+      const lead = returnChoice === 1 ? [["我", OurStory.t("s03-search.222")]]
+                 : returnChoice === 2 ? [["我", OurStory.t("s03-search.223")]]
                  : [];
       const txt = SPOT_TEXT[cardSpot.id] || {
-        echo: cardSpot.short + "？", low: "……在" + cardSpot.place + "。",
-        detail: "就在那儿。", mid: cardSpot.place + "。"
+        echo: cardSpot.short + "？", low: OurStory.t("s03-search.224") + cardSpot.place + "。",
+        detail: OurStory.t("s03-search.225"), mid: cardSpot.place + "。"
       };
       let base;
       if (clues.length <= 2) {
         base = [
-          ["由乃", "这么快？"],
+          ["由乃", OurStory.t("s03-search.226")],
           ["我", txt.low],
           ["朱里", txt.echo],
-          ["我", "嗯。" + txt.detail],
-          ["由乃", "你怎么直接就找到了。"],
-          ["我", "……运气。"],
-          ["朱里", "……谢谢。"]
+          ["我", OurStory.t("s03-search.227") + txt.detail],
+          ["由乃", OurStory.t("s03-search.228")],
+          ["我", OurStory.t("s03-search.229")],
+          ["朱里", OurStory.t("s03-search.230")]
         ];
       } else if (clues.length <= 6) {
         base = [
-          ["由乃", "找到了？"],
+          ["由乃", OurStory.t("s03-search.231")],
           ["我", txt.mid],
-          ["朱里", "我上午去接水……"],
-          ["朱里", "……你怎么知道。"],
-          ["我", "门没关严，笔帽没盖。你走得太急了。"],
+          ["朱里", OurStory.t("s03-search.232")],
+          ["朱里", OurStory.t("s03-search.233")],
+          ["我", OurStory.t("s03-search.234")],
           ["朱里", "……"],
-          ["由乃", "行了行了，快去食堂吧。"]
+          ["由乃", OurStory.t("s03-search.235")]
         ];
       } else {
         base = [
-          ["朱里", "……你去了楼上？"],
-          ["我", "嗯。"],
-          ["由乃", "他把整栋楼都看了一遍。"],
-          ["朱里", "为什么。"],
-          ["我", "……不为什么。"],
-          ["旁白", "她低下头，把卡塞回卡套。卡套上挂着一个小小的挂件。"],
-          ["旁白", "我没问她为什么一直不挂在脖子上。"]
+          ["朱里", OurStory.t("s03-search.236")],
+          ["我", OurStory.t("s03-search.237")],
+          ["由乃", OurStory.t("s03-search.238")],
+          ["朱里", OurStory.t("s03-search.239")],
+          ["我", OurStory.t("s03-search.240")],
+          ["旁白", OurStory.t("s03-search.241")],
+          ["旁白", OurStory.t("s03-search.242")]
         ];
       }
       const body = base.slice();
@@ -1277,9 +1275,9 @@
       steps += 1;                         // 跨场景次数：只用来决定收尾措辞
       if (!first) return;
       if (name === "stair") {
-        D.lines([["旁白", "楼梯口的窗户开着，风一阵一阵灌进来。"]]);
+        D.lines([[OurStory.t("s03-search.243"), OurStory.t("s03-search.244")]]);
       } else if (name === "railing") {
-        D.lines([["旁白", "楼上比楼下安静。操场上有人在跑。"]]);
+        D.lines([[OurStory.t("s03-search.245"), OurStory.t("s03-search.246")]]);
       }
     }
 
@@ -1289,7 +1287,7 @@
       D.clearReact();
       D.onPoke(poke);
       host.setChapter("走廊");
-      D.objective("帮她把校园卡找回来", "她上午出去过一趟 —— 到处看看，按 E");
+      D.objective(OurStory.t("s03-search.247"), OurStory.t("s03-search.248"));
       el.btn.hidden = false;
       updateBadge();
       renderNotebook();
@@ -1308,22 +1306,22 @@
       await D.sleep(220);
 
       await D.lines([
-        ["旁白", "周三，中午。走廊里只剩几个赶着去食堂的人。"],
-        ["朱里", "……等一下。"],
-        ["我", "怎么了？"],
-        ["朱里", "卡不见了。校园卡。"],
-        ["由乃", "书包翻两遍了。"],
-        ["朱里", "中午还得去食堂。"],
-        ["由乃", "你去帮她找找？她上午就出去过一趟，就一会儿。"],
-        ["我", "……行。"],
-        ["朱里", "要是找不到就算了，我下午去补办。"],
-        ["我", "先找找。"]
+        [OurStory.t("s03-search.249"), OurStory.t("s03-search.250")],
+        [OurStory.t("s03-search.251"), OurStory.t("s03-search.252")],
+        ["我", OurStory.t("s03-search.253")],
+        ["朱里", OurStory.t("s03-search.254")],
+        ["由乃", OurStory.t("s03-search.255")],
+        ["朱里", OurStory.t("s03-search.256")],
+        ["由乃", OurStory.t("s03-search.257")],
+        ["我", OurStory.t("s03-search.258")],
+        ["朱里", OurStory.t("s03-search.259")],
+        ["我", OurStory.t("s03-search.260")]
       ]);
 
       state = "search";
       ex.enable(true);
-      D.reactHint("F · 自言自语");
-      D.hint("WASD 走路　Tab 打开线索本", 3600);
+      D.reactHint(OurStory.t("s03-search.261"));
+      D.hint(OurStory.t("s03-search.262"), 3600);
     }
 
     function update(dt) {
@@ -1349,7 +1347,7 @@
         idleT += dt;
         if (idleT > 6 && !idleReacted) {
           idleReacted = true;
-          D.react("我", "……先从哪儿看起。", 1500);
+          D.react("我", OurStory.t("s03-search.263"), 1500);
         }
       }
 
@@ -1363,7 +1361,7 @@
       if (near) { D.hint("E · " + near.label, 0); return; }
 
       const who = personNear();
-      if (who) { D.hint("E · 问问" + ASK_NAME[who], 0); return; }
+      if (who) { D.hint(OurStory.t("s03-search.264") + ASK_NAME[who], 0); return; }
 
       // 卡自己不是「互动点」——它一直躺在那儿，走过去按 E 就捡。
       // 没听过任何线索也捡得起来，这是设计稿明确要求的。
@@ -1455,7 +1453,7 @@
         ctx.font = '7px "Microsoft YaHei",sans-serif';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("开水房", x, y - 50);
+        ctx.fillText(OurStory.t("s03-search.265"), x, y - 50);
       }
 
       ctx.globalAlpha = 0.3;
@@ -1485,7 +1483,7 @@
 
     return {
       id: "search",
-      title: "校园寻物",
+      title: OurStory.t("s03-search.266"),
       start: start,
       update: update,
       draw: draw,

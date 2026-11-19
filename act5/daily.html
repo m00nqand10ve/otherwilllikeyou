@@ -14,14 +14,6 @@
   <div id="chapter">校园日常</div>
   <div id="campusNarration" class="campus-narration" hidden></div>
 
-  <!-- G01 换人条：三个站位，亮着的人在做自己的事，做完的打勾。
-       只在这一场做事阶段出现；Tab 也能轮换。 -->
-  <div id="erTags" class="er-tags" hidden>
-    <button type="button" data-who="girl" title="贴通知">朱里</button>
-    <button type="button" data-who="friend" title="数材料">由乃</button>
-    <button type="button" data-who="boy" title="搬箱子">我</button>
-  </div>
-
   <div id="obj" class="obj"><b>目标</b><span id="objSub"></span></div>
   <div id="hint" class="hint"></div>
 
@@ -102,7 +94,7 @@
       </div>
       <div class="wg-tools">
         <button id="wgHint" type="button">再给点提示</button>
-        <input id="wgInput" type="text" maxlength="8" placeholder="或者直接写出来" autocomplete="off">
+        <input id="wgInput" type="text" maxlength="8" placeholder=OurStory.t("s03-daily.ui.001") autocomplete="off">
         <button id="wgSend" type="button">确定</button>
       </div>
     </div>
@@ -196,6 +188,9 @@
   </div>
 </main>
 
+<script src="../script/our-story.script.js"></script>
+<script src="../shared/script-loader.js"></script>
+<script src="../shared/story-save.js"></script>
 <script src="../audio/bgm.js"></script>
 <script src="core.js"></script>
 <script src="trio.js"></script>

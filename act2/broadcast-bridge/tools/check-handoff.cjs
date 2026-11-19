@@ -8,6 +8,8 @@
  *      `our-story-bridge-papers-v1`、小游戏不拦路；没写过这个键时缺省读 3。
  *   另外 §1.5 的回响：广播桥开场会引用第二幕的主题 + 一句结算评价（读
  *   `our-story-act2-board-eval-v1` 里的 evalIds / evals；旧档没有该键就不加这句）。
+ *   以及交接分镜（handoff）：社长把稿子交给朱里是独立一场、溶解后进走廊独走；
+ *   对白交代和臣先去开门/预热的理由，稿子归属全程一致（和臣不持有稿子）。
  *
  * 跑：node act2/broadcast-bridge/tools/check-handoff.cjs
  */
@@ -77,6 +79,21 @@ async function collectLines(page) {
     fs.mkdirSync(OUT_DIR, { recursive: true });
     await page.screenshot({ path: OUTPUT });
     await page.waitForFunction(() => window.__broadcastBridge.scene === "girlSit", null, { timeout: 6000 });
+
+    // ---- 交接分镜：社长把稿子交给朱里是独立一场（handoff），溶解后才进走廊独走；
+    //      对白要交代和臣先去的理由，且稿子归属全程一致（和臣不持有稿子）。
+    await page.evaluate(() => window.__broadcastBridge.enter("timecut"));
+    await page.waitForFunction(() => window.__broadcastBridge.scene === "handoff", null, { timeout: 8000 });
+    const handoff = (await collectLines(page)).join(" / ");
+    if (!handoff.includes("稿子给你")) fail(`交接分镜没有把稿子给朱里：${handoff}`);
+    if (!handoff.includes("你先去广播室")) fail(`交接分镜没交代和臣先去的理由：${handoff}`);
+    if (!handoff.includes("稿子在我这儿")) fail(`交接分镜没点明稿子在朱里手里：${handoff}`);
+    await page.waitForFunction(() => window.__broadcastBridge.scene === "corridor", null, { timeout: 6000 });
+    if (!(await page.evaluate(() => window.__broadcastBridge.dialogHidden))) fail("交接后应溶解进走廊独走段（对白收起）");
+    await page.evaluate(() => window.__broadcastBridge.enter("roomWalk"));
+    const roomWalkLines = (await collectLines(page)).join(" / ");
+    if (roomWalkLines.includes("我把稿纸放到桌上")) fail(`和臣没拿稿子却说放稿纸（矛盾）：${roomWalkLines}`);
+    if (!roomWalkLines.includes("等朱里带稿子来")) fail(`roomWalk 应等朱里带稿子：${roomWalkLines}`);
 
     // ---- §1.5 回响：写一份第二幕结算存档，刷新后开场对白要引用主题 + 一句评价
     const evalPayload = {

@@ -7,19 +7,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="stage" aria-label="晚间广播后的走廊">
-    <canvas id="scene" width="512" height="288" aria-label="教学楼走廊"></canvas>
+  <main id="stage" aria-label=OurStory.t("s02-06.ui.001")>
+    <canvas id="scene" width="512" height="288" aria-label=OurStory.t("s02-06.ui.002")></canvas>
     <img id="cg" alt="" hidden>
-    <div id="memoryMontage" class="memory-montage" aria-label="和臣脑海里的回忆碎片" hidden>
-      <img class="memory-shard shard-door" src="../../assets/scenes/cg_doorway_wave_v2.png" alt="朱里在教室门口挥手">
-      <img class="memory-shard shard-board" src="../../assets/scenes/school_corridor_board_lowered_512.png" alt="两人画过的走廊黑板报">
-      <img class="memory-shard shard-broadcast" src="../../act2/broadcast-bridge/assets/cg_turn_to_zhuli_single_desk.png" alt="晚间广播室">
-      <img class="memory-shard shard-snack" src="assets/cg_snack_handoff_v2.png" alt="朱里在走廊递来饼干">
-      <img id="memoryPortrait" src="assets/zhuli_memory_closeup.png" alt="朱里的温柔特写">
+    <div id="memoryMontage" class="memory-montage" aria-label=OurStory.t("s02-06.ui.003") hidden>
+      <img class="memory-shard shard-door" src="../../assets/scenes/cg_doorway_wave_v2.png" alt=OurStory.t("s02-06.ui.004")>
+      <img class="memory-shard shard-board" src="../../assets/scenes/school_corridor_board_lowered_512.png" alt=OurStory.t("s02-06.ui.005")>
+      <img class="memory-shard shard-broadcast" src="../../act2/broadcast-bridge/assets/cg_turn_to_zhuli_single_desk.png" alt=OurStory.t("s02-06.ui.006")>
+      <img class="memory-shard shard-snack" src="assets/cg_snack_handoff_v2.png" alt=OurStory.t("s02-06.ui.007")>
+      <img id="memoryPortrait" src="assets/zhuli_memory_closeup.png" alt=OurStory.t("s02-06.ui.008")>
     </div>
-    <div id="blushCut" class="blush-cut" aria-label="朱里察觉和臣脸红" hidden>
-      <img id="blushBoy" src="assets/kazuomi_blush_closeup.png" alt="脸颊通红、慌忙移开视线的和臣">
-      <img id="blushGirl" src="assets/zhuli_memory_closeup.png" alt="关切地看向和臣的朱里">
+    <div id="blushCut" class="blush-cut" aria-label=OurStory.t("s02-06.ui.009") hidden>
+      <img id="blushBoy" src="assets/kazuomi_blush_closeup.png" alt=OurStory.t("s02-06.ui.010")>
+      <img id="blushGirl" src="assets/zhuli_memory_closeup.png" alt=OurStory.t("s02-06.ui.011")>
     </div>
     <div id="fade"></div>
     <div id="chapter">放学后 / 白色护栏</div>
@@ -34,13 +34,16 @@
       <h1>那条走廊</h1>
       <p>我在护栏边脸红得说不出话，最后只来得及匆匆说声“明天见”。</p>
       <div class="actions">
-        <a href="../../act5/narrative/index.html">继续 · 藏不住的心事</a>
+        <a href="../../town/index.html?scene=broadcast">一起走回家</a>
         <button id="replay" type="button">再走一次</button>
         <a href="../../act3/broadcast.html">返回晚间广播</a>
       </div>
     </div>
   </main>
-  <script src="../../audio/bgm.js"></script>
+  <script src="../../script/our-story.script.js"></script>
+<script src="../../shared/script-loader.js"></script>
+<script src="../../shared/story-save.js"></script>
+<script src="../../audio/bgm.js"></script>
   <script src="scene.js"></script>
 </body>
 </html>

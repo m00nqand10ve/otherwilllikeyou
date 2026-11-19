@@ -71,6 +71,12 @@ const fs = require("node:fs");
     await page.waitForFunction(() => !window.__narrative.emotion.active, null, { timeout: 6000 });
   }
   try {
+    const alreadyMet = process.env.STORY_TEST_MET_YUNO === "1";
+    if (alreadyMet) {
+      await page.addInitScript(() => {
+        localStorage.setItem("our-story-act2-corridor-flow-v2", JSON.stringify({ metYuno: true }));
+      });
+    }
     await page.goto(base);
     await at("nextDay");
     await read(2);
@@ -85,19 +91,25 @@ const fs = require("node:fs");
     await at("ordinaryDays");
     await read(2);
     await at("meetingAgain");
-    await read(3);
-    await calm(false, true);
-    await read(1);
+    await read(5);
     await at("friendIntro");
     await shot("02-yuno-intro");
-    await read(7);
+    await read(2);
+    await page.keyboard.press("KeyE");
+    const greeting = alreadyMet ? "和臣，你也在啊" : "我是由乃";
+    if (!(await page.locator("#line").textContent()).includes(greeting)) {
+      throw new Error("由乃的招呼与第二幕见面记录不符");
+    }
+    await page.keyboard.press("KeyE");
+    await read(4);
     await page.waitForFunction(() => !document.getElementById("choice").hidden);
     await page.locator("#choiceItems button").first().click();
     await read(3);
-    await read(1);
+    await read(4);
     await at("end");
     const intro = await page.evaluate(() => window.__narrative.save);
     if (!intro.introCompleted || !intro.metYuno || !intro.firstRegulated) throw new Error("前半剧情事件没有保存");
+    if ((await page.locator("#next").textContent()) !== "往公告栏走") throw new Error("第三幕前半没有接到约好的公告栏");
     await shot("03-intro-end");
 
     await page.goto(base + "?phase=after");
@@ -119,6 +131,10 @@ const fs = require("node:fs");
     await page.waitForFunction(() => window.__narrative.prop?.key === "notebookOpen", null, { timeout: 5000 });
     await shot("04c-notebook");
     await advanceUntilProp("notebook");
+    await page.keyboard.press("KeyE");
+    if (!(await page.locator("#line").textContent()).includes("这是朱里的本子")) {
+      throw new Error("本子在瞥见「宋」字之前就合上了");
+    }
     await shot("04d-notebook-closed");
     await advanceUntil("quiet");
     await shot("04-quiet-heart");
@@ -151,8 +167,12 @@ const fs = require("node:fs");
     if (endCard.target !== "_top") throw new Error("收尾的第四幕入口没有跳出 storyframe");
     await shot("05-end.png");
 
-    const act4 = path.join(__dirname, "..", "..", "..", "act4", "after-broadcast", "index.html");
-    if (!fs.readFileSync(act4, "utf8").includes("../../act5/narrative/index.html")) throw new Error("第四幕没有接入心绪剧情");
+    const root = path.join(__dirname, "..", "..", "..");
+    const afterBroadcast = fs.readFileSync(path.join(root, "act4", "after-broadcast", "index.html"), "utf8");
+    const town = fs.readFileSync(path.join(root, "town", "town.js"), "utf8");
+    if (!afterBroadcast.includes("../../town/index.html?scene=broadcast") || !town.includes("../act5/narrative/index.html")) {
+      throw new Error("广播后没有经回家的小镇剧情接到第三幕");
+    }
     const daily = pathToFileURL(path.join(__dirname, "..", "..", "daily.html")).href + "?hub=1";
     await page.goto(daily);
     await page.waitForFunction(() => window.__daily?.events?.length === 6 && document.querySelectorAll("#hubList li").length === 6);

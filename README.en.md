@@ -13,7 +13,9 @@ hallway and a bedroom; the screen then hands over to the school arc: the corrido
 blackboard, the broadcast room, the evening broadcast, the CG by the white railing after
 school, and then Act 3 — the third-act story layer and six ordinary school days — stopping
 at the moment Yuno hands over the notebook in the corridor, and then Act 4, *The Things I
-Don't Know*, which begins the next morning when he returns it.
+Don't Know*, which begins the next morning when he returns it. Between acts the story
+returns several times to the town after school: walking home together, buying salt,
+drawing a grid on the yard, the weekend minigames and a final request-song scene.
 
 The whole game is static pages: **no build step, no server**. Double-click `index.html`
 in Chrome to play from the start screen through to the latest ending.
@@ -22,7 +24,8 @@ in Chrome to play from the start screen through to the latest ending.
 
 1. Double-click `index.html`. On the start screen, "开始完整故事" (Start the full story)
    clears local progress and starts from Act 1; if this device has progress, "继续上次"
-   (Continue) continues from it.
+   (Continue) continues from it. The chapter list below replays the opening of any act,
+   with its own progress kept apart from the main save.
 2. When Act 1 ends and the diary finishes, press `E`. The school arc loads into a
    full-screen frame inside the same page; the outer page never navigates away.
 3. The school arc runs on: corridor → blackboard → broadcast room → evening broadcast →
@@ -47,7 +50,7 @@ prompts appear on screen. Inside a minigame `Space` is usually a hold/timing act
 
 | Path | Contents |
 | --- | --- |
-| `index.html` | Full-story start screen: start fresh (clears local progress) / continue, with the chapter-by-chapter route |
+| `index.html` | Full-story start screen: start fresh (clears local progress) / continue, plus a replay entry for each act |
 | `prototype.html` | Act 1: hallway, bedroom, the phone shooter, closing diary; hosts the school arc in `#storyframe` |
 | `school-preview.html` | School arc opening and corridor; entered after Act 1's diary |
 | `act2/` | Blackboard and the transition to the broadcast room |
@@ -55,7 +58,10 @@ prompts appear on screen. Inside a minigame `Space` is usually a hold/timing act
 | `act4/after-broadcast/` | The corridor after the broadcast; railing CG ending, then the Act 3 story layer |
 | `act5/narrative/` | Act 3 story layer: the opening and the final corridor scene, handing over to Act 4 |
 | `act5/` | Daily school chapters (separate entry: `daily.html`), six days and the chapter card |
-| `act6/` | Act 4, *The Things I Don't Know*: ten story events and eight daily minigames; `?daily=1` opens the daily hub |
+| `act6/` | Act 4, *The Things I Don't Know*: ten story events, a request-song epilogue and eight daily minigames; `?daily=1` opens the daily hub |
+| `town/` | The town after school: walking home, buying salt, chalk drawing, the weekend minigames and the request-song scene |
+| `script/` | All story text (`our-story.script.js`), read through `shared/script-loader.js` |
+| `shared/` | Shared script loading, save storage and campus route helpers |
 | `assets/` | Pixel characters, scenes, CGs, tiles and Aseprite sources |
 | `tools/` | Asset generation; `full-story-check.cjs` checks the start screen and chapter seams |
 | `game/dust-corridor/` | The phone shooter inside Act 1 (built on claude-of-duty, MIT) |
@@ -76,16 +82,18 @@ node tools/act2-ui-check.mjs         # shared E / Esc / R across both acts
 node tools/ui-parity-probe.mjs       # side-by-side UI screenshots
 ```
 
-The blackboard, broadcast, Act 3 story, daily chapters and Act 4 have their own checks (from
-the repository root):
+The blackboard, broadcast, Act 3 story, daily chapters, Act 4 and the town have their own
+checks (from the repository root):
 
 ```bash
 node act2/tools/check.cjs
 node act3/tools/check.cjs
-node act5/narrative/tools/check.cjs    # Act 3 opening + final corridor + back to the start
+node act5/narrative/tools/check.cjs    # Act 3 opening + final corridor + hand-off to Act 4
 node act5/tools/check.cjs
 node act6/tools/check.cjs              # Act 4: eight daily minigames and the return to the story
-node tools/full-story-check.cjs        # start screen, continue, chapter seams
+node tools/town-check.cjs              # town scenes and the weekend minigames
+node tools/script-check.cjs            # story-text key coverage
+node tools/full-story-check.cjs        # start screen, continue, chapter replay, seams
 ```
 
 ## Assets and upstream

@@ -12,10 +12,11 @@
   D.games = D.games || {};
 
   const SPEECH = [
-    "周五下午第三节课后，各班到楼前空地集合。",
-    "请带上班级牌和名单。",
-    "如果下雨，改到体育馆。",
-    "各班班长记得提前十分钟到。"
+    OurStory.t("s04-classnotes.001"),
+    OurStory.t("s04-classnotes.002"),
+    OurStory.t("s04-classnotes.003"),
+    OurStory.t("s04-classnotes.004"),
+    OurStory.t("s04-classnotes.005")
   ];
 
   // 广播念到哪一句，才把对应的要点放出来；没念到的不提前泄露。
@@ -23,20 +24,22 @@
     ["time", "place"],
     ["items"],
     ["rain"],
-    ["early", "leader"]
+    ["early", "leader"],
+    ["newPlace"]
   ];
 
   const POINTS = [
-    { id: "time", text: "周五下午第三节课后" },
-    { id: "place", text: "楼前空地" },
-    { id: "items", text: "班级牌和名单" },
-    { id: "rain", text: "下雨改体育馆" },
-    { id: "early", text: "提前十分钟到" },
-    { id: "leader", text: "班长负责" }
+    { id: "time", text: OurStory.t("s04-classnotes.006") },
+    { id: "place", text: OurStory.t("s04-classnotes.007") },
+    { id: "items", text: OurStory.t("s04-classnotes.008") },
+    { id: "rain", text: OurStory.t("s04-classnotes.009") },
+    { id: "early", text: OurStory.t("s04-classnotes.010") },
+    { id: "leader", text: OurStory.t("s04-classnotes.011") },
+    { id: "newPlace", text: OurStory.t("s04-classnotes.012") }
   ];
 
   const LIMIT = 4;
-  const DURATION = 25;
+  const DURATION = 38;
 
   D.games.classnotes = function (host) {
     const panel = document.getElementById("notes");
@@ -57,7 +60,6 @@
     let frozen = false;
     let disposed = false;
     let seated = [];
-    let finishTimer = 0;
 
     // ------------------------------------------------------------ 画面
 
@@ -94,38 +96,31 @@
         btn.addEventListener("click", function () { toggle(p.id); });
         listEl.appendChild(btn);
       });
-      if (countEl) countEl.textContent = "记了 " + picked.length + " / " + LIMIT;
+      if (countEl) countEl.textContent = OurStory.t("s04-classnotes.042") + picked.length + " / " + LIMIT;
     }
 
     function toggle(id) {
-      if (state !== "listen") return;
+      if (state !== "listen" || !revealed.has(id)) return;
       const at = picked.indexOf(id);
       if (at >= 0) {
         picked.splice(at, 1);
         D.audio.blip();
       } else if (picked.length >= LIMIT) {
         D.audio.wrong();
-        D.react("和臣", "记不下了。", 1200);
+        D.react("和臣", OurStory.t("s04-classnotes.013"), 1200);
         return;
       } else {
         picked.push(id);
         D.audio.click();
       }
       renderList();
-      if (picked.length >= LIMIT) {
-        clearTimeout(finishTimer);
-        finishTimer = setTimeout(function () { if (!disposed) finish(); }, 520);
-      } else {
-        // 反悔拿掉一条就取消自动收尾，别把 3 条也结束掉。
-        clearTimeout(finishTimer);
-        finishTimer = 0;
-      }
     }
 
     function speakNext() {
       spoken++;
       (REVEAL[spoken - 1] || []).forEach(function (id) { revealed.add(id); });
       renderList();
+      if (spoken === SPEECH.length) D.hint(OurStory.t("s04-classnotes.014"), 4800);
       if (speechEl) {
         speechEl.replaceChildren();
         for (let i = 0; i < spoken; i++) {
@@ -137,8 +132,6 @@
 
     async function finish() {
       if (state !== "listen") return;
-      clearTimeout(finishTimer);
-      finishTimer = 0;
       state = "done";
       if (doneBtn) doneBtn.hidden = true;
       D.audio.bell();
@@ -155,7 +148,7 @@
       // 本子上留下记到的那几行，没记到的就是空行
       if (bookEl) {
         bookEl.replaceChildren();
-        bookEl.appendChild(D.ui.el("b", "book-title", "本子"));
+        bookEl.appendChild(D.ui.el("b", "book-title", OurStory.t("s04-classnotes.043")));
         POINTS.forEach(function (p) {
           const line = D.ui.el("p", picked.indexOf(p.id) >= 0 ? "book-line" : "book-line blank");
           line.textContent = picked.indexOf(p.id) >= 0 ? "· " + p.text : "· ";
@@ -167,11 +160,13 @@
 
       const n = picked.length;
       const lines = n >= LIMIT
-        ? [["旁白", "广播念完，本子上正好写满四行。"], ["老师", "……记得倒挺全。"], ["旁白", "她从旁边走过去，没有多说什么。"]]
+        ? [[OurStory.t("s04-classnotes.015"), OurStory.t("s04-classnotes.016")], [OurStory.t("s04-classnotes.017"), OurStory.t("s04-classnotes.018")], [OurStory.t("s04-classnotes.019"), OurStory.t("s04-classnotes.020")]]
         : n >= 2
-          ? [["旁白", "本子上写了几行，后面还空着大半页。"], ["和臣", "应该够了吧。"], ["旁白", "没记到的那些，等值日的时候再问别人。"]]
-          : [["旁白", "本子上几乎是空的。"], ["和臣", "……下课再问别人。"]];
-      await D.lines(lines);
+          ? [["旁白", OurStory.t("s04-classnotes.021")], ["和臣", OurStory.t("s04-classnotes.022")], ["旁白", OurStory.t("s04-classnotes.023")]]
+          : [["旁白", OurStory.t("s04-classnotes.024")], ["和臣", OurStory.t("s04-classnotes.025")]];
+      const place = picked.includes("newPlace") ? OurStory.t("s04-classnotes.026")
+        : picked.includes("place") ? OurStory.t("s04-classnotes.027") : OurStory.t("s04-classnotes.028");
+      await D.lines(lines.concat([[OurStory.t("s04-classnotes.029"), OurStory.t("s04-classnotes.030")], [OurStory.t("s04-classnotes.031"), place]]));
       if (disposed) return;
 
       D.ui.hide(bookEl);
@@ -191,14 +186,14 @@
         { key: "npcBoy", x: 215, y: 237 + 44, top: 237, face: "up", dir: "up", phase: 1.5, size: 0.82, moving: false }
       ];
 
-      D.objective("把通知记下来", "写不下那么多，最多四条");
+      D.objective(OurStory.t("s04-classnotes.032"), OurStory.t("s04-classnotes.033"));
       D.ui.show(panel);
       renderList();
 
       await D.lines([
-        ["旁白", "第三节课前，广播响了。"],
-        ["广播", "通知：周五下午第三节课后，各班到楼前空地集合。"],
-        ["旁白", "我把本子翻到新的一页，笔帽咬在嘴里。"]
+        [OurStory.t("s04-classnotes.034"), OurStory.t("s04-classnotes.035")],
+        [OurStory.t("s04-classnotes.036"), OurStory.t("s04-classnotes.037")],
+        ["旁白", OurStory.t("s04-classnotes.038")]
       ]);
       if (disposed) return;
 
@@ -208,7 +203,7 @@
       revealed = new Set();
       speakNext();
       if (doneBtn) doneBtn.hidden = false;
-      D.hint("听到的就勾上 · 最多四条", 3200);
+      D.hint(OurStory.t("s04-classnotes.039"), 3200);
     }
 
     // ------------------------------------------------------------ 壳
@@ -228,7 +223,7 @@
 
     function start() {
       D.clearReact();
-      host.setChapter("备用 · 四班课堂");
+      host.setChapter(OurStory.t("s04-classnotes.040"));
       D.hint(null);
       resetPanel();
       if (doneBtn) doneBtn.onclick = finish;
@@ -268,8 +263,6 @@
 
     function dispose() {
       disposed = true;
-      clearTimeout(finishTimer);
-      finishTimer = 0;
       if (doneBtn) { doneBtn.hidden = true; doneBtn.onclick = null; }
       D.ui.hide(panel, 0);
       if (bookEl) { bookEl.hidden = true; bookEl.classList.remove("show"); }
@@ -281,7 +274,7 @@
 
     return {
       id: "classnotes",
-      title: "课堂笔记",
+      title: OurStory.t("s04-classnotes.041"),
       start: start,
       update: update,
       draw: draw,

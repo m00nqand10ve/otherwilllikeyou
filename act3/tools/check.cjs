@@ -33,8 +33,15 @@ function loadAct3() {
   const sandbox = { console };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const f of ["audio.js", "script.js", "chart.js", "rhythm.js"]) {
-    vm.runInContext(fs.readFileSync(path.join(ROOT, "act3", f), "utf8"), sandbox, { filename: f });
+  // 台词现在都在 script/our-story.script.js 里，先把它和加载器喂进沙箱，
+  // 否则 script.js 一取 OurStory.t 就 ReferenceError。
+  const files = [
+    path.join(ROOT, "script", "our-story.script.js"),
+    path.join(ROOT, "shared", "script-loader.js"),
+    ...["audio.js", "script.js", "chart.js", "rhythm.js"].map((f) => path.join(ROOT, "act3", f))
+  ];
+  for (const f of files) {
+    vm.runInContext(fs.readFileSync(f, "utf8"), sandbox, { filename: path.relative(ROOT, f) });
   }
   return sandbox.ACT3;
 }

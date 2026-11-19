@@ -5,12 +5,12 @@
  * WGMask 用 Canvas 路径按 fig 数据画剪影，再叠一层随线索推进逐级揭开的马赛克蒙版。
  * 加一题只改 QUESTIONS 里的一条数据，零素材文件。
  *
- * 六回合由「游玩次」做种子，从 18 题里按类别各抽 2 道。每题 3 条线索分
+ * 九回合由存档随机种子和游玩次决定，从 30 题里按类别各抽 3 道。每题 3 条线索分
  * look / story / quote 三类，首条固定展示，之后两条由玩家点选想先听哪类。
  * 每条线索展示后开 2.2 秒抢答窗：窗内答对得满分；窗过之后她俩按已展示的线索
  * 依次报出猜测（猜错，被主持人纠正），玩家再答得半分。分数只影响结束措辞。
  *
- * 六题之后「换你出题」做两轮：第二轮她们会排除第一轮猜错过的词，玩家挑的误导线索
+ * 九题之后「换你出题」做两轮：第二轮她们会排除第一轮猜错过的词，玩家挑的误导线索
  * 只能让她们犹豫半拍——台词里会明说「上一轮就栽在这儿」。
  * 不给分、不计时、不改结局。
  */
@@ -440,8 +440,8 @@
   })();
 
   // ================================================================
-  // 题库：18 题，动漫 / 游戏 / 电影各 6 道。
-  // 老 9 题保留 sil（PNG）；新 9 题只写 fig，零素材。
+  // 题库：30 题，动漫 / 游戏 / 电影各 10 道。
+  // 老 9 题保留 sil（PNG）；其余题只写 fig，零素材。
   // clues 每条带 k：look 外形 / story 经历 / quote 台词。
   // npcByClue 可选：抢答窗过后，她俩按某一类线索往哪个方向猜。
   // ================================================================
@@ -455,14 +455,14 @@
       answer: "路飞",
       aliases: ["蒙奇D路飞", "草帽路飞"],
       clues: [
-        { k: "look", t: "帽子是草编的，帽檐很宽。" },
-        { k: "look", t: "胳膊能伸得特别长。" },
-        { k: "quote", t: "他说要找到一个大宝藏。" }
+        { k: "look", t: OurStory.t("s03-word.426") },
+        { k: "look", t: OurStory.t("s03-word.001") },
+        { k: "quote", t: OurStory.t("s03-word.002") }
       ],
-      options: ["路飞", "鸣人", "黑崎一护", "坂田银时"],
-      hostLines: ["换点不一样的。猜人。", "第一题，动漫里的。"],
-      npc: { who: "girl", right: false, text: "鸣人？" },
-      banter: { who: "friend", text: "人家戴的是护额，不是草帽。" }
+      options: [OurStory.t("s03-word.003"), OurStory.t("s03-word.004"), OurStory.t("s03-word.005"), OurStory.t("s03-word.006")],
+      hostLines: [OurStory.t("s03-word.007"), OurStory.t("s03-word.008")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.009") },
+      banter: { who: "friend", text: OurStory.t("s03-word.010") }
     },
     {
       id: "naruto",
@@ -472,51 +472,51 @@
       answer: "鸣人",
       aliases: ["漩涡鸣人", "鸣人君"],
       clues: [
-        { k: "look", t: "脸上有几道像胡须的纹。" },
-        { k: "look", t: "头上绑着一块铁牌。" },
-        { k: "quote", t: "他总说要当上火影。" }
+        { k: "look", t: OurStory.t("s03-word.427") },
+        { k: "look", t: OurStory.t("s03-word.011") },
+        { k: "quote", t: OurStory.t("s03-word.012") }
       ],
-      options: ["黑崎一护", "鸣人", "沢田纲吉", "日向翔阳"],
-      hostLines: ["换我出。这个你们肯定认识。", "……我描述得可能不太准。"],
-      npc: { who: "friend", right: false, text: "黑崎一护？" },
-      banter: { who: "girl", text: "人家拿的是斩魄刀，不是苦无。" }
+      options: [OurStory.t("s03-word.013"), OurStory.t("s03-word.014"), OurStory.t("s03-word.015"), OurStory.t("s03-word.016")],
+      hostLines: [OurStory.t("s03-word.017"), OurStory.t("s03-word.018")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.019") },
+      banter: { who: "girl", text: OurStory.t("s03-word.020") }
     },
     {
       id: "doraemon",
       cat: "anime",
       sil: "../assets/silhouettes/silhouette_anime_03.png",
       host: "friend",
-      answer: "哆啦A梦",
+      answer: OurStory.t("s03-word.021"),
       aliases: ["哆啦a梦", "机器猫", "叮当猫"],
       clues: [
-        { k: "look", t: "他没有耳朵。" },
-        { k: "look", t: "肚子上有个口袋，能掏出东西。" },
-        { k: "story", t: "他怕老鼠。" }
+        { k: "look", t: OurStory.t("s03-word.428") },
+        { k: "look", t: OurStory.t("s03-word.022") },
+        { k: "story", t: OurStory.t("s03-word.023") }
       ],
-      options: ["龙猫", "皮卡丘", "哆啦A梦", "蜡笔小新"],
-      hostLines: ["再来一个，小时候都看过。", "这个应该最好猜。"],
-      npc: { who: "girl", right: false, text: "龙猫？" },
-      banter: { who: "friend", text: "龙猫有耳朵，还很大。" }
+      options: [OurStory.t("s03-word.024"), OurStory.t("s03-word.025"), OurStory.t("s03-word.026"), OurStory.t("s03-word.027")],
+      hostLines: [OurStory.t("s03-word.028"), OurStory.t("s03-word.029")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.030") },
+      banter: { who: "friend", text: OurStory.t("s03-word.031") }
     },
     {
       id: "conan",
       cat: "anime",
       fig: { body: "chibi", props: ["glasses", "necktie"], flip: false, tint: "#20242c" },
       host: "girl",
-      answer: "江户川柯南",
+      answer: OurStory.t("s03-word.032"),
       aliases: ["柯南", "工藤新一"],
       clues: [
-        { k: "look", t: "鼻梁上架着一副圆框眼镜，领口打了个结。" },
-        { k: "story", t: "身体缩成了小学生的样子，脑子还是高中生。" },
-        { k: "quote", t: "他常说「真相只有一个」。" }
+        { k: "look", t: OurStory.t("s03-word.429") },
+        { k: "story", t: OurStory.t("s03-word.033") },
+        { k: "quote", t: OurStory.t("s03-word.034") }
       ],
-      options: ["工藤新一", "服部平次", "江户川柯南", "怪盗基德"],
-      hostLines: ["换我出。这个你们肯定听过。", "提示：他不是普通小学生。"],
-      npc: { who: "friend", right: false, text: "工藤新一？" },
-      banter: { who: "girl", text: "工藤新一就是他本人，不算猜对。" },
+      options: [OurStory.t("s03-word.035"), OurStory.t("s03-word.036"), OurStory.t("s03-word.037"), OurStory.t("s03-word.038")],
+      hostLines: [OurStory.t("s03-word.039"), OurStory.t("s03-word.040")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.041") },
+      banter: { who: "girl", text: OurStory.t("s03-word.042") },
       npcByClue: {
-        story: { who: "friend", right: false, text: "灰原哀？" },
-        quote: { who: "friend", right: false, text: "怪盗基德？" }
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.043") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.044") }
       }
     },
     {
@@ -524,20 +524,20 @@
       cat: "anime",
       fig: { body: "stand", props: ["sword"], flip: true, tint: "#20242c" },
       host: "friend",
-      answer: "黑崎一护",
+      answer: OurStory.t("s03-word.045"),
       aliases: ["一护", "黑崎"],
       clues: [
-        { k: "look", t: "一头橘色的短发，肩上扛着一把大刀。" },
-        { k: "story", t: "他本来是普通高中生，后来成了死神代理。" },
-        { k: "quote", t: "他说过「我要保护所有人」。" }
+        { k: "look", t: OurStory.t("s03-word.430") },
+        { k: "story", t: OurStory.t("s03-word.046") },
+        { k: "quote", t: OurStory.t("s03-word.047") }
       ],
-      options: ["绯村剑心", "黑崎一护", "朽木白哉", "宇智波佐助"],
-      hostLines: ["动漫的最后一个。这个有点帅。", "……我是说刀。"],
-      npc: { who: "girl", right: false, text: "绯村剑心？" },
-      banter: { who: "friend", text: "剑心用的是逆刃刀，没这么长。" },
+      options: [OurStory.t("s03-word.048"), OurStory.t("s03-word.049"), OurStory.t("s03-word.050"), OurStory.t("s03-word.051")],
+      hostLines: [OurStory.t("s03-word.052"), OurStory.t("s03-word.053")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.054") },
+      banter: { who: "friend", text: OurStory.t("s03-word.055") },
       npcByClue: {
-        story: { who: "girl", right: false, text: "朽木白哉？" },
-        quote: { who: "girl", right: false, text: "宇智波佐助？" }
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.056") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.057") }
       }
     },
     {
@@ -545,20 +545,20 @@
       cat: "anime",
       fig: { body: "sit", props: ["headphones", "guitar"], flip: false, tint: "#20242c" },
       host: "girl",
-      answer: "后藤一里",
+      answer: OurStory.t("s03-word.058"),
       aliases: ["波奇", "波奇酱", "后藤独"],
       clues: [
-        { k: "look", t: "粉色长发，头上扣着一副耳机。" },
-        { k: "story", t: "她一个人躲在家里练吉他，想组一支乐队。" },
-        { k: "quote", t: "她小声说过「我、我也可以上台吗」。" }
+        { k: "look", t: OurStory.t("s03-word.431") },
+        { k: "story", t: OurStory.t("s03-word.059") },
+        { k: "quote", t: OurStory.t("s03-word.060") }
       ],
-      options: ["平泽唯", "后藤一里", "喜多郁代", "凉宫春日"],
-      hostLines: ["这个是我自己很喜欢的。", "……可能有点冷门。"],
-      npc: { who: "friend", right: false, text: "平泽唯？" },
-      banter: { who: "girl", text: "唯弹吉他可没躲在壁橱里。" },
+      options: [OurStory.t("s03-word.061"), OurStory.t("s03-word.062"), OurStory.t("s03-word.063"), OurStory.t("s03-word.064")],
+      hostLines: [OurStory.t("s03-word.065"), OurStory.t("s03-word.066")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.067") },
+      banter: { who: "girl", text: OurStory.t("s03-word.068") },
       npcByClue: {
-        story: { who: "friend", right: false, text: "喜多郁代？" },
-        quote: { who: "friend", right: false, text: "凉宫春日？" }
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.069") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.070") }
       }
     },
     {
@@ -569,14 +569,14 @@
       answer: "马里奥",
       aliases: ["超级马里奥", "马力欧", "mario"],
       clues: [
-        { k: "look", t: "戴红帽子，留胡子。" },
-        { k: "look", t: "从水管里钻出来。" },
-        { k: "story", t: "踩扁蘑菇，去救公主。" }
+        { k: "look", t: OurStory.t("s03-word.432") },
+        { k: "look", t: OurStory.t("s03-word.071") },
+        { k: "story", t: OurStory.t("s03-word.072") }
       ],
-      options: ["索尼克", "林克", "吃豆人", "马里奥"],
-      hostLines: ["换个游戏的。和臣应该会。", "我不太玩，听你们说过。"],
-      npc: { who: "friend", right: false, text: "索尼克？" },
-      banter: { who: "girl", text: "索尼克跑得比他快。" }
+      options: [OurStory.t("s03-word.073"), OurStory.t("s03-word.074"), OurStory.t("s03-word.075"), OurStory.t("s03-word.076")],
+      hostLines: [OurStory.t("s03-word.077"), OurStory.t("s03-word.078")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.079") },
+      banter: { who: "girl", text: OurStory.t("s03-word.080") }
     },
     {
       id: "link",
@@ -586,14 +586,14 @@
       answer: "林克",
       aliases: ["塞尔达", "link"],
       clues: [
-        { k: "look", t: "一身绿衣服，帽子是尖的。" },
-        { k: "look", t: "背后背着剑和盾。" },
-        { k: "story", t: "他进别人家会摔罐子。" }
+        { k: "look", t: OurStory.t("s03-word.433") },
+        { k: "look", t: OurStory.t("s03-word.081") },
+        { k: "story", t: OurStory.t("s03-word.082") }
       ],
-      options: ["林克", "克劳德", "但丁", "马里奥"],
-      hostLines: ["这个有点难。", "提示可以问我要。"],
-      npc: { who: "girl", right: false, text: "克劳德？" },
-      banter: { who: "friend", text: "克劳德的头发比他长多了。" }
+      options: [OurStory.t("s03-word.083"), OurStory.t("s03-word.084"), OurStory.t("s03-word.085"), OurStory.t("s03-word.086")],
+      hostLines: [OurStory.t("s03-word.087"), OurStory.t("s03-word.088")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.089") },
+      banter: { who: "friend", text: OurStory.t("s03-word.090") }
     },
     {
       id: "pikachu",
@@ -603,14 +603,14 @@
       answer: "皮卡丘",
       aliases: ["皮卡丘", "pikachu"],
       clues: [
-        { k: "look", t: "黄色的，尾巴像一道闪电。" },
-        { k: "look", t: "会放电。" },
-        { k: "story", t: "他最好的朋友是个训练家。" }
+        { k: "look", t: OurStory.t("s03-word.434") },
+        { k: "look", t: OurStory.t("s03-word.091") },
+        { k: "story", t: OurStory.t("s03-word.092") }
       ],
-      options: ["伊布", "皮卡丘", "杰尼龟", "小火龙"],
-      hostLines: ["最后一个游戏的。", "这个连我都知道。"],
-      npc: { who: "friend", right: false, text: "伊布？" },
-      banter: { who: "girl", text: "伊布的尾巴是毛的。" }
+      options: [OurStory.t("s03-word.093"), OurStory.t("s03-word.094"), OurStory.t("s03-word.095"), OurStory.t("s03-word.096")],
+      hostLines: [OurStory.t("s03-word.097"), OurStory.t("s03-word.098")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.099") },
+      banter: { who: "girl", text: OurStory.t("s03-word.100") }
     },
     {
       id: "cloud",
@@ -620,17 +620,17 @@
       answer: "克劳德",
       aliases: ["克劳德·斯特莱夫", "cloud"],
       clues: [
-        { k: "look", t: "金色的尖刺头发，背着一把比人还宽的巨剑。" },
-        { k: "story", t: "他当过神罗的特种兵，后来跟着伙伴满世界跑。" },
-        { k: "quote", t: "他偶尔会说一句「我没兴趣」。" }
+        { k: "look", t: OurStory.t("s03-word.435") },
+        { k: "story", t: OurStory.t("s03-word.101") },
+        { k: "quote", t: OurStory.t("s03-word.102") }
       ],
-      options: ["克劳德", "萨菲罗斯", "斯考尔", "但丁"],
-      hostLines: ["换个游戏。这个剑比人还大。", "我不太玩，听和臣提过。"],
-      npc: { who: "girl", right: false, text: "萨菲罗斯？" },
-      banter: { who: "friend", text: "萨菲罗斯的头发散着，不是尖的。" },
+      options: [OurStory.t("s03-word.103"), OurStory.t("s03-word.104"), OurStory.t("s03-word.105"), OurStory.t("s03-word.106")],
+      hostLines: [OurStory.t("s03-word.107"), OurStory.t("s03-word.108")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.109") },
+      banter: { who: "friend", text: OurStory.t("s03-word.110") },
       npcByClue: {
-        look: { who: "girl", right: false, text: "萨菲罗斯？" },
-        story: { who: "girl", right: false, text: "斯考尔？" }
+        look: { who: "girl", right: false, text: OurStory.t("s03-word.111") },
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.112") }
       }
     },
     {
@@ -638,20 +638,20 @@
       cat: "game",
       fig: { body: "stand", props: ["headphones"], flip: false, tint: "#20242c" },
       host: "girl",
-      answer: "初音未来",
+      answer: OurStory.t("s03-word.113"),
       aliases: ["初音", "miku"],
       clues: [
-        { k: "look", t: "两边扎着很长的马尾，耳边挂着耳机。" },
-        { k: "story", t: "她只活在屏幕和舞台上，演唱会却坐满了人。" },
-        { k: "quote", t: "她的歌里唱「世界第一的公主殿下」。" }
+        { k: "look", t: OurStory.t("s03-word.436") },
+        { k: "story", t: OurStory.t("s03-word.114") },
+        { k: "quote", t: OurStory.t("s03-word.115") }
       ],
-      options: ["镜音铃", "巡音流歌", "初音未来", "洛天依"],
-      hostLines: ["这个算游戏里的吧……算。", "她的歌我听过。"],
-      npc: { who: "friend", right: false, text: "洛天依？" },
-      banter: { who: "girl", text: "洛天依是中国的，这个不是。" },
+      options: [OurStory.t("s03-word.116"), OurStory.t("s03-word.117"), OurStory.t("s03-word.118"), OurStory.t("s03-word.119")],
+      hostLines: [OurStory.t("s03-word.120"), OurStory.t("s03-word.121")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.122") },
+      banter: { who: "girl", text: OurStory.t("s03-word.123") },
       npcByClue: {
-        story: { who: "friend", right: false, text: "镜音铃？" },
-        quote: { who: "friend", right: false, text: "巡音流歌？" }
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.124") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.125") }
       }
     },
     {
@@ -660,19 +660,19 @@
       fig: { body: "stand", props: ["sword", "shield"], flip: false, tint: "#20242c" },
       host: "friend",
       answer: "史蒂夫",
-      aliases: ["steve", "我的世界史蒂夫"],
+      aliases: ["steve", OurStory.t("s03-word.437")],
       clues: [
-        { k: "look", t: "一身方方正正的蓝衣服，一手剑一手盾。" },
-        { k: "story", t: "他的世界全是方块，白天挖矿，晚上躲僵尸。" },
-        { k: "quote", t: "他从来不说话，最多「嗯」一声。" }
+        { k: "look", t: OurStory.t("s03-word.438") },
+        { k: "story", t: OurStory.t("s03-word.126") },
+        { k: "quote", t: OurStory.t("s03-word.127") }
       ],
-      options: ["史蒂夫", "艾利克斯", "苦力怕", "林克"],
-      hostLines: ["最后一个游戏的。这个我知道。", "班里有人天天玩。"],
-      npc: { who: "girl", right: false, text: "苦力怕？" },
-      banter: { who: "friend", text: "苦力怕不会拿剑。" },
+      options: [OurStory.t("s03-word.128"), OurStory.t("s03-word.129"), OurStory.t("s03-word.130"), OurStory.t("s03-word.131")],
+      hostLines: [OurStory.t("s03-word.132"), OurStory.t("s03-word.133")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.134") },
+      banter: { who: "friend", text: OurStory.t("s03-word.135") },
       npcByClue: {
-        look: { who: "girl", right: false, text: "苦力怕？" },
-        story: { who: "girl", right: false, text: "艾利克斯？" }
+        look: { who: "girl", right: false, text: OurStory.t("s03-word.136") },
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.137") }
       }
     },
     {
@@ -680,51 +680,51 @@
       cat: "movie",
       sil: "../assets/silhouettes/silhouette_movie_01.png",
       host: "friend",
-      answer: "达斯·维达",
+      answer: OurStory.t("s03-word.138"),
       aliases: ["达斯维达", "黑武士", "维达"],
       clues: [
-        { k: "look", t: "黑色头盔，披着斗篷。" },
-        { k: "look", t: "呼吸声很重。" },
-        { k: "quote", t: "他说「我是你父亲」。" }
+        { k: "look", t: OurStory.t("s03-word.439") },
+        { k: "look", t: OurStory.t("s03-word.139") },
+        { k: "quote", t: OurStory.t("s03-word.140") }
       ],
-      options: ["蝙蝠侠", "钢铁侠", "达斯·维达", "万磁王"],
-      hostLines: ["换电影。这个有点年头了。", "和臣应该看过。"],
-      npc: { who: "girl", right: false, text: "蝙蝠侠？" },
-      banter: { who: "friend", text: "蝙蝠侠不这么喘气。" }
+      options: [OurStory.t("s03-word.141"), OurStory.t("s03-word.142"), OurStory.t("s03-word.143"), OurStory.t("s03-word.144")],
+      hostLines: [OurStory.t("s03-word.145"), OurStory.t("s03-word.146")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.147") },
+      banter: { who: "friend", text: OurStory.t("s03-word.148") }
     },
     {
       id: "jack",
       cat: "movie",
       sil: "../assets/silhouettes/silhouette_movie_02.png",
       host: "girl",
-      answer: "杰克·斯派洛",
+      answer: OurStory.t("s03-word.149"),
       aliases: ["杰克船长", "杰克", "斯派洛"],
       clues: [
-        { k: "look", t: "戴三角帽，头发很长。" },
-        { k: "look", t: "走路摇摇晃晃。" },
-        { k: "story", t: "他总在找朗姆酒和船。" }
+        { k: "look", t: OurStory.t("s03-word.440") },
+        { k: "look", t: OurStory.t("s03-word.150") },
+        { k: "story", t: OurStory.t("s03-word.151") }
       ],
-      options: ["印第安纳·琼斯", "阿拉贡", "尼奥", "杰克·斯派洛"],
-      hostLines: ["这个我熟。", "……他走路的样子很好认。"],
-      npc: { who: "friend", right: false, text: "阿拉贡？" },
-      banter: { who: "girl", text: "阿拉贡不喝朗姆酒。" }
+      options: [OurStory.t("s03-word.152"), OurStory.t("s03-word.153"), OurStory.t("s03-word.154"), OurStory.t("s03-word.155")],
+      hostLines: [OurStory.t("s03-word.156"), OurStory.t("s03-word.157")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.158") },
+      banter: { who: "girl", text: OurStory.t("s03-word.159") }
     },
     {
       id: "harry",
       cat: "movie",
       sil: "../assets/silhouettes/silhouette_movie_03.png",
       host: "friend",
-      answer: "哈利·波特",
+      answer: OurStory.t("s03-word.160"),
       aliases: ["哈利波特", "哈利"],
       clues: [
-        { k: "look", t: "圆眼镜，额头有一道闪电形的疤。" },
-        { k: "look", t: "手里拿着一根魔杖。" },
-        { k: "story", t: "他在九又四分之三站台上车。" }
+        { k: "look", t: OurStory.t("s03-word.441") },
+        { k: "look", t: OurStory.t("s03-word.161") },
+        { k: "story", t: OurStory.t("s03-word.162") }
       ],
-      options: ["哈利·波特", "罗恩", "佛罗多", "彼得·帕克"],
-      hostLines: ["最后一题，电影。", "这个太出名了，送分。"],
-      npc: { who: "girl", right: false, text: "罗恩？" },
-      banter: { who: "friend", text: "罗恩没那道疤。" }
+      options: [OurStory.t("s03-word.163"), OurStory.t("s03-word.164"), OurStory.t("s03-word.165"), OurStory.t("s03-word.166")],
+      hostLines: [OurStory.t("s03-word.167"), OurStory.t("s03-word.168")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.169") },
+      banter: { who: "friend", text: OurStory.t("s03-word.170") }
     },
     {
       id: "gandalf",
@@ -734,17 +734,17 @@
       answer: "甘道夫",
       aliases: ["灰袍甘道夫", "gandalf"],
       clues: [
-        { k: "look", t: "长长的白胡子，灰袍子，手里拄着一根法杖。" },
-        { k: "story", t: "他是个到处旅行的巫师，总在要紧关头出现。" },
-        { k: "quote", t: "他在桥上说过「你不能过去」。" }
+        { k: "look", t: OurStory.t("s03-word.442") },
+        { k: "story", t: OurStory.t("s03-word.171") },
+        { k: "quote", t: OurStory.t("s03-word.172") }
       ],
-      options: ["邓布利多", "甘道夫", "萨鲁曼", "梅林"],
-      hostLines: ["换电影。这个有点老了。", "我也只看过一遍。"],
-      npc: { who: "friend", right: false, text: "邓布利多？" },
-      banter: { who: "girl", text: "邓布利多的胡子是白的，但法杖不是这样拿的。" },
+      options: [OurStory.t("s03-word.173"), OurStory.t("s03-word.174"), OurStory.t("s03-word.175"), OurStory.t("s03-word.176")],
+      hostLines: [OurStory.t("s03-word.177"), OurStory.t("s03-word.178")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.179") },
+      banter: { who: "girl", text: OurStory.t("s03-word.180") },
       npcByClue: {
-        story: { who: "friend", right: false, text: "梅林？" },
-        quote: { who: "friend", right: false, text: "萨鲁曼？" }
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.181") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.182") }
       }
     },
     {
@@ -755,17 +755,17 @@
       answer: "艾莎",
       aliases: ["艾莎公主", "elsa"],
       clues: [
-        { k: "look", t: "盘着长辫子，头上戴着一顶小皇冠，披着长披风。" },
-        { k: "story", t: "她天生能把东西冻成冰，后来当上了女王。" },
-        { k: "quote", t: "她唱「随它吧，随它吧」。" }
+        { k: "look", t: OurStory.t("s03-word.443") },
+        { k: "story", t: OurStory.t("s03-word.183") },
+        { k: "quote", t: OurStory.t("s03-word.184") }
       ],
-      options: ["艾莎", "安娜", "白雪公主", "莫阿娜"],
-      hostLines: ["这个应该都听过。", "小时候听过好多遍。"],
-      npc: { who: "girl", right: false, text: "安娜？" },
-      banter: { who: "friend", text: "安娜没有冰魔法。" },
+      options: [OurStory.t("s03-word.185"), OurStory.t("s03-word.186"), OurStory.t("s03-word.187"), OurStory.t("s03-word.188")],
+      hostLines: [OurStory.t("s03-word.189"), OurStory.t("s03-word.190")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.191") },
+      banter: { who: "friend", text: OurStory.t("s03-word.192") },
       npcByClue: {
-        look: { who: "girl", right: false, text: "白雪公主？" },
-        story: { who: "girl", right: false, text: "莫阿娜？" }
+        look: { who: "girl", right: false, text: OurStory.t("s03-word.193") },
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.194") }
       }
     },
     {
@@ -776,23 +776,275 @@
       answer: "龙猫",
       aliases: ["多多洛", "totoro"],
       clues: [
-        { k: "look", t: "圆滚滚的一大团，肚子上一道道灰纹。" },
-        { k: "story", t: "它住在森林里，只有小孩能看见它。" },
-        { k: "quote", t: "它不太说话，只在雨里吼过一声。" }
+        { k: "look", t: OurStory.t("s03-word.444") },
+        { k: "story", t: OurStory.t("s03-word.195") },
+        { k: "quote", t: OurStory.t("s03-word.196") }
       ],
-      options: ["龙猫", "皮卡丘", "小熊维尼", "史迪奇"],
-      hostLines: ["最后一题，电影。", "这个……算电影吧。"],
-      npc: { who: "friend", right: false, text: "皮卡丘？" },
-      banter: { who: "girl", text: "皮卡丘是黄的，这个是灰的。" },
+      options: [OurStory.t("s03-word.197"), OurStory.t("s03-word.198"), OurStory.t("s03-word.199"), OurStory.t("s03-word.200")],
+      hostLines: [OurStory.t("s03-word.201"), OurStory.t("s03-word.202")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.203") },
+      banter: { who: "girl", text: OurStory.t("s03-word.204") },
       npcByClue: {
-        look: { who: "friend", right: false, text: "小熊维尼？" },
-        story: { who: "friend", right: false, text: "史迪奇？" }
+        look: { who: "friend", right: false, text: OurStory.t("s03-word.205") },
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.206") }
+      }
+    },
+    {
+      id: "gojo",
+      cat: "anime",
+      fig: { body: "stand", props: ["glasses"], flip: false, tint: "#20242c" },
+      host: "friend",
+      answer: "五条悟",
+      aliases: ["五条老师", "悟哥", "gojo"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.445") },
+        { k: "story", t: OurStory.t("s03-word.207") },
+        { k: "quote", t: OurStory.t("s03-word.208") }
+      ],
+      options: [OurStory.t("s03-word.209"), OurStory.t("s03-word.210"), OurStory.t("s03-word.211"), OurStory.t("s03-word.212")],
+      hostLines: [OurStory.t("s03-word.213"), OurStory.t("s03-word.214")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.215") },
+      banter: { who: "friend", text: OurStory.t("s03-word.216") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.217") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.218") }
+      }
+    },
+    {
+      id: "tanjiro",
+      cat: "anime",
+      fig: { body: "stand", props: ["sword"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: OurStory.t("s03-word.219"),
+      aliases: ["炭治郎", "灶门", "tanjiro"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.446") },
+        { k: "story", t: OurStory.t("s03-word.220") },
+        { k: "quote", t: OurStory.t("s03-word.221") }
+      ],
+      options: [OurStory.t("s03-word.222"), OurStory.t("s03-word.223"), OurStory.t("s03-word.224"), OurStory.t("s03-word.225")],
+      hostLines: [OurStory.t("s03-word.226"), OurStory.t("s03-word.227")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.228") },
+      banter: { who: "girl", text: OurStory.t("s03-word.229") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.230") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.231") }
+      }
+    },
+    {
+      id: "kagura",
+      cat: "anime",
+      fig: { body: "stand", props: ["umbrella"], flip: false, tint: "#20242c" },
+      host: "friend",
+      answer: "神乐",
+      aliases: ["神乐酱", "银魂神乐"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.447") },
+        { k: "story", t: OurStory.t("s03-word.232") },
+        { k: "quote", t: OurStory.t("s03-word.233") }
+      ],
+      options: [OurStory.t("s03-word.234"), OurStory.t("s03-word.235"), OurStory.t("s03-word.236"), OurStory.t("s03-word.237")],
+      hostLines: [OurStory.t("s03-word.238"), OurStory.t("s03-word.239")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.240") },
+      banter: { who: "friend", text: OurStory.t("s03-word.241") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.242") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.243") }
+      }
+    },
+    {
+      id: "levi",
+      cat: "anime",
+      fig: { body: "cape", props: ["sword"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: "利威尔",
+      aliases: ["利威尔兵长", "兵长", "levi"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.448") },
+        { k: "story", t: OurStory.t("s03-word.244") },
+        { k: "quote", t: OurStory.t("s03-word.245") }
+      ],
+      options: [OurStory.t("s03-word.246"), OurStory.t("s03-word.247"), OurStory.t("s03-word.248"), OurStory.t("s03-word.249")],
+      hostLines: [OurStory.t("s03-word.250"), OurStory.t("s03-word.251")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.252") },
+      banter: { who: "girl", text: OurStory.t("s03-word.253") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.254") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.255") }
+      }
+    },
+    {
+      id: "luigi",
+      cat: "game",
+      fig: { body: "stand", props: ["cap"], flip: false, tint: "#20242c" },
+      host: "friend",
+      answer: "路易吉",
+      aliases: ["luigi", "绿帽子"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.449") },
+        { k: "story", t: OurStory.t("s03-word.256") },
+        { k: "quote", t: OurStory.t("s03-word.257") }
+      ],
+      options: [OurStory.t("s03-word.258"), OurStory.t("s03-word.259"), OurStory.t("s03-word.260"), OurStory.t("s03-word.261")],
+      hostLines: [OurStory.t("s03-word.262"), OurStory.t("s03-word.263")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.264") },
+      banter: { who: "friend", text: OurStory.t("s03-word.265") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.266") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.267") }
+      }
+    },
+    {
+      id: "peach",
+      cat: "game",
+      fig: { body: "stand", props: ["crown"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: OurStory.t("s03-word.268"),
+      aliases: ["碧琪公主", "peach", "桃子公主"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.450") },
+        { k: "story", t: OurStory.t("s03-word.269") },
+        { k: "quote", t: OurStory.t("s03-word.270") }
+      ],
+      options: [OurStory.t("s03-word.271"), OurStory.t("s03-word.272"), OurStory.t("s03-word.273"), OurStory.t("s03-word.274")],
+      hostLines: [OurStory.t("s03-word.275"), OurStory.t("s03-word.276")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.277") },
+      banter: { who: "girl", text: OurStory.t("s03-word.278") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.279") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.280") }
+      }
+    },
+    {
+      id: "sephiroth",
+      cat: "game",
+      fig: { body: "cape", props: ["sword"], flip: true, tint: "#20242c" },
+      host: "friend",
+      answer: OurStory.t("s03-word.281"),
+      aliases: ["sephiroth", "赛菲罗斯"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.451") },
+        { k: "story", t: OurStory.t("s03-word.282") },
+        { k: "quote", t: OurStory.t("s03-word.283") }
+      ],
+      options: [OurStory.t("s03-word.284"), OurStory.t("s03-word.285"), OurStory.t("s03-word.286"), OurStory.t("s03-word.287")],
+      hostLines: [OurStory.t("s03-word.288"), OurStory.t("s03-word.289")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.290") },
+      banter: { who: "friend", text: OurStory.t("s03-word.291") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.292") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.293") }
+      }
+    },
+    {
+      id: "aerith",
+      cat: "game",
+      fig: { body: "stand", props: ["staff"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: "爱丽丝",
+      aliases: ["爱丽丝·盖恩斯巴勒", "aerith", "艾瑞丝"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.294") },
+        { k: "story", t: OurStory.t("s03-word.295") },
+        { k: "quote", t: OurStory.t("s03-word.296") }
+      ],
+      options: [OurStory.t("s03-word.297"), OurStory.t("s03-word.298"), OurStory.t("s03-word.299"), OurStory.t("s03-word.300")],
+      hostLines: [OurStory.t("s03-word.301"), OurStory.t("s03-word.302")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.303") },
+      banter: { who: "girl", text: OurStory.t("s03-word.304") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.305") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.306") }
+      }
+    },
+    {
+      id: "capamerica",
+      cat: "movie",
+      fig: { body: "stand", props: ["shield"], flip: false, tint: "#20242c" },
+      host: "friend",
+      answer: OurStory.t("s03-word.307"),
+      aliases: ["美队", "captainamerica", OurStory.t("s03-word.452")],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.308") },
+        { k: "story", t: OurStory.t("s03-word.309") },
+        { k: "quote", t: OurStory.t("s03-word.310") }
+      ],
+      options: [OurStory.t("s03-word.311"), OurStory.t("s03-word.312"), OurStory.t("s03-word.313"), OurStory.t("s03-word.314")],
+      hostLines: [OurStory.t("s03-word.315"), OurStory.t("s03-word.316")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.317") },
+      banter: { who: "friend", text: OurStory.t("s03-word.318") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.319") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.320") }
+      }
+    },
+    {
+      id: "neo",
+      cat: "movie",
+      fig: { body: "stand", props: ["glasses"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: "尼奥",
+      aliases: ["neo", OurStory.t("s03-word.453")],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.454") },
+        { k: "story", t: OurStory.t("s03-word.321") },
+        { k: "quote", t: OurStory.t("s03-word.322") }
+      ],
+      options: [OurStory.t("s03-word.323"), OurStory.t("s03-word.324"), OurStory.t("s03-word.325"), OurStory.t("s03-word.326")],
+      hostLines: [OurStory.t("s03-word.327"), OurStory.t("s03-word.328")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.329") },
+      banter: { who: "girl", text: OurStory.t("s03-word.330") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.331") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.332") }
+      }
+    },
+    {
+      id: "aragorn",
+      cat: "movie",
+      fig: { body: "stand", props: ["sword"], flip: false, tint: "#20242c" },
+      host: "friend",
+      answer: "阿拉贡",
+      aliases: ["aragorn", "人皇", "游侠"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.455") },
+        { k: "story", t: OurStory.t("s03-word.333") },
+        { k: "quote", t: OurStory.t("s03-word.334") }
+      ],
+      options: [OurStory.t("s03-word.335"), OurStory.t("s03-word.336"), OurStory.t("s03-word.337"), OurStory.t("s03-word.338")],
+      hostLines: [OurStory.t("s03-word.339"), OurStory.t("s03-word.340")],
+      npc: { who: "girl", right: false, text: OurStory.t("s03-word.341") },
+      banter: { who: "friend", text: OurStory.t("s03-word.342") },
+      npcByClue: {
+        story: { who: "girl", right: false, text: OurStory.t("s03-word.343") },
+        quote: { who: "girl", right: false, text: OurStory.t("s03-word.344") }
+      }
+    },
+    {
+      id: "starlord",
+      cat: "movie",
+      fig: { body: "stand", props: ["headphones"], flip: false, tint: "#20242c" },
+      host: "girl",
+      answer: "星爵",
+      aliases: ["starlord", OurStory.t("s03-word.456"), "奎尔"],
+      clues: [
+        { k: "look", t: OurStory.t("s03-word.457") },
+        { k: "story", t: OurStory.t("s03-word.345") },
+        { k: "quote", t: OurStory.t("s03-word.346") }
+      ],
+      options: [OurStory.t("s03-word.347"), OurStory.t("s03-word.348"), OurStory.t("s03-word.349"), OurStory.t("s03-word.350")],
+      hostLines: [OurStory.t("s03-word.351"), OurStory.t("s03-word.352")],
+      npc: { who: "friend", right: false, text: OurStory.t("s03-word.353") },
+      banter: { who: "girl", text: OurStory.t("s03-word.354") },
+      npcByClue: {
+        story: { who: "friend", right: false, text: OurStory.t("s03-word.355") },
+        quote: { who: "friend", right: false, text: OurStory.t("s03-word.356") }
       }
     }
   ];
 
   const CAT = { anime: "动漫", game: "游戏", movie: "电影" };
-  const CLUE_K = { look: "外形", story: "经历", quote: "台词" };
+  const CLUE_K = { look: "外形", story: "经历", quote: OurStory.t("s03-word.357") };
 
   // 换你出题：玩家挑一个词，再挑两句「像」的线索。
   // 每个词三句，其中一句其实是另一个词的——真挑错了，她俩会顺着这句猜偏，
@@ -801,25 +1053,25 @@
     {
       word: "抢票",
       clues: [
-        { text: "得盯着开票那一下。", fits: true },
-        { text: "看完先别急着跟人说。", fits: false, mislead: "剧透" },
-        { text: "手慢一点就没了。", fits: true }
+        { text: OurStory.t("s03-word.358"), fits: true },
+        { text: OurStory.t("s03-word.359"), fits: false, mislead: "剧透" },
+        { text: OurStory.t("s03-word.360"), fits: true }
       ]
     },
     {
       word: "剧透",
       clues: [
-        { text: "得拉着人一起点，才点得着。", fits: false, mislead: "抢票" },
-        { text: "一句话说早了，后面就没意思。", fits: true },
-        { text: "有人比你先看完，你就坐不住了。", fits: true }
+        { text: OurStory.t("s03-word.361"), fits: false, mislead: "抢票" },
+        { text: OurStory.t("s03-word.362"), fits: true },
+        { text: OurStory.t("s03-word.363"), fits: true }
       ]
     },
     {
       word: "片尾曲",
       clues: [
-        { text: "字幕滚完了，还不走。", fits: true },
-        { text: "散场了，有人还在哼。", fits: true },
-        { text: "得盯着开票时间。", fits: false, mislead: "抢票" }
+        { text: OurStory.t("s03-word.364"), fits: true },
+        { text: OurStory.t("s03-word.365"), fits: true },
+        { text: OurStory.t("s03-word.366"), fits: false, mislead: "抢票" }
       ]
     }
   ];
@@ -833,37 +1085,71 @@
     return String(s || "").replace(/[\s,，。、．.!！?？~～"'“”‘’·]/g, "");
   }
 
+  // mulberry32：比旧的 LCG 混得匀，相邻种子不再相关（旧版第 0、1 次抽出来一模一样）。
   function makeRnd(seed) {
-    let s = (seed >>> 0) || 1;
+    let s = seed >>> 0;
     return function () {
-      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-      return s / 4294967296;
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
 
-  /** 5.5 抽题：种子 = 本场游玩次。动漫 / 游戏 / 电影各洗一次，各取 2 道。 */
-  function pickQuestions(seed) {
-    const rnd = makeRnd((Math.imul((seed >>> 0) || 1, 2654435761) ^ 0x1f2e3d4c) >>> 0);
-    const out = [];
-    ["anime", "game", "movie"].forEach(function (cat) {
-      const pool = QUESTIONS.filter(function (q) { return q.cat === cat; });
-      const arr = pool.slice();
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(rnd() * (i + 1));
-        const t = arr[i];
-        arr[i] = arr[j];
-        arr[j] = t;
+  // 把游玩次彻底打散成种子：0 和 1 不再撞同一个值。
+  function mixSeed(n) {
+    let z = (n + 0x9E3779B9) >>> 0;
+    z = Math.imul(z ^ (z >>> 16), 0x21f0aaad) >>> 0;
+    z = Math.imul(z ^ (z >>> 15), 0x735a2d97) >>> 0;
+    return (z ^ (z >>> 15)) >>> 0;
+  }
+
+  function shuffle(arr, rnd) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /** 每份存档独立抽题。动漫 / 游戏 / 电影各洗一次，各取 3 道。
+   *  每一轮都避开上一轮抽过的题（同类至少留够 3 道才排除），所以连着玩两次
+   *  不会重复同一道题。结果按游玩次缓存，中途刷新重进仍是同一轮题目。 */
+  const drawCache = [];
+  let cachedSeed;
+  function pickQuestions(runs, saveSeed = 0) {
+    if (cachedSeed !== saveSeed) {
+      drawCache.length = 0;
+      cachedSeed = saveSeed;
+    }
+    const s = Math.max(0, Math.floor(Number(runs) || 0));
+    for (let n = drawCache.length; n <= s; n++) {
+      const prev = n > 0 ? new Set(drawCache[n - 1].map(function (q) { return q.id; })) : null;
+      const rnd = makeRnd(mixSeed(n) ^ mixSeed(saveSeed));
+      const pools = {};
+      ["anime", "game", "movie"].forEach(function (cat) {
+        let pool = QUESTIONS.filter(function (q) { return q.cat === cat; });
+        if (prev) {
+          const rest = pool.filter(function (q) { return !prev.has(q.id); });
+          if (rest.length >= 3) pool = rest;
+        }
+        pools[cat] = shuffle(pool.slice(), rnd);
+      });
+      const out = [];
+      for (let i = 0; i < 3; i++) {
+        for (const cat of ["anime", "game", "movie"]) out.push(pools[cat][i]);
       }
-      out.push(arr[0], arr[1]);
-    });
-    return out;
+      drawCache[n] = out;
+    }
+    return drawCache[s];
   }
 
   /** 抢答窗过后她俩往哪猜：npcByClue 覆盖优先，缺省走题目的 npc。 */
   function npcGuess(q, kind) {
     if (q && q.npcByClue && q.npcByClue[kind]) return q.npcByClue[kind];
     if (q && q.npc) return q.npc;
-    return { who: "friend", right: false, text: "……谁？" };
+    return { who: "friend", right: false, text: OurStory.t("s03-word.367") };
   }
 
   D.games.wordgame = function (host) {
@@ -884,8 +1170,9 @@
     let buzzTimer = 0;
 
     // ---- 抽题 / 蒙版 ----
-    let drawn = [];            // 本轮抽到的 6 题
-    let roundSeqSeed = 0;      // 本场种子 = 游玩次
+    let drawn = [];            // 本轮抽到的 9 题
+    let tailChoice = null;     // 最后三题由玩家指定先猜哪类
+    let roundSeqSeed = 0;
     let currentReveal = 1;     // 当前蒙版的线索进度（1..3，4 = 公布答案）
     let currentQ = null;
 
@@ -972,7 +1259,7 @@
     }
 
     function setRound(i) {
-      el.round.textContent = "第 " + (i + 1) + " / " + drawn.length + " 回合";
+      el.round.textContent = "第 " + (i + 1) + " / " + drawn.length + OurStory.t("s03-word.422");
     }
 
     /** 面板上的一句话。自动推进，点面板可以提前跳过。
@@ -1162,7 +1449,7 @@
         kinds.forEach(function (k) {
           const b = document.createElement("button");
           b.type = "button";
-          b.textContent = "先听" + (CLUE_K[k] || "");
+          b.textContent = OurStory.t("s03-word.423") + (CLUE_K[k] || "");
           b.dataset.kind = k;
           b.addEventListener("click", function () { D.audio.click(); finish(k); });
           el.pick.appendChild(b);
@@ -1199,8 +1486,8 @@
       // 不画脸、不重绘原作——认人还是靠线索。
       el.figure.hidden = false;
       el.cat.textContent = CAT[q.cat] || "";
-      el.sil.alt = "第 " + (i + 1) + " 题的剪影";
-      if (el.canvas) el.canvas.setAttribute("aria-label", "第 " + (i + 1) + " 题的剪影");
+      el.sil.alt = "第 " + (i + 1) + OurStory.t("s03-word.368");
+      if (el.canvas) el.canvas.setAttribute("aria-label", "第 " + (i + 1) + OurStory.t("s03-word.369"));
       el.say.textContent = "";
       el.say.classList.remove("show");
       el.host.textContent = "";
@@ -1255,7 +1542,7 @@
             dead.push(res);
             renderOptions(q, dead);
             highlight(q.host);
-            await say(q.host, half ? "抢到了，不过已经慢了半拍。" : "抢到了。", 900);
+            await say(q.host, half ? OurStory.t("s03-word.370") : OurStory.t("s03-word.371"), 900);
             await tease(q);
             return true;
           }
@@ -1266,7 +1553,7 @@
           D.audio.wrong();
           dead.push(res);
           renderOptions(q, dead);
-          await say(q.host, "不对。", 750);
+          await say(q.host, OurStory.t("s03-word.372"), 750);
           await npcGuessLines(q, orderState.order, orderState.shown);
         } else {
           // 窗过：她俩按已展示线索的类别先猜
@@ -1284,7 +1571,7 @@
               dead.push(picked);
               renderOptions(q, dead);
               highlight(q.host);
-              await say(q.host, "对了。——慢了半拍。", 900);
+              await say(q.host, OurStory.t("s03-word.373"), 900);
               await tease(q);
               return true;
             }
@@ -1300,13 +1587,13 @@
           dead.push(right);
           renderOptions(q, dead);
           showMask(4, true);
-          await say(q.host, "算了，是「" + q.answer + "」。", 1600);
+          await say(q.host, OurStory.t("s03-word.374") + q.answer + "」。", 1600);
           return false;
         }
         half = true;
         orderState.half = true;
         await revealNextClue();
-        await say(q.host, "不对。再听一条。", 900);
+        await say(q.host, OurStory.t("s03-word.375"), 900);
       }
     }
 
@@ -1314,11 +1601,11 @@
     async function tease(q) {
       if (!teased && streak >= 2) {
         teased = true;
-        await say("friend", "你是不是偷偷背过题库？", 1400);
-        await say("me", "没有。", 900);
+        await say("friend", OurStory.t("s03-word.376"), 1400);
+        await say("me", OurStory.t("s03-word.377"), 900);
       } else if (!teased && q.npc && q.npc.right) {
         teased = true;
-        await say("friend", "你俩想一块儿去了。", 1400);
+        await say("friend", OurStory.t("s03-word.378"), 1400);
       }
     }
 
@@ -1327,8 +1614,8 @@
       if (state === "done" || state === "swap" || D.dialogOpen() || el.root.hidden) return;
       pokeCount++;
       D.audio.click();
-      D.react("我", "我猜到了，能说了吗？", 1000);
-      D.react("由乃", state === "ask" ? "那就说啊。" : "急什么，还没说完呢。", 1500);
+      D.react("我", OurStory.t("s03-word.379"), 1000);
+      D.react("由乃", state === "ask" ? OurStory.t("s03-word.380") : OurStory.t("s03-word.381"), 1500);
       // 主持人的话没念完就直接进题目——和 press() 里 E 的跳过是同一条路
       if (sayResolve && state !== "ask") { const f = sayResolve; sayResolve = null; f(); }
     }
@@ -1358,12 +1645,58 @@
       el.figure.hidden = true;
       el.hintBtn.hidden = true;
       el.root.querySelector(".wg-tools").hidden = true;
-      el.round.textContent = "课间 · 接了趟水";
-      await say(null, "有人去接了趟水。回来的时候，话题已经跑远了。", 1500);
-      await say("friend", "对了，那档综艺上周停播了。", 1300);
-      await say("girl", "是放假吧。", 1100);
-      await say("friend", "那也算理由啊。", 1200);
-      await say("me", "……下一题呢？", 1000);
+      el.round.textContent = OurStory.t("s03-word.382");
+      await say(null, OurStory.t("s03-word.383"), 1500);
+      await say("friend", OurStory.t("s03-word.384"), 1300);
+      await say("girl", OurStory.t("s03-word.385"), 1100);
+      await say("friend", OurStory.t("s03-word.386"), 1200);
+      await say("me", OurStory.t("s03-word.387"), 1000);
+    }
+
+    /** 六题后让玩家决定最后一段先猜哪类；只调整剩余三题的顺序。 */
+    async function interludeTwo() {
+      state = "chat";
+      el.say.textContent = "";
+      el.say.classList.remove("show");
+      el.host.textContent = "";
+      el.host.classList.remove("show");
+      el.clues.hidden = true;
+      el.opts.hidden = true;
+      el.figure.hidden = true;
+      el.hintBtn.hidden = true;
+      el.root.querySelector(".wg-tools").hidden = true;
+      el.round.textContent = OurStory.t("s03-word.388");
+      await say("girl", OurStory.t("s03-word.389"), 1000);
+      await say("friend", OurStory.t("s03-word.390"), 1200);
+      tailChoice = await new Promise(function (resolve) {
+        const labels = { anime: "动漫", game: "游戏", movie: "电影" };
+        let done = false;
+        el.pick.innerHTML = "";
+        el.pick.hidden = false;
+        function choose(cat) {
+          if (done) return;
+          done = true;
+          clearTimeout(pickTimer);
+          pickTimer = 0;
+          el.pick.hidden = true;
+          el.pick.innerHTML = "";
+          D.audio.click();
+          resolve(cat);
+        }
+        for (const cat of ["anime", "game", "movie"]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.cat = cat;
+          button.textContent = OurStory.t("s03-word.424") + labels[cat];
+          button.onclick = function () { choose(cat); };
+          el.pick.appendChild(button);
+        }
+        pickTimer = setTimeout(function () { choose("anime"); }, 8000);
+      });
+      const tail = drawn.splice(6);
+      tail.sort(function (a, b) { return (a.cat === tailChoice ? -1 : 0) - (b.cat === tailChoice ? -1 : 0); });
+      drawn.push.apply(drawn, tail);
+      await say("friend", OurStory.t("s03-word.391"), 900);
     }
 
     /** 换你出题：两轮。第一轮她被那句「不像」的线索带着猜偏；
@@ -1391,8 +1724,8 @@
         el.root.querySelector(".wg-tools").hidden = true;
         el.host.classList.remove("show");
         el.say.classList.remove("show");
-        el.round.textContent = "换你出题";
-        el.swapLead.textContent = "由乃：「换你出一个，我们来猜。」";
+        el.round.textContent = OurStory.t("s03-word.425");
+        el.swapLead.textContent = OurStory.t("s03-word.392");
         el.swapOpts.hidden = false;
         el.swapOpts.innerHTML = "";
         el.swapClues.hidden = true;
@@ -1437,8 +1770,8 @@
           swapChoice = -2;
           picked = [];
           el.swapLead.textContent = swapRoundIdx === 0
-            ? "由乃：「换你出一个，我们来猜。」"
-            : "由乃：「再来一个。这次我们学乖了。」";
+            ? OurStory.t("s03-word.393")
+            : OurStory.t("s03-word.394");
           el.swapOpts.hidden = false;
           el.swapOpts.innerHTML = "";
           el.swapClues.hidden = true;
@@ -1456,7 +1789,7 @@
             b.dataset.word = String(i);
             if (isRemoved(i)) {
               b.disabled = true;
-              b.textContent += usedWords.indexOf(i) >= 0 ? "（出过）" : "（排除）";
+              b.textContent += usedWords.indexOf(i) >= 0 ? OurStory.t("s03-word.395") : OurStory.t("s03-word.396");
             } else {
               b.addEventListener("click", function () { choose(i); });
             }
@@ -1478,8 +1811,8 @@
           setSay("me", "「" + round.word + "」。");
           el.swapOpts.hidden = true;
           el.swapOpts.innerHTML = "";
-          el.swapLead.textContent = (swapRoundIdx === 0 ? "你出「" : "第二轮，你出「")
-            + round.word + "」。挑两句最像的，别提这个词。";
+          el.swapLead.textContent = (swapRoundIdx === 0 ? OurStory.t("s03-word.397") : OurStory.t("s03-word.398"))
+            + round.word + OurStory.t("s03-word.399");
           el.swapClues.innerHTML = "";
           round.clues.forEach(function (c, j) {
             const b = document.createElement("button");
@@ -1513,8 +1846,8 @@
               if (second) {
                 D.audio.blip();
                 setSay("friend", learned
-                  ? "……" + clue.mislead + "？不对，上一轮我就栽在这儿，这次排除它。"
-                  : "……" + clue.mislead + "？先记着，这次不急着猜。");
+                  ? "……" + clue.mislead + OurStory.t("s03-word.400")
+                  : "……" + clue.mislead + OurStory.t("s03-word.401"));
               } else {
                 D.audio.wrong();
                 setSay("friend", "……" + clue.mislead + "？");
@@ -1526,7 +1859,7 @@
               }).length;
               if (fits >= 2) { finishRound(); return; }
               D.audio.blip();
-              setSay("girl", "再说一句。");
+              setSay("girl", OurStory.t("s03-word.402"));
             }
             if (picked.length >= round.clues.length) finishRound();
             else armAuto();
@@ -1542,17 +1875,17 @@
           D.audio.right();
           setSay("friend", "……" + round.word + "？");
           setTimeout(function () {
-            setSay("girl", "嗯。就是。");
+            setSay("girl", OurStory.t("s03-word.403"));
             setTimeout(function () {
               if (swapRoundIdx === 0) {
                 // ---- 第一轮收，进第二轮 ----
                 swapRoundIdx = 1;
                 swapState = "pick";
-                setSay("friend", "再来一个。这次谁再提上一轮那个词，谁负责收场。");
+                setSay("friend", OurStory.t("s03-word.404"));
                 setTimeout(openPick, 1100);
               } else {
                 // ---- 两轮结束 ----
-                setSay("friend", "两轮都猜着了。你出得挺好猜。");
+                setSay("friend", OurStory.t("s03-word.405"));
                 setTimeout(function () {
                   el.swap.hidden = true;
                   if (swapKey) { window.removeEventListener("keydown", swapKey); swapKey = null; }
@@ -1591,7 +1924,7 @@
         // 手写是对的，也让角色即时看见一次——不然这个可选输入像没人接
         if (!typedReacted) {
           typedReacted = true;
-          D.react("由乃", "还能直接写出来啊。", 1500);
+          D.react("由乃", OurStory.t("s03-word.406"), 1500);
         }
         // 手写对了也走「选项命中」那条路，省得两套反馈
         const i = q.options.indexOf(q.answer);
@@ -1599,7 +1932,7 @@
       } else {
         D.audio.wrong();
         el.input.value = "";
-        el.say.textContent = WHO[q.host] + "：不对。";
+        el.say.textContent = WHO[q.host] + OurStory.t("s03-word.407");
         el.say.classList.add("show");
       }
     }
@@ -1612,25 +1945,26 @@
       D.onPoke(poke);
       state = "intro";
 
-      // 5.5 抽题：种子 = 本场游玩次（完成时 +1；中途刷新重进仍是同一轮题目）
+      // 游玩次完成时 +1；中途刷新重进仍是同一轮题目。
       const runs = Math.max(0, Number(D.store.wordRuns) || 0);
-      roundSeqSeed = runs;
-      drawn = pickQuestions(runs);
+      roundSeqSeed = D.getDailyDrawSeed();
+      drawn = pickQuestions(runs, roundSeqSeed);
 
       show();
-      D.reactHint("F · 抢答");
+      D.reactHint(OurStory.t("s03-word.408"));
       // 章节壳进来之前把画面压黑了，这里要自己淡回来——
       // #fade 盖在所有面板上面，不淡掉的话整个猜词界面是全黑的。
       await D.fadeTo(0, 320);
 
-      await say(null, "课间，走廊尽头那张长椅。", 1400);
-      await say("friend", "闲着也是闲着，猜点东西吧。", 1300);
-      await say("me", "猜什么？", 1000);
-      await say("friend", "随便啊。最近听的、玩的、班里传的，都行。", 1600);
-      await say("girl", "别出太难的。", 1100);
+      await say(null, OurStory.t("s03-word.409"), 1400);
+      await say("friend", OurStory.t("s03-word.410"), 1300);
+      await say("me", OurStory.t("s03-word.411"), 1000);
+      await say("friend", OurStory.t("s03-word.412"), 1600);
+      await say("girl", OurStory.t("s03-word.413"), 1100);
 
       for (let i = 0; i < drawn.length; i++) {
         if (i === 3) await interlude();   // 前半场三题结束，聊两句再回来
+        if (i === 6) await interludeTwo();
         idx = i;
         await playRound(i);
       }
@@ -1643,10 +1977,10 @@
       // 收尾交回画布上的对白
       hide();
       const lines = [
-        ["由乃", score >= 5.5 ? "全对。行啊你。" : score >= 3.5 ? "差不多吧。" : "……下次让着你点。"],
-        ["朱里", "他刚才想了好久。"],
-        ["我", "没有很久。"],
-        ["旁白", "上课铃响了。三个人从长椅上站起来，谁也没提刚才那几道题。"]
+        [OurStory.t("s03-word.414"), correct === drawn.length ? OurStory.t("s03-word.415") : correct >= 5 ? OurStory.t("s03-word.416") : OurStory.t("s03-word.417")],
+        ["朱里", OurStory.t("s03-word.418")],
+        ["我", OurStory.t("s03-word.419")],
+        ["旁白", OurStory.t("s03-word.420")]
       ];
       await D.lines(lines);
 
@@ -1684,7 +2018,7 @@
 
     return {
       id: "word_guess",
-      title: "课间猜人物",
+      title: OurStory.t("s03-word.421"),
       start: start,
       update: update,
       draw: draw,
@@ -1706,7 +2040,8 @@
       },
       get state() { return state; },
       get roundIndex() { return idx; },
-      get rounds() { return drawn.length || 6; },
+      get rounds() { return drawn.length || 9; },
+      get tailChoice() { return tailChoice; },
       get seed() { return roundSeqSeed; },
       get drawn() { return drawn.slice(); },
       get questions() { return QUESTIONS; },

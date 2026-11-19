@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="stage" aria-label="从黑板报到广播室的过场">
-    <canvas id="scene" width="512" height="288" aria-label="校园场景"></canvas>
-    <img id="cg" src="assets/cg_turn_to_zhuli_single_desk.png" alt="朱里拿着稿纸走进广播室，和臣坐在同一张播音桌前回头看她" hidden>
+  <main id="stage" aria-label=OurStory.t("s02-04.ui.001")>
+    <canvas id="scene" width="512" height="288" aria-label=OurStory.t("s02-04.ui.002")></canvas>
+    <img id="cg" src="assets/cg_turn_to_zhuli_single_desk.png" alt=OurStory.t("s02-04.ui.003") hidden>
     <div id="shade"></div>
     <div id="chapter">CHAPTER 02 / ORDINARY DAYS</div>
     <div id="dialog" hidden><b id="who"></b><p id="line"></p><small>E / 空格 / 点击</small></div>
@@ -23,6 +23,14 @@
       <p>稿纸摊开，麦克风在眼前。朱里把她那份稿子放好，偏头看了我一眼。</p>
       <p>“那开始吧。”</p>
       <small>接下来试音，然后开始晚间广播</small>
+      <div id="prep">
+        <p>点歌条摊在稿纸边。开播前，你想怎么排？</p>
+        <div class="actions">
+          <button type="button" data-prep="sort">按署名排</button>
+          <button type="button" data-prep="window">窗边第三排放最上</button>
+          <button type="button" data-prep="pull">抽出不该播的那张</button>
+        </div>
+      </div>
       <div class="actions">
         <a id="start-broadcast" href="../../act3/broadcast.html?from=bridge">开始广播</a>
         <button id="replay" type="button">重看这段</button>
@@ -30,7 +38,10 @@
       </div>
     </div>
   </main>
-  <script src="../../audio/bgm.js"></script>
+  <script src="../../script/our-story.script.js"></script>
+<script src="../../shared/script-loader.js"></script>
+<script src="../../shared/story-save.js"></script>
+<script src="../../audio/bgm.js"></script>
 <script src="layout.js"></script>
   <script src="bridge.js"></script>
 </body>

@@ -74,13 +74,6 @@
     font-size:clamp(17px,1.8vw,23px);
     letter-spacing:.04em;
   }
-  .lead{
-    margin:18px 0 0;
-    color:#cdbfb6;
-    font-size:14px;
-    line-height:1.9;
-    max-width:62ch;
-  }
   .actions{
     display:flex;
     flex-wrap:wrap;
@@ -119,31 +112,42 @@
     color:#d9c4b4;
     font-size:13px;
   }
+  .chapters{
+    margin-top:26px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .chapters h2{
+    margin:0 0 10px;
+    color:#ffe7c8;
+    font-size:15px;
+    font-weight:600;
+  }
   .roadmap{
     list-style:none;
     display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:10px;
-    margin:30px 0 0;
-    padding:18px 0 0;
-    border-top:1px solid var(--line);
+    margin:0;
+    padding:0;
   }
-  .roadmap li{
-    position:relative;
-    padding-left:14px;
+  .roadmap a{
+    box-sizing:border-box;
+    display:block;
+    height:100%;
+    padding:9px 11px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:rgba(25,19,25,.5);
     color:#bfb0a8;
     font-size:12px;
     line-height:1.55;
+    text-decoration:none;
   }
-  .roadmap li::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:.55em;
-    width:5px;
-    height:5px;
-    background:var(--warm);
-    box-shadow:0 0 0 3px rgba(255,212,151,.12);
+  .roadmap a:hover,.roadmap a:focus-visible{
+    border-color:var(--warm);
+    background:rgba(62,41,45,.82);
+    color:#fff6ec;
   }
   .roadmap b{
     display:block;
@@ -173,33 +177,31 @@
   <p class="kicker">A PIXEL STORY</p>
   <h1>我们的故事</h1>
   <p class="sub">从楼道里的那一局，到走廊里那句还没说出口的话。</p>
-  <p class="lead">
-    第一幕 · 手机上的那一局；第二幕 · 黑板报与晚间广播；
-    第三幕 · 藏不住的心事与六个普通的课间；第四幕 · 我所不知道的事。
-    从这里开始，一路走到最新的章节。
-  </p>
-
   <div class="actions">
     <button id="start" class="primary" type="button">开始完整故事</button>
     <a id="resume" class="secondary" href="#" hidden>继续上次</a>
   </div>
   <p id="progress" class="progress" hidden></p>
 
-  <ol class="roadmap" aria-label="完整故事流程">
-    <li><b>第一幕</b><span>楼道 · 手机里的那一局</span></li>
-    <li><b>第二幕</b><span>学校线 · 黑板报 · 晚间广播</span></li>
-    <li><b>放学后</b><span>白色护栏</span></li>
-    <li><b>第三幕</b><span>藏不住的心事 · 校园日常</span></li>
-    <li><b>收尾</b><span>走廊里的那句话 · 本子还没还</span></li>
-    <li><b>第四幕</b><span>我所不知道的事</span></li>
-  </ol>
+  <nav class="chapters" aria-labelledby="chapter-title">
+    <h2 id="chapter-title">选择章节</h2>
+    <ol class="roadmap">
+      <li><a href="prototype.html?chapterReplay=1"><b>第一幕</b><span>手机里的那一局</span></a></li>
+      <li><a href="school-preview.html?chapterReplay=2"><b>第二幕</b><span>黑板报与晚间广播</span></a></li>
+      <li><a href="act5/narrative/index.html?chapterReplay=3"><b>第三幕</b><span>藏不住的心事</span></a></li>
+      <li><a href="act6/index.html?chapterReplay=4"><b>第四幕</b><span>我所不知道的事</span></a></li>
+    </ol>
+  </nav>
 
   <p class="note">
-    从头开始会清空这台设备上的剧情进度；想接着玩请用「继续上次」。<br>
+    从头开始会清空剧情存档。选章从该幕开头播放，进度与主存档独立。<br>
     建议使用 Chrome。键盘：WASD / 方向键移动；E / Enter 互动、推进对白，对白里空格或点击也能继续（小游戏里空格另有动作，画面会提示）。
   </p>
 </main>
 
+<script src="script/our-story.script.js"></script>
+<script src="shared/script-loader.js"></script>
+<script src="shared/story-save.js"></script>
 <script src="audio/bgm.js"></script>
 <script>
 (function () {
@@ -219,6 +221,8 @@
     "our-story-act3-broadcast-v1",
     "act3-difficulty-v1",
     "act3-result-v1",
+    "our-story-town-home-v1",
+    "our-story-act2-weekend-v1",
     "our-story-act5-daily-v1",
     "our-story-act5-narrative-v1",
     "our-story-act6-v1",
@@ -239,47 +243,66 @@
   var act3 = read("our-story-act3-broadcast-v1");
   var board = read("our-story-act2-board-v2");
   var flow = read("our-story-act2-corridor-flow-v2");
+  var act4 = read("our-story-act6-v1");
 
   var dailyDone = !!daily.chapterDailyDone ||
     DAILY.every(function (key) { return !!daily[key]; });
   var dailyAny = DAILY.some(function (key) { return !!daily[key]; });
 
   var resume = null;
-  if (read("our-story-act6-v1")?.event > 0) {
+  if (act4?.event === 10 && act4.radioEpilogueCompleted && !act4.chapter04Completed) {
+    resume = {
+      href: "town/index.html?scene=song",
+      label: OurStory.t("hub.001"),
+      note: OurStory.t("hub.002")
+    };
+  } else if (act4?.event > 0) {
     resume = {
       href: "act6/index.html",
-      label: "继续 · 我所不知道的事",
-      note: "从第四幕当前的校园时间段继续。"
+      label: OurStory.t("hub.003"),
+      note: OurStory.t("hub.004")
     };
   } else if (narrative.disclosureHeard) {
     resume = {
       href: "act6/index.html",
-      label: "继续 · 还本子的早上",
-      note: "从第三幕收尾接到第四幕。"
+      label: OurStory.t("hub.005"),
+      note: OurStory.t("hub.006")
+    };
+  } else if (["salt", "chalk"].includes(daily.townPending)) {
+    resume = {
+      href: "town/index.html?scene=" + daily.townPending + (daily.townAuto ? "&auto=1" : ""),
+      label: OurStory.t("hub.007"),
+      note: OurStory.t("hub.008")
     };
   } else if (dailyDone) {
     resume = {
       href: "act5/narrative/index.html?phase=after",
-      label: "继续 · 走廊里的那句话",
-      note: "六个日常都做完了，收尾在走廊等你。"
+      label: OurStory.t("hub.009"),
+      note: OurStory.t("hub.010")
     };
   } else if (dailyAny || narrative.introCompleted) {
     resume = {
       href: "act5/daily.html",
-      label: "继续 · 校园日常",
-      note: "从下一个没做完的日期继续。"
+      label: OurStory.t("hub.011"),
+      note: OurStory.t("hub.012")
+    };
+  } else if (read("our-story-town-home-v1")) {
+    resume = {
+      href: "town/index.html?scene=broadcast",
+      label: OurStory.t("hub.013"),
+      note: OurStory.t("hub.014")
     };
   } else if (act3) {
     resume = {
       href: "act3/broadcast.html?from=bridge",
-      label: "继续 · 晚间广播",
-      note: "从广播室继续（会重播这一段）。"
+      label: OurStory.t("hub.015"),
+      note: OurStory.t("hub.016")
     };
   } else if (board || flow) {
     resume = {
       href: "school-preview.html",
-      label: "继续 · 学校线",
-      note: "从学校线继续。"
+      label: OurStory.t("hub.017"),
+      note: OurStory.t("hub.018")
     };
   }
 
@@ -293,7 +316,12 @@
     progressEl.hidden = false;
   }
 
+  resumeEl.addEventListener("click", function () {
+    StorySave.leaveReplay();
+  });
+
   document.getElementById("start").addEventListener("click", function () {
+    StorySave.leaveReplay();
     try {
       KEYS.forEach(function (key) { localStorage.removeItem(key); });
     } catch (error) { /* 无痕模式清不掉，也不影响开始 */ }

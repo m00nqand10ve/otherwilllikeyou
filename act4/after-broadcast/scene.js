@@ -29,7 +29,7 @@
   // localStorage 里；这里是不同页面，不能 import 前两幕的台词表，只读存档。
   // 旧存档没有这些键时一律走原来的台词，不报错、不降级体验。
   function readSave(key) {
-    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+    try { const raw = (globalThis.StorySave || localStorage).getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
   }
   const ACT2_EVAL = readSave("our-story-act2-board-eval-v1");
   const ACT3_RESULT = readSave("act3-result-v1");
@@ -47,53 +47,56 @@
 
   const BOARD_MEMORY_TEXT = (() => {
     const e = ACT2_EVAL;
-    if (!e || !e.themeName) return "画黑板报的时候，她把粉笔递给我，自己留下来补那些细细的边。";
+    if (!e || !e.themeName) return OurStory.t("s02-06.001");
     const said = e.evals && e.evals[0] && e.evals[0].text
       ? "「" + String(e.evals[0].text).replace(/[。！？!?]$/, "") + "」"
-      : "这样就好。";
-    return "画黑板报的时候，她说这期做「" + e.themeName + "」。后来她退开两步看了看，说" + said + "。";
+      : OurStory.t("s02-06.002");
+    return OurStory.t("s02-06.003") + e.themeName + OurStory.t("s02-06.004") + said + "。";
   })();
 
   /** 和臣接过话筒之后那几句，按广播的结果换一版。 */
   function firstWordLines() {
     if (ACT3_VARIANT === "sync") {
       return [
-        ["和臣", "刚才开头，我是不是念得太快了？"],
-        ["朱里", "有一点。后面你等我停下，就正好了。"],
-        ["和臣", "我还以为没接上。"],
-        ["朱里", "接上了呀。中间一次也没让我替你。"],
-        ["和臣", "……你连这个都数。"],
-        ["朱里", "外面安静了。走一会儿？"]
+        ["和臣", OurStory.t("s02-06.005")],
+        ["朱里", OurStory.t("s02-06.006")],
+        ["和臣", OurStory.t("s02-06.007")],
+        ["朱里", OurStory.t("s02-06.008")],
+        ["和臣", OurStory.t("s02-06.009")],
+        ["朱里", OurStory.t("s02-06.010")]
       ];
     }
     if (ACT3_VARIANT === "rescued") {
       return [
-        ["和臣", "刚才中间，我是不是漏了两句？"],
-        ["朱里", "嗯。我替你补上了。"],
-        ["和臣", "……对不住。"],
-        ["朱里", "补上了就算数。下次别漏。"],
-        ["和臣", "我记住了。"],
-        ["朱里", "外面安静了。走一会儿？"]
+        ["和臣", OurStory.t("s02-06.011")],
+        ["朱里", OurStory.t("s02-06.012")],
+        ["和臣", OurStory.t("s02-06.013")],
+        ["朱里", OurStory.t("s02-06.014")],
+        ["和臣", OurStory.t("s02-06.015")],
+        ["朱里", OurStory.t("s02-06.016")]
       ];
     }
     return [
-      ["和臣", "刚才开头，我是不是念得太快了？"],
-      ["朱里", "有一点。后面你等我停下，就正好了。"],
-      ["和臣", "我还以为没接上。"],
-      ["朱里", "接上了呀。"],
-      ["和臣", "……嗯。"],
-      ["朱里", "外面安静了。走一会儿？"]
+      ["和臣", OurStory.t("s02-06.017")],
+      ["朱里", OurStory.t("s02-06.018")],
+      ["和臣", OurStory.t("s02-06.019")],
+      ["朱里", OurStory.t("s02-06.020")],
+      ["和臣", OurStory.t("s02-06.021")],
+      ["朱里", OurStory.t("s02-06.022")]
     ];
   }
 
+  const weekendSeen = readSave("our-story-act2-weekend-v1")?.phase === "done";
   const MEMORIES = [
-    { text: "靠在护栏上，风吹过来，我的脑子里却忽然闪过好多小事。" },
-    { src: SRC.doorwayMemory, text: "教室门口，朱里朝我挥手。那时我还没想到，自己会越来越期待听见她叫我的名字。" },
+    { text: OurStory.t("s02-06.023") },
+    { src: SRC.doorwayMemory, text: OurStory.t("s02-06.024") },
     { src: SRC.boardMemory, text: BOARD_MEMORY_TEXT },
-    { src: SRC.broadcastMemory, text: "广播室里，红灯亮起。她坐在旁边，等我把那句话说完。" },
-    { src: SRC.snack, text: "还有刚才那张被风吹走的稿纸，和她留给我的最后一块饼干。" },
-    { text: "这些事都很小。可不知从什么时候起，每次想起那段日子，我总会先想起她。" },
-    { text: "后来我才明白，我是在这样一点一点地，喜欢上了朱里。" }
+    { src: SRC.broadcastMemory, text: OurStory.t("s02-06.025") },
+    { src: SRC.snack, text: OurStory.t("s02-06.026") },
+    { text: weekendSeen
+      ? OurStory.t("s02-06.027")
+      : OurStory.t("s02-06.028") },
+    { text: OurStory.t(weekendSeen ? "s02-06.memory.weekend-end" : "s02-06.029") }
   ];
   const image = {};
   const boy = { x: 380, y: 232 }, girl = { x: 415, y: 232 };
@@ -111,7 +114,7 @@
     return new Promise((resolve, reject) => {
       const im = new Image();
       im.onload = () => resolve(im);
-      im.onerror = () => reject(new Error(`无法加载 ${src}`));
+      im.onerror = () => reject(new Error(OurStory.t("s02-06.030", { p1: src })));
       im.src = src;
     });
   }
@@ -229,35 +232,35 @@
       girl.x = boy.x + 30;
     }
     if (next === "railTalk") {
-      say([["朱里", "等一下。你看，操场上还有人在踢球。"], ["和臣", "都这个点了，还不回去？"], ["朱里", "我们不也绕了远路吗。"], ["和臣", "……是你带的路。"], ["朱里", "可你一直跟着呀。"], ["和臣", "好吧，再走一段。"]], () => { railTalkSeen = true; enter("railingWalkResume"); });
+      say([["朱里", OurStory.t("s02-06.031")], ["和臣", OurStory.t("s02-06.032")], ["朱里", OurStory.t("s02-06.033")], ["和臣", OurStory.t("s02-06.034")], ["朱里", OurStory.t("s02-06.035")], ["和臣", OurStory.t("s02-06.036")]], () => { railTalkSeen = true; enter("railingWalkResume"); });
     }
     if (next === "railingWalkResume") { scene = "railingWalk"; controls.hidden = false; }
     if (next === "paperWalk") { paperX = 142; paperCaught = false; }
     if (next === "paperAlert") {
       boy.x = 262; girl.x = 297;
-      say([["朱里", "哎，稿纸飞走一张。"], ["和臣", "在前面，我去拿。"]], () => enter("paperChase"));
+      say([["朱里", OurStory.t("s02-06.037")], ["和臣", OurStory.t("s02-06.038")]], () => enter("paperChase"));
     }
     if (next === "paperFound") {
       paperCaught = true; autoWalk = false;
-      say([["和臣", "拿到了。边角有点折。"], ["朱里", "给我，我把它压平。"], ["和臣", "风还在吹，你按着这边。"], ["朱里", "这样呢？"], ["和臣", "好了。夹进你的本子里吧。"], ["朱里", "嗯。这回不会再跑了。"]], () => enter("lullWalk"));
+      say([["和臣", OurStory.t("s02-06.039")], ["朱里", OurStory.t("s02-06.040")], ["和臣", OurStory.t("s02-06.041")], ["朱里", OurStory.t("s02-06.042")], ["和臣", OurStory.t("s02-06.043")], ["朱里", OurStory.t("s02-06.044")]], () => enter("lullWalk"));
     }
     if (next === "paperPick") { autoWalk = false; }
     if (next === "snackTurn") { autoWalk = false; }
     if (next === "snack") {
-      snackDistance = 0; autoWalk = false; cg.src = SRC.snack; cg.alt = "朱里在白色护栏旁递给和臣一块饼干"; cg.hidden = false;
-      say([["朱里", "你刚才在广播室，肚子叫了一声。"], ["和臣", "……你连这个都听见了？"], ["朱里", "离得那么近，当然听见了。给，刚好还有一块。"], ["和臣", "那我不客气了。"], ["朱里", "嗯，留着走到楼梯口再吃也行。"]], () => { controls.hidden = false; updateHint(); });
+      snackDistance = 0; autoWalk = false; cg.src = SRC.snack; cg.alt = OurStory.t("s02-06.045"); cg.hidden = false;
+      say([["朱里", OurStory.t("s02-06.046")], ["和臣", OurStory.t("s02-06.047")], ["朱里", OurStory.t("s02-06.048")], ["和臣", OurStory.t("s02-06.049")], ["朱里", OurStory.t("s02-06.050")]], () => { controls.hidden = false; updateHint(); });
     }
     if (next === "stairWords") {
       boy.x = 225; girl.x = 260;
-      say([["朱里", "下去就是校门了。"], ["和臣", "嗯。"], ["朱里", "饼干怎么样？"], ["和臣", "已经吃完了。你留的那块很甜。"], ["朱里", "那下次我多带一点。"], ["和臣", "……下次我们还走这边吗？"], ["朱里", "你想走的话，就走。"], ["和臣", "好。"]], () => enter("final"));
+      say([["朱里", OurStory.t("s02-06.051")], ["和臣", OurStory.t("s02-06.052")], ["朱里", OurStory.t("s02-06.053")], ["和臣", OurStory.t("s02-06.054")], ["朱里", OurStory.t("s02-06.055")], ["和臣", OurStory.t("s02-06.056")], ["朱里", OurStory.t("s02-06.057")], ["和臣", OurStory.t("s02-06.058")]], () => enter("final"));
     }
     if (next === "final") {
-      cg.src = SRC.final; cg.alt = "和臣与朱里并肩靠在学校走廊的白色护栏前"; cg.hidden = false;
+      cg.src = SRC.final; cg.alt = OurStory.t("s02-06.059"); cg.hidden = false;
       finalLines = false;
     }
     if (next === "memory") {
       if (window.BGM) BGM.play("memory", { fade: 1.6 });
-      cg.src = SRC.final; cg.alt = "和臣与朱里并肩靠在学校走廊的白色护栏前"; cg.hidden = false;
+      cg.src = SRC.final; cg.alt = OurStory.t("s02-06.060"); cg.hidden = false;
       dialog.classList.add("subtitle-style");
       say(MEMORIES.map((beat) => ["和臣·心声", beat.text]), () => enter("blush"));
     }
@@ -265,13 +268,13 @@
       if (window.BGM) BGM.play("dusk", { fade: 1.8 });
       cg.src = SRC.final; cg.hidden = false; blushCut.hidden = false;
       dialog.classList.add("subtitle-style");
-      say([["朱里", "和臣？怎么了？"], ["和臣", "没、没什么。"], ["朱里", "可是你脸都红了。"], ["和臣", "我、我先下去了。明天见！"]], () => enter("hurryAway"));
+      say([["朱里", OurStory.t("s02-06.093")], ["和臣", OurStory.t("s02-06.094")], ["朱里", OurStory.t("s02-06.061")], ["和臣", OurStory.t("s02-06.062")]], () => enter("hurryAway"));
     }
     if (next === "hurryAway") { boy.x = 305; girl.x = 365; autoWalk = false; }
     if (next === "girlAlone") {
       boy.x = -40; girl.x = 365;
       dialog.classList.add("subtitle-style");
-      say([["朱里", "……明天见，和臣。"]], () => enter("ending"));
+      say([["朱里", OurStory.t("s02-06.095")]], () => enter("ending"));
     }
     if (next === "ending") {
       if (window.BGM) BGM.stop({ fade: 2.4 });
@@ -280,25 +283,25 @@
     updateHint();
   }
   function updateHint() {
-    hint.textContent = scene === "doorWalk" ? "门在身后轻轻合上。走廊里只剩下我们的脚步声。"
-      : scene === "railingWalk" ? "护栏外的操场还亮着。我们顺着走廊往前。"
-      : scene === "railPause" ? "朱里忽然停在护栏边，像是发现了什么。"
-      : scene === "paperWalk" ? "风从护栏外吹进来，朱里手里的稿纸轻轻一晃。"
-      : scene === "paperChase" ? "那张稿纸被风推到了前面，落在地砖上。"
-      : scene === "lullWalk" ? "我们没急着说话，只听见鞋底擦过地砖的声音。"
-      : scene === "snack" ? "朱里把最后一块饼干递过来，等着我接。"
-      : scene === "afterSnack" ? "饼干的甜味还留在嘴里，楼梯口已经不远了。"
-      : scene === "stairWalk" ? "楼梯口的光斜斜落下来，我们放慢了脚步。"
-      : scene === "stairPause" ? "朱里背对着我，在护栏旁停了下来。"
+    hint.textContent = scene === "doorWalk" ? OurStory.t("s02-06.063")
+      : scene === "railingWalk" ? OurStory.t("s02-06.064")
+      : scene === "railPause" ? OurStory.t("s02-06.065")
+      : scene === "paperWalk" ? OurStory.t("s02-06.066")
+      : scene === "paperChase" ? OurStory.t("s02-06.067")
+      : scene === "lullWalk" ? OurStory.t("s02-06.068")
+      : scene === "snack" ? OurStory.t("s02-06.069")
+      : scene === "afterSnack" ? OurStory.t("s02-06.070")
+      : scene === "stairWalk" ? OurStory.t("s02-06.071")
+      : scene === "stairPause" ? OurStory.t("s02-06.072")
       : "";
-    autoButton.textContent = autoWalk ? "停一会儿" : scene === "snack" ? "接过饼干，往前走" : "继续往前走";
+    autoButton.textContent = autoWalk ? OurStory.t("s02-06.073") : scene === "snack" ? OurStory.t("s02-06.074") : OurStory.t("s02-06.075");
     autoButton.hidden = ["stairPause", "railPause"].includes(scene);
     const atWindow = scene === "doorWalk" && boy.x < 145 && boy.x > 79 && !windowSeen;
     const atPaper = scene === "paperChase" && boy.x <= 175;
     const atRail = scene === "stairPause";
     const atTalk = scene === "railPause";
     inspectButton.hidden = !(atWindow || atPaper || atRail || atTalk);
-    inspectButton.textContent = atTalk ? "听朱里说" : atPaper ? "捡起稿纸" : atRail ? "走到她身边" : "看看教室";
+    inspectButton.textContent = atTalk ? OurStory.t("s02-06.076") : atPaper ? OurStory.t("s02-06.077") : atRail ? OurStory.t("s02-06.078") : OurStory.t("s02-06.079");
   }
   function moving() { return held.has("ArrowLeft") || held.has("KeyA") || autoWalk; }
   function walk(dt) {
@@ -322,7 +325,7 @@
     }
     if (scene === "doorWalk" && boy.x <= 72) enter("railingWalk");
     if (scene === "railingWalk") {
-      if (!smallTalk && boy.x <= 300) { smallTalk = true; captions([["朱里", "明天数学作业好像还有两页。"], ["和臣", "我一页都还没看。"], ["朱里", "我也是。"], ["和臣", "刚才还想着广播，差点忘了。"]]); }
+      if (!smallTalk && boy.x <= 300) { smallTalk = true; captions([["朱里", OurStory.t("s02-06.080")], ["和臣", OurStory.t("s02-06.081")], ["朱里", OurStory.t("s02-06.082")], ["和臣", OurStory.t("s02-06.083")]]); }
       if (!railTalkSeen && boy.x <= 185) { enter("railPause"); return; }
       if (boy.x <= 75) enter("paperWalk");
     }
@@ -339,10 +342,10 @@
     }
     if (scene === "snack" && dialog.hidden && moving()) {
       snackDistance += WALK_SPEED * dt;
-      if (snackDistance > 75) { enter("afterSnack"); captions([["和臣", "……谢了。"], ["朱里", "嗯。"]]); }
+      if (snackDistance > 75) { enter("afterSnack"); captions([["和臣", OurStory.t("s02-06.084")], ["朱里", OurStory.t("s02-06.085")]]); }
     }
     if (scene === "afterSnack") {
-      if (!afterTalk && boy.x <= 210 && captionQueue.length === 0) { afterTalk = true; captions([["和臣", "这个挺好吃的。"], ["朱里", "我也喜欢这个。"], ["和臣", "下次我也带点。"]]); }
+      if (!afterTalk && boy.x <= 210 && captionQueue.length === 0) { afterTalk = true; captions([["和臣", OurStory.t("s02-06.086")], ["朱里", OurStory.t("s02-06.087")], ["和臣", OurStory.t("s02-06.088")]]); }
       if (boy.x <= 75) enter("stairWalk");
     }
     if (scene === "stairWalk" && boy.x <= 225) { autoWalk = false; enter("stairPause"); }
@@ -426,7 +429,7 @@
     if (scene === "stairPause") { enter("stairWords"); return; }
     if (scene !== "doorWalk") return;
     windowSeen = true; autoWalk = false;
-    say([["和臣", "教室里只剩桌椅了，和平时看着不太一样。"], ["朱里", "窗户也没关严。"], ["和臣", "难怪一路都有风。"]], () => { controls.hidden = false; updateHint(); });
+    say([["和臣", OurStory.t("s02-06.089")], ["朱里", OurStory.t("s02-06.090")], ["和臣", OurStory.t("s02-06.091")]], () => { controls.hidden = false; updateHint(); });
   });
   document.getElementById("replay").addEventListener("click", () => { smallTalk = false; afterTalk = false; windowSeen = false; railTalkSeen = false; captionQueue = []; enter("exit"); });
   Promise.all(Object.entries(SRC).map(async ([key, src]) => { image[key] = await load(src); }))
@@ -434,7 +437,7 @@
       if (window.BGM) BGM.play("dusk", { fade: 1.6 });
       enter("exit");
     })
-    .catch((err) => { ending.hidden = false; ending.querySelector("h1").textContent = "场景资源加载失败"; ending.querySelector("p").textContent = err.message; });
+    .catch((err) => { ending.hidden = false; ending.querySelector("h1").textContent = OurStory.t("s02-06.092"); ending.querySelector("p").textContent = err.message; });
   requestAnimationFrame(loop);
   window.__afterBroadcast = {
     get scene() { return scene; }, get dialogIndex() { return dialogIndex; },

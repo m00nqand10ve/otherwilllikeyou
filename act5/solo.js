@@ -16,11 +16,11 @@
   const SCENES = {
     afterSchool: {
       bg: "corridor", walk: [46, 468], y: [204, 258],
-      name: "走廊 · 放学后"
+      name: OurStory.t("s03-solo.001")
     },
     noonStair: {
       bg: "stair", walk: [64, 456], y: [204, 258],
-      name: "楼梯口 · 午休"
+      name: OurStory.t("s03-solo.002")
     }
   };
 
@@ -110,7 +110,7 @@
       function setHint(on) {
         if (on === hintOn) return;
         hintOn = on;
-        D.hint(on ? "E · 说话" : null, 0);
+        D.hint(on ? OurStory.t("s03-solo.003") : null, 0);
       }
 
       function poke() {
@@ -153,7 +153,7 @@
 
         state = "approach";
         ex.enable(true);
-        D.reactHint("F · 自言自语");
+        D.reactHint(OurStory.t("s03-solo.004"));
         D.hint(cfg.approachHint, 3600);
         hintOn = false;
       }
@@ -221,8 +221,8 @@
 
   D.games.soloJurie = soloGame({
     id: "solo_jurie",
-    title: "放学后的布告栏",
-    chapter: "周二 · 只剩朱里",
+    title: OurStory.t("s03-solo.005"),
+    chapter: OurStory.t("s03-solo.006"),
     start: "afterSchool",
     startX: 132,
     startY: 232,
@@ -231,56 +231,56 @@
       moving: false, phase: 0.6, scale: 1
     },
     crowd: { count: 2, xMin: 46, xMax: 468, yMin: 202, yMax: 211, size: 0.78, alpha: 0.6, speed: 18, seed: 41 },
-    objective: "她还在布告栏那边",
-    sub: "WASD 走近她",
-    approachHint: "WASD 走路 · 走到她身边按 E",
+    objective: OurStory.t("s03-solo.007"),
+    sub: OurStory.t("s03-solo.008"),
+    approachHint: OurStory.t("s03-solo.009"),
     intro: [
-      ["旁白", "周二，放学以后。走廊里只开了一半的灯。"],
-      ["旁白", "布告栏前站着一个人，怀里还抱着一摞通知，最底下压着一个本子。"],
-      ["朱里", "……你还没走？"],
-      ["我", "回来拿东西。"],
-      ["朱里", "哦。"],
-      ["旁白", "她把最后一张通知按在板上，边角还是翘着。"]
+      ["旁白", OurStory.t("s03-solo.010")],
+      ["旁白", OurStory.t("s03-solo.011")],
+      ["朱里", OurStory.t("s03-solo.012")],
+      ["我", OurStory.t("s03-solo.013")],
+      ["朱里", OurStory.t("s03-solo.014")],
+      ["旁白", OurStory.t("s03-solo.015")]
     ],
-    mumble: "……她一个人贴到什么时候。",
-    mumbleBack: "看什么，过来搭把手。",
-    mumbleFar: "……别站在那儿看。",
-    who: "朱里",
+    mumble: OurStory.t("s03-solo.016"),
+    mumbleBack: OurStory.t("s03-solo.017"),
+    mumbleFar: OurStory.t("s03-solo.018"),
+    who: OurStory.t("s03-solo.019"),
     open: [
-      ["我", "要帮忙吗。"],
-      ["朱里", "不用。就差这一张。"],
-      ["旁白", "她低头去撕胶带，撕了两次都没撕开。"],
-      ["我", "……给我吧。"],
-      ["旁白", "她没说话，把胶带递过来。"],
-      ["旁白", "两个人一起把那张通知按平。她退开半步看了看，还是没说什么。"],
-      ["旁白", "夹在通知底下的本子滑出来，摊在地上。"],
-      ["旁白", "那一页写了几行字。还没看清，她就伸手按住了。"],
-      ["我", "……本子。"],
-      ["朱里", "别看。"],
-      ["旁白", "她把本子捡起来，合得很用力。"],
-      ["朱里", "和臣。"],
-      ["我", "嗯？"],
-      ["朱里", "你说……一个人有件事一直没跟别人讲，是不是很奇怪。"],
-      ["我", "看是什么事。"]
+      ["我", OurStory.t("s03-solo.020")],
+      ["朱里", OurStory.t("s03-solo.021")],
+      ["旁白", OurStory.t("s03-solo.022")],
+      ["我", OurStory.t("s03-solo.023")],
+      ["旁白", OurStory.t("s03-solo.024")],
+      ["旁白", OurStory.t("s03-solo.025")],
+      ["旁白", OurStory.t("s03-solo.026")],
+      ["旁白", OurStory.t("s03-solo.027")],
+      ["我", OurStory.t("s03-solo.028")],
+      ["朱里", OurStory.t("s03-solo.029")],
+      ["旁白", OurStory.t("s03-solo.030")],
+      ["朱里", OurStory.t("s03-solo.031")],
+      ["我", OurStory.t("s03-solo.032")],
+      ["朱里", OurStory.t("s03-solo.033")],
+      ["我", OurStory.t("s03-solo.034")]
     ],
-    lead: "她还在等你说下去。",
-    options: ["你想说的时候再说", "现在也可以讲"],
+    lead: OurStory.t("s03-solo.035"),
+    options: [OurStory.t("s03-solo.036"), OurStory.t("s03-solo.037")],
     branches: [
       [
-        ["朱里", "……嗯。"],
-        ["旁白", "她像是松了口气，又像是更不知道该说什么。"],
-        ["朱里", "本子的事，你就当没看见。"]
+        [OurStory.t("s03-solo.038"), OurStory.t("s03-solo.039")],
+        ["旁白", OurStory.t("s03-solo.040")],
+        ["朱里", OurStory.t("s03-solo.041")]
       ],
       [
-        ["朱里", "……现在还不行。"],
-        ["旁白", "她笑了一下，很快就收回去了。"],
-        ["朱里", "别问。至少今天别问。"]
+        ["朱里", OurStory.t("s03-solo.042")],
+        ["旁白", OurStory.t("s03-solo.043")],
+        ["朱里", OurStory.t("s03-solo.044")]
       ]
     ],
     close: [
-      ["旁白", "她把剩下的胶带塞回口袋，把本子放进书包最里面。"],
-      ["朱里", "我先走了。明天见。"],
-      ["旁白", "她走得比平时快。走到楼梯口才想起来，回头跟我挥了一下手。"]
+      ["旁白", OurStory.t("s03-solo.045")],
+      ["朱里", OurStory.t("s03-solo.046")],
+      ["旁白", OurStory.t("s03-solo.047")]
     ],
     doneKey: "soloJurieCompleted",
     replyKey: "soloJurieReply",
@@ -289,8 +289,8 @@
 
   D.games.soloYuno = soloGame({
     id: "solo_yuno",
-    title: "楼梯口的两瓶水",
-    chapter: "周四 · 只剩由乃",
+    title: OurStory.t("s03-solo.048"),
+    chapter: OurStory.t("s03-solo.049"),
     start: "noonStair",
     startX: 154,
     startY: 234,
@@ -299,59 +299,59 @@
       moving: false, phase: 1.1, scale: 1
     },
     crowd: { count: 2, xMin: 64, xMax: 456, yMin: 202, yMax: 211, size: 0.78, alpha: 0.6, speed: 16, seed: 52 },
-    objective: "由乃在楼梯口等着",
-    sub: "WASD 走过去拿水",
-    approachHint: "WASD 走路 · 走到她身边按 E",
+    objective: OurStory.t("s03-solo.050"),
+    sub: OurStory.t("s03-solo.051"),
+    approachHint: OurStory.t("s03-solo.052"),
     intro: [
-      ["旁白", "周四，午休。楼梯口的窗户开着，风把窗帘吹得一下一下。"],
-      ["旁白", "由乃坐在台阶边上，脚边放着两瓶水。"],
-      ["由乃", "来得正好。帮我拿一瓶。"],
-      ["我", "给谁的？"],
-      ["由乃", "朱里的。她还在楼上。"],
-      ["旁白", "她把其中一瓶递给我，瓶身还是凉的。"]
+      ["旁白", OurStory.t("s03-solo.053")],
+      ["旁白", OurStory.t("s03-solo.054")],
+      ["由乃", OurStory.t("s03-solo.055")],
+      ["我", OurStory.t("s03-solo.056")],
+      ["由乃", OurStory.t("s03-solo.057")],
+      ["旁白", OurStory.t("s03-solo.058")]
     ],
-    mumble: "……她今天怎么坐在这儿。",
-    mumbleBack: "站那么远干什么，水不要了？",
-    mumbleFar: "喂，水要化了。",
-    who: "由乃",
+    mumble: OurStory.t("s03-solo.059"),
+    mumbleBack: OurStory.t("s03-solo.060"),
+    mumbleFar: OurStory.t("s03-solo.061"),
+    who: OurStory.t("s03-solo.062"),
     open: [
-      ["我", "她最近老往楼上跑。"],
-      ["由乃", "嗯。二班那边。"],
-      ["我", "去找人？"],
-      ["旁白", "由乃拧开自己那瓶，喝了一口，没马上回答。"],
-      ["由乃", "大概吧。"],
-      ["由乃", "和臣，你认识二班的宋遥吗？"],
-      ["我", "听过名字。怎么了。"],
-      ["旁白", "她把瓶盖拧紧，抬起眼睛。"],
-      ["由乃", "帮我去问问她，现在有没有喜欢的人。"],
-      ["我", "……你自己怎么不问。"],
-      ["由乃", "我去问，太像在替谁打听。"]
+      ["我", OurStory.t("s03-solo.063")],
+      ["由乃", OurStory.t("s03-solo.064")],
+      ["我", OurStory.t("s03-solo.065")],
+      ["旁白", OurStory.t("s03-solo.066")],
+      ["由乃", OurStory.t("s03-solo.067")],
+      ["由乃", OurStory.t("s03-solo.068")],
+      ["我", OurStory.t("s03-solo.069")],
+      ["旁白", OurStory.t("s03-solo.070")],
+      ["由乃", OurStory.t("s03-solo.071")],
+      ["我", OurStory.t("s03-solo.072")],
+      ["由乃", OurStory.t("s03-solo.073")]
     ],
-    lead: "由乃把瓶盖拧紧，等我把话接下去。",
-    options: ["为什么让我去问", "为什么不能告诉朱里"],
+    lead: OurStory.t("s03-solo.074"),
+    options: [OurStory.t("s03-solo.075"), OurStory.t("s03-solo.076")],
     branches: [
       [
-        ["我", "为什么让我去问。"],
-        ["由乃", "你去问，她不会多想。"],
-        ["我", "……你会想得挺多。"],
-        ["由乃", "所以我才不去。"]
+        [OurStory.t("s03-solo.077"), OurStory.t("s03-solo.078")],
+        ["由乃", OurStory.t("s03-solo.079")],
+        ["我", OurStory.t("s03-solo.080")],
+        ["由乃", OurStory.t("s03-solo.081")]
       ],
       [
-        ["我", "为什么不能告诉朱里。"],
-        ["由乃", "她要是知道我在替她打听，会先跟我急。"],
-        ["我", "你们俩真麻烦。"],
-        ["由乃", "嗯。你也一样。"]
+        ["我", OurStory.t("s03-solo.082")],
+        ["由乃", OurStory.t("s03-solo.083")],
+        ["我", OurStory.t("s03-solo.084")],
+        ["由乃", OurStory.t("s03-solo.085")]
       ]
     ],
     close: [
-      ["旁白", "上课铃响之前，她先上楼了。"],
-      ["由乃", "水给她带上去。"],
-      ["旁白", "走了两级台阶，她又停下来。"],
-      ["由乃", "还有，别跟朱里说是我让你问的。"],
-      ["我", "……刚才还让我去问。"],
-      ["由乃", "问的是二班，不是她。"],
+      ["旁白", OurStory.t("s03-solo.086")],
+      ["由乃", OurStory.t("s03-solo.087")],
+      ["旁白", OurStory.t("s03-solo.088")],
+      ["由乃", OurStory.t("s03-solo.089")],
+      ["我", OurStory.t("s03-solo.090")],
+      ["由乃", OurStory.t("s03-solo.091")],
       ["我", "……"],
-      ["由乃", "对。就这样。"]
+      ["由乃", OurStory.t("s03-solo.092")]
     ],
     doneKey: "soloYunoCompleted",
     replyKey: "soloYunoReply",

@@ -31,6 +31,7 @@
 
     // 事件 02 的时间窗只改走廊里的人数（和人流里挪人的难度），不改任何信息与判定。
     const windowId = host && host.opts && host.opts.window;
+    const handoff = host?.opts?.handoff === true;
     const density = { early: 6, middle: 4, late: 2 }[windowId] || 4;
 
     const crowd = D.createCrowd({
@@ -141,13 +142,13 @@
         if (Math.abs(p.x - n.x) < w && Math.abs(p.y - n.y) < 9) {
           n.cool = 3.2;
           n.pauseT = 1.2;              // 对面也停一下，别一边被撞一边被推着走
-          stun = 1.0;
+          stun = n.kind === "teacher" ? 0.85 : 0.42;
           invuln = t + 1.6;
           ex.enable(false);
           D.audio.step();
-          D.react("我", "抱歉。", 800);
-          if (n.kind === "teacher") D.react("老师", "走廊里别跑。", 1200);
-          else if (n.kind === "crouch") D.react("蹲着的同学", "……看着点。", 900);
+          D.react("我", OurStory.t("s04-crowdrun.001"), 800);
+          if (n.kind === "teacher") D.react("老师", OurStory.t("s04-crowdrun.002"), 1200);
+          else if (n.kind === "crouch") D.react(OurStory.t("s04-crowdrun.003"), OurStory.t("s04-crowdrun.004"), 900);
           // 往后退一点，别贴着人站着
           p.x = D.clamp(p.x + (p.x < n.x ? -10 : 10), 38, 476);
           break;
@@ -156,15 +157,15 @@
     }
 
     async function run() {
-      D.objective("上课前赶到二班门口", "走廊里全是人，绕一绕");
-      D.hint("WASD 走路 · 撞到人会停一下", 3600);
+      D.objective(handoff ? OurStory.t("s04-crowdrun.005") : OurStory.t("s04-crowdrun.006"), OurStory.t("s04-crowdrun.007"));
+      D.hint(OurStory.t("s04-crowdrun.008"), 3600);
       if (clockEl) clockEl.hidden = false;
       setBar();
 
       await D.lines([
-        ["旁白", "下课铃刚响，走廊里已经全是人。"],
-        ["旁白", "二班在走廊另一头。上课之前，得挤过去。"],
-        ["和臣", "……走吧。"]
+        [OurStory.t("s04-crowdrun.009"), OurStory.t("s04-crowdrun.010")],
+        [OurStory.t("s04-crowdrun.011"), OurStory.t("s04-crowdrun.012")],
+        ["和臣", OurStory.t("s04-crowdrun.013")]
       ]);
       if (disposed) return;
 
@@ -187,43 +188,50 @@
 
     async function arrive() {
       ex.enable(false);
+      if (handoff) {
+        saveResult({ x: ex.actor.x, y: ex.actor.y });
+        return;
+      }
       if (tier === "late") {
         await D.lines([
-          ["旁白", "铃响的时候，走廊一下子空了。"],
-          ["和臣", "……"],
-          ["旁白", "二班的门已经关上。里面在发卷子。"]
+          [OurStory.t("s04-crowdrun.014"), OurStory.t("s04-crowdrun.015")],
+          [OurStory.t("s04-crowdrun.016"), "……"],
+          [OurStory.t("s04-crowdrun.017"), OurStory.t("s04-crowdrun.018")]
         ]);
         if (disposed) return;
         await D.lines([
-          ["朋友甲", "你跑那么快干嘛。"],
-          ["和臣", "没赶上。"],
-          ["朋友甲", "她今天一下课就被叫走了。你要真想知道，明天早点。"],
-          ["和臣", "……嗯。"]
+          [OurStory.t("s04-crowdrun.019"), OurStory.t("s04-crowdrun.020")],
+          [OurStory.t("s04-crowdrun.021"), OurStory.t("s04-crowdrun.022")],
+          [OurStory.t("s04-crowdrun.023"), OurStory.t("s04-crowdrun.024")],
+          ["和臣", OurStory.t("s04-crowdrun.025")]
         ]);
       } else if (tier === "early") {
         await D.lines([
-          ["朋友乙", "你来得挺快。走廊上全是人吧。"],
-          ["和臣", "……嗯。你在这儿等人？"],
-          ["朋友乙", "等宋遥。她刚被老师叫走了。"],
-          ["和臣", "那我等一会儿。"],
-          ["朋友乙", "你找她有事？"],
-          ["和臣", "……想问点事。"],
-          ["旁白", "二班的门开着一条缝，里面在发卷子。等到铃响，也没等到人。"]
+          [OurStory.t("s04-crowdrun.026"), OurStory.t("s04-crowdrun.027")],
+          [OurStory.t("s04-crowdrun.028"), OurStory.t("s04-crowdrun.029")],
+          ["朋友乙", OurStory.t("s04-crowdrun.030")],
+          ["和臣", OurStory.t("s04-crowdrun.031")],
+          ["朋友乙", OurStory.t("s04-crowdrun.032")],
+          ["和臣", OurStory.t("s04-crowdrun.033")],
+          ["旁白", OurStory.t("s04-crowdrun.034")]
         ]);
       } else {
         await D.lines([
-          ["朋友乙", "你找谁？"],
-          ["和臣", "宋遥在吗。"],
-          ["朋友乙", "刚进去。有事我可以帮你带一句。"],
-          ["和臣", "不用，我自己来。"],
-          ["旁白", "上课铃响之前，二班门口已经没人了。"]
+          [OurStory.t("s04-crowdrun.035"), OurStory.t("s04-crowdrun.036")],
+          [OurStory.t("s04-crowdrun.037"), OurStory.t("s04-crowdrun.038")],
+          [OurStory.t("s04-crowdrun.039"), OurStory.t("s04-crowdrun.040")],
+          ["和臣", OurStory.t("s04-crowdrun.041")],
+          ["旁白", OurStory.t("s04-crowdrun.042")]
         ]);
       }
       if (disposed) return;
+      saveResult();
+    }
 
+    function saveResult(position) {
       state = "done";
       D.persist({ crowdRunCompleted: true, crowdRunTier: tier, crowdRunTimeLeft: Math.round(timeLeft) });
-      host.done({ id: "crowdrun", completed: true, tier: tier, timeLeft: timeLeft });
+      host.done({ id: "crowdrun", completed: true, tier: tier, timeLeft: timeLeft, position: position });
     }
 
     async function timeout() {
@@ -237,10 +245,10 @@
       D.audio.bell();
       ex.enable(false);
       await D.lines([
-        ["旁白", "铃响了。走廊一下子空了。"],
-        ["老师", "上课了，回教室。"],
-        ["旁白", "我只好往回走。二班在走廊尽头，门已经关了。"],
-        ["旁白", "反正，下一次课间还有。"]
+        [OurStory.t("s04-crowdrun.043"), OurStory.t("s04-crowdrun.044")],
+        [OurStory.t("s04-crowdrun.045"), OurStory.t("s04-crowdrun.046")],
+        [OurStory.t("s04-crowdrun.047"), OurStory.t("s04-crowdrun.048")],
+        ["旁白", OurStory.t("s04-crowdrun.049")]
       ]);
       if (disposed) return;
       state = "done";
@@ -288,7 +296,10 @@
 
       ex.update(dt);
 
-      if (state === "run" && ex.scene === "class2" && ex.actor.x > 430) {
+      if (state !== "run") return;
+      if (handoff && ex.scene === "corridor" && ex.actor.x > 332) {
+        finish(timeLeft > 38 ? "early" : timeLeft > 20 ? "middle" : "late");
+      } else if (!handoff && ex.scene === "class2" && ex.actor.x > 430) {
         finish(timeLeft > 30 ? "early" : timeLeft > 10 ? "middle" : "late");
       }
     }
@@ -334,7 +345,7 @@
 
     function start() {
       D.clearReact();
-      host.setChapter("第 2 天 · 第二节课间");
+      host.setChapter(OurStory.t("s04-crowdrun.050"));
       D.hint(null);
       if (clockEl) clockEl.hidden = true;
       bindPad();
@@ -378,7 +389,7 @@
 
     return {
       id: "crowdrun",
-      title: "穿过课间的人流",
+      title: OurStory.t("s04-crowdrun.051"),
       start: start,
       update: update,
       draw: draw,

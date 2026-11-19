@@ -42,7 +42,7 @@ const report = await page.evaluate(async () => {
     ['打不过就躲，别硬顶。', 'PLAYER'],
     ['——回家吃饭了！', 'PLAYER'],
     ['……这就来。', 'PLAYER'],
-    ['我妈叫你了，手机给我吧。', 'PLAYER']
+    ['你妈叫你了，手机给我吧。', 'PLAYER']
   ];
 
   // ---- pass 1: let the evening run its course

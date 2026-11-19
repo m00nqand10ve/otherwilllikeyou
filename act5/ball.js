@@ -35,6 +35,8 @@
 
   const W = D.W, H = D.H;
   const TAU = Math.PI * 2;
+  const DRIBBLE_PATTERNS = ["ada", "dad", "ddd", "aaa", "aad", "dda"];
+  const DRIBBLE_TIME = 3.2;
 
   const CFG = {
     goalsToWin: 3,
@@ -77,7 +79,7 @@
     feintMax: 2.0,
     stumble: 0.6,
     aiStun: 0.5,
-    goalPause: 1.5,
+    goalPause: 2.1,
 
     // ---- §6.1 防守分工 ----------------------------------------------------
     roleHysteresis: 0.5,     // 换岗迟滞：连续 0.5 秒都该换才换
@@ -171,6 +173,7 @@
   D.games.ball = function (host) {
     const A = makeActors();
     let rnd = makeRnd(20261108);
+    let dribbleRnd = makeRnd((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
     // §6.2 守门的预判误差方向：整局固定，不逐帧抖（自检会按种子重掷）
     let keeperErrDir = rnd() * 2 - 1;
 
@@ -211,13 +214,16 @@
     let aimAng = 0, aimX = 0.5, aimZ = CFG.aimZ0;
     // 电脑的抢断抬手：{ who, t }。t 走到 aiStealWindup 才真的断下来。
     let aiSteal = null;
+    let dribbleChallenge = null;
+    let dribbleRush = null;
     let trail = [];
     let bubbles = [];
     let calls = 0;
     let stats = {
       tackles: 0, stumbles: 0, steals: 0, shots: 0,
       goalsFor: 0, goalsAgainst: 0, passes: 0,
-      feints: 0, airKicks: 0, saves: 0, duelFails: 0, turnSlips: 0, aiWindups: 0
+      feints: 0, airKicks: 0, saves: 0, duelFails: 0, turnSlips: 0, aiWindups: 0,
+      dribbles: 0, dribbleMisses: 0
     };
     let tipText = "";
     let actText = "";
@@ -249,19 +255,19 @@
     // ---- 主动互动 ----------------------------------------------------------
     // F = 喊一声。不改球权、不改跑位，只是让场面里有人接话。
     function callOut() {
-      if (state !== "play" || frozen || D.dialogOpen()) return;
+      if (state !== "play" || frozen || D.dialogOpen() || dribbleChallenge) return;
       calls++;
       sfx("blip");
       if (ball.owner === "me") {
-        D.react("我", "看好了。", 900);
-        D.react("由乃", "看着呢。", 1400);
+        D.react("我", OurStory.t("s03-ball.001"), 900);
+        D.react("由乃", OurStory.t("s03-ball.002"), 1400);
       } else if (ball.owner) {
         const who = ball.owner === "yuno" ? "由乃" : "朱里";
-        D.react("我", "这边——", 900);
-        D.react(who, ball.owner === "yuno" ? "你自己来拿。" : "……哪边？", 1500);
+        D.react("我", OurStory.t("s03-ball.003"), 900);
+        D.react(who, ball.owner === "yuno" ? OurStory.t("s03-ball.004") : OurStory.t("s03-ball.005"), 1500);
       } else {
-        D.react("我", "球给我。", 900);
-        D.react("由乃", "自己来抢。", 1400);
+        D.react("我", OurStory.t("s03-ball.006"), 900);
+        D.react("由乃", OurStory.t("s03-ball.007"), 1400);
       }
     }
 
@@ -348,6 +354,8 @@
       pass = null;
       windup = null;
       aiSteal = null;
+      dribbleChallenge = null;
+      dribbleRush = null;
       feintT = 0;
       trail = [];
       charging = false;
@@ -404,6 +412,8 @@
       pass = null;
       windup = null;
       aiSteal = null;
+      dribbleChallenge = null;
+      dribbleRush = null;
       duel = null;
       feintT = 0;
       stumbleT = 0;
@@ -595,7 +605,7 @@
       ball.spin = 0;
       stats.shots++;
       sfx("wrong");
-      if (who === "me") bark("me", "没踢上力。", 900);
+      if (who === "me") bark("me", OurStory.t("s03-ball.008"), 900);
       syncBallScreen();
     }
 
@@ -604,7 +614,7 @@
       stats.saves++;
       markShot(kind || "block", { by: who });
       sfx("click");
-      bark(who, "挡住了。", 900);
+      bark(who, OurStory.t("s03-ball.009"), 900);
     }
 
     function updateShot(dt) {
@@ -680,7 +690,7 @@
         stats.posts++;
         markShot("post");
         sfx("wrong");
-        bark(s.from, "中柱。", 900);
+        bark(s.from, OurStory.t("s03-ball.010"), 900);
         syncBallScreen();
         return;
       }
@@ -704,7 +714,7 @@
       ball.spin = 0;
       markShot(underBar ? "miss" : "high");
       sfx("wrong");
-      bark(s.from, underBar ? "偏了。" : "高了。", 900);
+      bark(s.from, underBar ? OurStory.t("s03-ball.011") : OurStory.t("s03-ball.012"), 900);
       syncBallScreen();
     }
 
@@ -737,6 +747,15 @@
       hudPulse = 0.5;
       if (!simMode) el.hud.classList.add("pulse");
       sfx("right");
+      if (side === "me") {
+        bark("me", scoreMe === 1 ? OurStory.t("s03-ball.013") : OurStory.t("s03-ball.014"), 1450);
+        bark(scoreMe >= 2 ? "jurie" : "yuno",
+          scoreMe >= 2 ? OurStory.t("s03-ball.015") : OurStory.t("s03-ball.016"), 1650);
+      } else {
+        bark("me", OurStory.t("s03-ball.017"), 1450);
+        bark(scoreThem >= 2 ? "yuno" : "jurie",
+          scoreThem >= 2 ? OurStory.t("s03-ball.018") : OurStory.t("s03-ball.019"), 1650);
+      }
       syncBallScreen();
       syncHud();
     }
@@ -820,14 +839,14 @@
         stats.tackles++;
         tackleCd = CFG.tackleCd;
         sfx("right");
-        bark("me", "断下来了。", 800);
+        bark("me", OurStory.t("s03-ball.020"), 800);
       } else {
         duel = null;
         stumbleT = CFG.stumble;
         stats.duelFails++;
         tackleCd = CFG.tackleCd + 0.2;
         sfx("wrong");
-        bark(who, who === "yuno" ? "这边。" : "……这边。", 900);
+        bark(who, who === "yuno" ? OurStory.t("s03-ball.021") : OurStory.t("s03-ball.022"), 900);
       }
     }
 
@@ -860,7 +879,7 @@
           stats.stumbles++;
           feintT = 0;
           sfx("wrong");
-          bark("yuno", "过。", 900);
+          bark("yuno", OurStory.t("s03-ball.023"), 900);
           return;
         }
         startDuel(ball.owner);
@@ -872,7 +891,7 @@
         giveBall("me");
         tackleCd = CFG.tackleCd;
         sfx("right");
-        bark("me", "拿到了。", 800);
+        bark("me", OurStory.t("s03-ball.024"), 800);
       }
     }
 
@@ -889,6 +908,70 @@
       sfx("blip");
     }
 
+    function startDribbleChallenge() {
+      aiSteal = null;
+      charging = false;
+      chargeT = 0;
+      armed = !spaceHeld();
+      A.me.moving = false;
+      dribbleChallenge = {
+        pattern: DRIBBLE_PATTERNS[Math.floor(dribbleRnd() * DRIBBLE_PATTERNS.length)],
+        index: 0,
+        left: DRIBBLE_TIME
+      };
+      sfx("blip");
+      syncHud();
+    }
+
+    function missDribble() {
+      if (!dribbleChallenge) return;
+      dribbleChallenge = null;
+      stats.dribbleMisses++;
+      stats.steals++;
+      giveBall("yuno", "steal");
+      yunoTackleCd = 2.4;
+      sfx("wrong");
+      bark("yuno", OurStory.t("s03-ball.025"), 1000);
+      syncHud();
+    }
+
+    function pressDribble(side) {
+      if (!dribbleChallenge) return;
+      if (dribbleChallenge.pattern[dribbleChallenge.index] !== side) {
+        missDribble();
+        return;
+      }
+      dribbleChallenge.index++;
+      sfx("click");
+      if (dribbleChallenge.index < 3) return;
+      const direction = dribbleChallenge.pattern[0] === "a" ? -1 : 1;
+      dribbleChallenge = null;
+      stats.dribbles++;
+      yunoTackleCd = Math.max(yunoTackleCd, 1.6);
+      dribbleRush = {
+        t: 0, fromX: A.me.x, fromD: A.me.d,
+        toX: D.clamp(A.me.x + direction * 0.13, CFG.xMin, CFG.xMax),
+        toD: D.clamp(Math.max(A.me.d + 0.08, A.yuno.d + 0.06), CFG.dMin, CFG.dMax),
+        direction: direction
+      };
+      bark("me", OurStory.t("s03-ball.026"), 1000);
+      bark("yuno", "哎——", 850);
+      syncHud();
+    }
+
+    function updateDribbleRush(dt) {
+      const rush = dribbleRush;
+      rush.t = Math.min(1, rush.t + dt / 0.28);
+      const k = rush.t * rush.t * (3 - 2 * rush.t);
+      A.me.x = D.lerp(rush.fromX, rush.toX, k);
+      A.me.d = D.lerp(rush.fromD, rush.toD, k);
+      A.me.face = rush.direction < 0 ? "left" : "right";
+      A.me.dir = A.me.face;
+      A.me.moving = rush.t < 1;
+      syncBall();
+      if (rush.t >= 1) dribbleRush = null;
+    }
+
     function updateAiSteal(dt) {
       if (!aiSteal) return;
       const who = aiSteal.who;
@@ -900,13 +983,17 @@
       aiSteal.t += dt;
       if (aiSteal.t < CFG.aiStealWindup) return;
 
+      if (who === "yuno" && !simMode) {
+        startDribbleChallenge();
+        return;
+      }
       aiSteal = null;
       giveBall(who, "steal");
       stats.steals++;
       if (who === "yuno") yunoTackleCd = 2.4;
       else jurieTackleCd = 3.0;
       sfx("click");
-      bark(who, who === "yuno" ? "球给我。" : "……给我。", 800);
+      bark(who, who === "yuno" ? OurStory.t("s03-ball.027") : OurStory.t("s03-ball.028"), 800);
     }
 
     // ---------------------------------------------------------------- 跑位
@@ -1085,12 +1172,12 @@
         jurieStun = 0.55;
         jurieActionCd = 1.3;
         sfx("wrong");
-        bark("jurie", "……踢空了。", 1000);
+        bark("jurie", OurStory.t("s03-ball.029"), 1000);
         return;
       }
       if (rnd() < 0.25 && A.yuno.d < A.jurie.d - 0.10) {
         passTo("jurie", "yuno");
-        bark("jurie", "由乃。", 800);
+        bark("jurie", OurStory.t("s03-ball.030"), 800);
         jurieActionCd = 1.6;
         return;
       }
@@ -1263,7 +1350,7 @@
         if (scoreThem >= 2 && yunoPassCd <= 0 && A.jurie.d < a.d - 0.12 && a.d < 0.60) {
           yunoPassCd = 3.4;
           passTo("yuno", "jurie");
-          bark("yuno", "朱里。", 900);
+          bark("yuno", OurStory.t("s03-ball.031"), 900);
           return;
         }
         if (!yunoFeinted && a.d <= 0.24) { startFeint(); return; }
@@ -1365,6 +1452,20 @@
 
       if (state !== "play" || frozen || (!simMode && D.dialogOpen())) {
         if (stumbleT > 0) stumbleT = Math.max(0, stumbleT - dt);
+        return;
+      }
+
+      if (dribbleChallenge) {
+        dribbleChallenge.left -= dt;
+        if (dribbleChallenge.left <= 0) missDribble();
+        syncBallScreen();
+        syncHud();
+        return;
+      }
+      if (dribbleRush) {
+        updateDribbleRush(dt);
+        refreshScreen();
+        syncHud();
         return;
       }
 
@@ -1480,7 +1581,7 @@
         const a = A[k];
         if (distPx(a.sx, a.sy, ball.sx, ball.sy) <= CFG.pickup) {
           giveBall(k);
-          if (k === "me") bark("me", "拿到了。", 800);
+          if (k === "me") bark("me", OurStory.t("s03-ball.032"), 800);
           break;
         }
       }
@@ -1499,36 +1600,40 @@
       }
 
       let t;
-      if (state === "goalPause") t = "球进了。";
-      else if (state !== "play") t = "歇一会儿";
+      if (dribbleChallenge) t = OurStory.t("s03-ball.033") + dribbleChallenge.pattern.toUpperCase().split("").join(" · ");
+      else if (dribbleRush) t = OurStory.t("s03-ball.034");
+      else if (state === "goalPause") t = OurStory.t("s03-ball.035");
+      else if (state !== "play") t = OurStory.t("s03-ball.036");
       else if (duel) {
         t = duel.guard === "up"
-          ? "抢断圈：她护住上面 · W 打上 / S 打下"
-          : "抢断圈：她护住下面 · W 打上 / S 打下";
+          ? OurStory.t("s03-ball.037")
+          : OurStory.t("s03-ball.038");
       } else if (charging) {
         const inMouth = aimX > CFG.goalX[0] && aimX < CFG.goalX[1];
         const underBar = aimZ <= CFG.goalHeight;
         t = (inMouth && underBar)
-          ? "A/D 角度　W/S 高低　松手射门"
-          : (underBar ? "偏出门柱了 · 把角度拨回来" : "高了 · 往下压一点");
+          ? OurStory.t("s03-ball.039")
+          : (underBar ? OurStory.t("s03-ball.040") : OurStory.t("s03-ball.041"));
       } else if (aiSteal) {
-        t = (aiSteal.who === "yuno" ? "由乃" : "朱里") + "伸脚了 · 跑开或把球踢出去";
+        t = (aiSteal.who === "yuno" ? "由乃" : "朱里") + OurStory.t("s03-ball.042");
       } else if (ball.owner === "me") {
-        t = "WASD 带球　Shift 拨球　按住空格蓄力射门";
+        t = OurStory.t("s03-ball.043");
       } else if (ball.owner) {
-        t = "靠近持球的人，按 E 抢断";
+        t = OurStory.t("s03-ball.044");
       } else if (ball.mode === "loose") {
-        t = "球滚开了，去抢";
+        t = OurStory.t("s03-ball.045");
       } else {
         t = "看球路";
       }
       if (t !== tipText) { tipText = t; el.tip.textContent = t; }
 
-      const label = duel
-        ? "W / S<br>选方向"
+      const label = dribbleChallenge
+        ? OurStory.t("s03-ball.046")
+        : duel
+        ? OurStory.t("s03-ball.047")
         : ball.owner === "me"
-          ? (charging ? "松手<br>射门" : "按住蓄力<br>射门")
-          : "点一下<br>抢断";
+          ? (charging ? OurStory.t("s03-ball.048") : OurStory.t("s03-ball.049"))
+          : OurStory.t("s03-ball.050");
       if (label !== actText) { actText = label; el.act.innerHTML = label; }
     }
 
@@ -1837,7 +1942,7 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.fillStyle = "#e2d0b8";
-      ctx.fillText("A/D 角度 · W/S 高低", px, py + h + 4);
+      ctx.fillText(OurStory.t("s03-ball.051"), px, py + h + 4);
       ctx.restore();
     }
 
@@ -1880,7 +1985,41 @@
       ctx.font = 'bold 8px "Microsoft YaHei",sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
-      ctx.fillText("伸脚", a.sx, py - 15);
+      ctx.fillText(OurStory.t("s03-ball.052"), a.sx, py - 15);
+      ctx.restore();
+    }
+
+    function drawDribbleChallenge(ctx) {
+      if (!dribbleChallenge) return;
+      const q = dribbleChallenge;
+      ctx.save();
+      ctx.fillStyle = "rgba(23,19,28,.92)";
+      ctx.fillRect(135, 49, 242, 89);
+      ctx.strokeStyle = "#ffd497";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(135.5, 49.5, 241, 88);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = 'bold 11px "Microsoft YaHei",sans-serif';
+      ctx.fillStyle = "#ffe9cc";
+      ctx.fillText(OurStory.t("s03-ball.053"), 256, 65);
+      for (let i = 0; i < 3; i++) {
+        const x = 204 + i * 52;
+        ctx.fillStyle = i < q.index ? "#456353" : i === q.index ? "#70505c" : "#36303b";
+        ctx.fillRect(x - 16, 78, 32, 31);
+        ctx.strokeStyle = i === q.index ? "#ffd497" : "#85717a";
+        ctx.strokeRect(x - 15.5, 78.5, 31, 30);
+        ctx.fillStyle = "#fff0d9";
+        ctx.font = 'bold 17px "Microsoft YaHei",sans-serif';
+        ctx.fillText(q.pattern[i].toUpperCase(), x, 94);
+      }
+      ctx.fillStyle = "#453740";
+      ctx.fillRect(157, 119, 198, 5);
+      ctx.fillStyle = "#ffd497";
+      ctx.fillRect(157, 119, 198 * D.clamp(q.left / DRIBBLE_TIME, 0, 1), 5);
+      ctx.fillStyle = "#cbb5a5";
+      ctx.font = '8px "Microsoft YaHei",sans-serif';
+      ctx.fillText(OurStory.t("s03-ball.054"), 256, 131);
       ctx.restore();
     }
 
@@ -2013,8 +2152,8 @@
       ctx.textBaseline = "middle";
       const topY = cy - r * 0.6 - 11;
       const botY = cy + r * 0.6 + 11;
-      const topText = "W · 上";
-      const botText = "S · 下";
+      const topText = OurStory.t("s03-ball.055");
+      const botText = OurStory.t("s03-ball.056");
       for (const item of [
         { y: topY, text: topText, color: upGuard ? guardColor : openColor },
         { y: botY, text: botText, color: upGuard ? openColor : guardColor }
@@ -2118,6 +2257,7 @@
       drawPower(ctx);
       drawGoalFx(ctx);
       drawBubbles(ctx);
+      drawDribbleChallenge(ctx);
     }
 
     // ---------------------------------------------------------------- 自检入口
@@ -2127,6 +2267,7 @@
 
     function simResetMatch(seed) {
       rnd = makeRnd(seed >>> 0);
+      dribbleRnd = makeRnd(Math.imul(seed, 0x9e3779b1) >>> 0);
       keeperErrDir = rnd() * 2 - 1;
       state = "play";
       frozen = false;
@@ -2161,6 +2302,8 @@
       aimX = 0.5;
       aimZ = CFG.aimZ0;
       aiSteal = null;
+      dribbleChallenge = null;
+      dribbleRush = null;
       trail = [];
       bubbles = [];
       calls = 0;
@@ -2180,7 +2323,8 @@
       stats = {
         tackles: 0, stumbles: 0, steals: 0, shots: 0,
         goalsFor: 0, goalsAgainst: 0, passes: 0,
-        feints: 0, airKicks: 0, saves: 0, duelFails: 0, posts: 0, turnSlips: 0, aiWindups: 0
+        feints: 0, airKicks: 0, saves: 0, duelFails: 0, posts: 0, turnSlips: 0, aiWindups: 0,
+        dribbles: 0, dribbleMisses: 0
       };
     }
 
@@ -2265,7 +2409,7 @@
       bubbles = [];
       charging = false;
       el.ctl.hidden = true;
-      el.tip.textContent = "歇一会儿";
+      el.tip.textContent = OurStory.t("s03-ball.057");
       // 球停在中间，谁也不去捡
       ball.owner = null;
       ball.mode = "loose";
@@ -2278,31 +2422,33 @@
       pass = null;
       windup = null;
       aiSteal = null;
+      dribbleChallenge = null;
+      dribbleRush = null;
       duel = null;
       for (const k of ["me", "yuno", "jurie"]) A[k].moving = false;
       refreshScreen();
 
       const lines = [
-        ["旁白", "球停在中间，谁也没去捡。"],
-        ["由乃", "行了，歇会儿。"]
+        [OurStory.t("s03-ball.058"), OurStory.t("s03-ball.059")],
+        [OurStory.t("s03-ball.060"), OurStory.t("s03-ball.061")]
       ];
       if (win) {
         lines.push(
-          ["朱里", "我好像有一脚踢空了。"],
-          ["我", "有一脚差点踢到车棚。"],
-          ["由乃", "风大。"],
-          ["我", "……嗯。"]
+          [OurStory.t("s03-ball.062"), OurStory.t("s03-ball.063")],
+          [OurStory.t("s03-ball.064"), OurStory.t("s03-ball.065")],
+          ["由乃", OurStory.t("s03-ball.066")],
+          ["我", OurStory.t("s03-ball.067")]
         );
       } else {
         lines.push(
-          ["朱里", "……我都没怎么碰到球。"],
-          ["我", "跑不动了。"],
-          ["由乃", "风大。"],
-          ["我", "……嗯。"]
+          [OurStory.t("s03-ball.068"), OurStory.t("s03-ball.069")],
+          [OurStory.t("s03-ball.070"), OurStory.t("s03-ball.071")],
+          ["由乃", OurStory.t("s03-ball.072")],
+          ["我", OurStory.t("s03-ball.073")]
         );
       }
       lines.push(
-        ["旁白", "三个人在台阶上坐了一会儿。上课铃还没响，也没人提刚才谁进了几个。"]
+        [OurStory.t("s03-ball.074"), OurStory.t("s03-ball.075")]
       );
 
       await D.lines(lines);
@@ -2323,14 +2469,15 @@
     async function start() {
       D.clearReact();
       D.onPoke(callOut);
-      host.setChapter("楼前空地 · 放学后");
+      host.setChapter(OurStory.t("s03-ball.076"));
       D.hint(null);
-      D.objective("在楼前踢一会儿", "先进三个球 · 往远处那门打");
+      D.objective(OurStory.t("s03-ball.077"), OurStory.t("s03-ball.078"));
       el.hud.classList.add("show");
       el.ctl.hidden = false;
       el.act.onpointerdown = function (e) {
         e.preventDefault();
         D.audio.unlock();
+        if (dribbleChallenge) return;
         if (ball.owner === "me") touchHeld = true;
         else playerTackle();
       };
@@ -2344,18 +2491,18 @@
       await D.sleep(200);
 
       await D.lines([
-        ["旁白", "下周一，放学后。楼前那块空地还没什么人。"],
-        ["旁白", "地上用粉笔画了边线，两个球门一近一远。"],
-        ["由乃", "踢会儿？一人一边，先进三个。"],
-        ["朱里", "……我们两个人一边？"],
-        ["由乃", "他一个人。公平吧。"],
-        ["我", "哪儿公平了。"],
-        ["由乃", "你想赢就多跑两步。"],
-        ["旁白", "球是旧的，气不太足，滚得慢。"]
+        [OurStory.t("s03-ball.079"), OurStory.t("s03-ball.080")],
+        [OurStory.t("s03-ball.081"), OurStory.t("s03-ball.082")],
+        ["由乃", OurStory.t("s03-ball.083")],
+        ["朱里", OurStory.t("s03-ball.084")],
+        ["由乃", OurStory.t("s03-ball.085")],
+        ["我", OurStory.t("s03-ball.086")],
+        ["由乃", OurStory.t("s03-ball.087")],
+        ["旁白", OurStory.t("s03-ball.088")]
       ]);
 
       state = "play";
-      D.reactHint("F · 喊一声");
+      D.reactHint(OurStory.t("s03-ball.089"));
       kickoff("yuno");
       syncHud();
     }
@@ -2363,6 +2510,12 @@
     function press(key) {
       if (state !== "play" || D.dialogOpen()) return;
       const k = key.toLowerCase();
+      if (dribbleChallenge) {
+        if (k === "a" || k === "arrowleft") pressDribble("a");
+        else if (k === "d" || k === "arrowright") pressDribble("d");
+        return;
+      }
+      if (dribbleRush) return;
       if (duel) {
         if (k === "w" || key === "ArrowUp") resolveDuel("up");
         else if (k === "s" || key === "ArrowDown") resolveDuel("down");
@@ -2374,6 +2527,12 @@
     // 触屏也能玩抢断圈：点人的上半边是 W，下半边是 S
     const canvas = document.getElementById("scene");
     function onCanvasDown(e) {
+      if (dribbleChallenge) {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        pressDribble((e.clientX - rect.left) / rect.width < 0.5 ? "a" : "d");
+        return;
+      }
       if (!duel) return;
       const rect = canvas.getBoundingClientRect();
       const y = (e.clientY - rect.top) / rect.height * H;
@@ -2383,7 +2542,7 @@
 
     return {
       id: "ball_match",
-      title: "体育活动",
+      title: OurStory.t("s03-ball.090"),
       start: start,
       update: update,
       draw: draw,
@@ -2402,6 +2561,8 @@
         touchHeld = false;
         charging = false;
         aiSteal = null;
+        dribbleChallenge = null;
+        dribbleRush = null;
         duel = null;
       },
       get state() { return state; },
@@ -2422,6 +2583,11 @@
       get aimX() { return aimX; },
       get aimZ() { return aimZ; },
       get aiSteal() { return aiSteal ? { who: aiSteal.who, t: aiSteal.t } : null; },
+      get dribbleChallenge() { return dribbleChallenge ? {
+        pattern: dribbleChallenge.pattern, index: dribbleChallenge.index,
+        left: dribbleChallenge.left
+      } : null; },
+      get dribbleRush() { return !!dribbleRush; },
       get windup() { return windup ? windup.who : null; },
       get duel() { return !!duel; },
       get duelGuard() { return duel ? duel.guard : null; },

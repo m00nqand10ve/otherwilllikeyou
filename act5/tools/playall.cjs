@@ -24,11 +24,14 @@ const S = (page) => page.evaluate(() => {
     scene: g && g.scene,
     x: g ? (g.trio ? g.trio.boy.x : g.x) : null,
     y: g && g.y != null ? g.y : null,
+    cardSpot: g && g.cardSpot,
     soloTarget: g && g.target ? { x: g.target.x, y: g.target.y } : null,
     soloNear: g && g.near,
     soloChoice: !document.getElementById("soloChoice").hidden,
-    // G01：三个站位，谁在做事、三件事各做到哪一步
+    // G01：和臣按顺序走到三个站位协助
     active: g && g.active,
+    engaged: g && g.engaged,
+    walkDir: g && g.run ? g.run.walkDir : 1,
     noticeT: g && g.noticeT,
     noticeBand: g && g.noticeBand ? g.noticeBand.slice() : null,
     noticeDone: g && g.noticeDone,
@@ -44,6 +47,7 @@ const S = (page) => page.evaluate(() => {
     carry: g && g.carry,
     dlg: window.DAILY.dialogOpen(),
     wg: !document.getElementById("wg").hidden,
+    tailPick: !!document.querySelector('#wgPick button[data-cat]'),
     card: document.getElementById("card").classList.contains("show"),
     hub: document.getElementById("hub").classList.contains("show"),
     day: document.getElementById("dayCard").hidden
@@ -61,6 +65,8 @@ const S = (page) => page.evaluate(() => {
     duelGuard: g && g.duelGuard,
     duelT: g && g.duelT,
     stumbleT: g && g.stumbleT,
+    qte: g && g.dribbleChallenge,
+    dribbleRush: g && g.dribbleRush,
     // 新射门手感：蓄力状态和瞄准高度（门将只扑低球，要抬到 0.54 以上再松手）
     charging: g && g.charging,
     aimZ: g && g.aimZ,
@@ -107,7 +113,7 @@ const S = (page) => page.evaluate(() => {
     }
   };
 
-  // 猜词六回合 + 一场先进三球的球赛之后，整条链路比原来长了一截
+  // 猜词九回合 + 一场先进三球的球赛需要较长的整链路预算
   while (Date.now() - t0 < 480000) {
     const s = await S(page);
 
@@ -197,7 +203,9 @@ const S = (page) => page.evaluate(() => {
     // 正确答案每题位置不同，不能再点第一个——那是碰运气，不是答题。
     if (s.wg) {
       await hold(null);
-      if (s.state === "ask") {
+      if (s.tailPick) {
+        await page.click('#wgPick button[data-cat="movie"]');
+      } else if (s.state === "ask") {
         await page.evaluate(() => {
           const b = document.querySelector('#wgOpts button[data-ans="1"]');
           if (b) b.click();
@@ -222,20 +230,14 @@ const S = (page) => page.evaluate(() => {
       continue;
     }
 
-    // G01：一个场景三个站位。切到还没做完的人，把自己的事做完：
-    // 朱里等纸升进虚线框松手、由乃按纸上印的号拿、我推箱子（门槛前按 E 抬）。
+    // G01：和臣走到由乃、朱里、箱子旁，再做各站的操作。
     if (s.id === "errand" && s.state === "work") {
-      const todo = [];
-      if (!s.noticeDone) todo.push("girl");
-      if (!s.paperDone) todo.push("friend");
-      if (!s.boxDone) todo.push("boy");
-      const target = todo[0];
-      if (!target) { await hold(null); await page.waitForTimeout(120); continue; }
-
-      if (s.active !== target) {
-        await hold(null);
-        await page.click(`#erTags button[data-who="${target}"]`);
-        await page.waitForTimeout(140);
+      const target = s.active;
+      if (!s.engaged) {
+        const goal = target === "friend" ? 210 : target === "girl" ? 318 : s.boxX - s.walkDir * 20;
+        if (Math.abs(s.x - goal) > 20) await hold(s.x < goal ? "KeyD" : "KeyA");
+        else { await hold(null); await page.keyboard.press("KeyE"); }
+        await page.waitForTimeout(90);
         continue;
       }
 
@@ -294,16 +296,19 @@ const S = (page) => page.evaluate(() => {
       continue;
     }
 
-    // G02：一路往左到楼梯口，走到窗台按 E
+    // G02：走到本轮卡片落点，按 E 捡卡。
     if (s.id === "search" && s.state === "search") {
-      if (s.scene !== "stair") { await hold("KeyA"); await page.waitForTimeout(120); continue; }
-      await hold(null);
-      if (Math.abs(s.x - 300) > 20) {
-        await page.keyboard.down(s.x > 300 ? "KeyA" : "KeyD");
-        await page.waitForTimeout(140);
-        await page.keyboard.up(s.x > 300 ? "KeyA" : "KeyD");
+      const spot = s.cardSpot;
+      if (s.scene !== spot.scene) {
+        await hold(spot.scene === "corridor" || s.scene === "railing" ? "KeyD" : "KeyA");
+        await page.waitForTimeout(100);
         continue;
       }
+      const keys = [];
+      if (Math.abs(s.x - spot.x) > 18) keys.push(s.x > spot.x ? "KeyA" : "KeyD");
+      if (Math.abs(s.y - spot.standY) > 13) keys.push(s.y > spot.standY ? "KeyW" : "KeyS");
+      await hold(keys);
+      if (keys.length) { await page.waitForTimeout(90); continue; }
       await page.keyboard.press("KeyE");
       await page.waitForTimeout(300);
       continue;
@@ -312,6 +317,13 @@ const S = (page) => page.evaluate(() => {
     // G04：俯视球场。没球就追持球人，按 E 打开抢断圈，等护边定下来后用 W/S 打空档；
     // 有球就往远处带，蓄力时按住 W 把球挑高，松手射门。
     if (s.id === "ball_match" && s.state === "play") {
+      if (s.qte) {
+        await hold(null);
+        for (const letter of s.qte.pattern) await page.keyboard.press("Key" + letter.toUpperCase());
+        await page.waitForTimeout(80);
+        continue;
+      }
+      if (s.dribbleRush) { await hold(null); await page.waitForTimeout(50); continue; }
       const toward = (target, dead = 5) => {
         const keys = [];
         if (target.sx < s.me.sx - dead) keys.push("KeyA");

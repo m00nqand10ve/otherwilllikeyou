@@ -1,0 +1,61 @@
+{
+  "cell": [
+    64,
+    72
+  ],
+  "foot": [
+    32,
+    70
+  ],
+  "facing": "right",
+  "poses": [
+    "pickup",
+    "windup",
+    "release",
+    "followThrough"
+  ],
+  "actors": {
+    "boy": {
+      "sheet": "boy_stone_actions.png",
+      "hand": [
+        [
+          36,
+          67
+        ],
+        [
+          17,
+          46
+        ],
+        [
+          55,
+          37
+        ],
+        [
+          52,
+          45
+        ]
+      ]
+    },
+    "girl": {
+      "sheet": "girl_stone_actions.png",
+      "hand": [
+        [
+          36,
+          67
+        ],
+        [
+          16,
+          45
+        ],
+        [
+          56,
+          35
+        ],
+        [
+          53,
+          44
+        ]
+      ]
+    }
+  }
+}

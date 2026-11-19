@@ -1,0 +1,22 @@
+{
+  "canvas": [
+    112,
+    112
+  ],
+  "knobCenter": [
+    81,
+    81
+  ],
+  "lampCenter": [
+    64,
+    91
+  ],
+  "needleMinCenter": [
+    62,
+    58
+  ],
+  "needleMaxCenter": [
+    93,
+    58
+  ]
+}

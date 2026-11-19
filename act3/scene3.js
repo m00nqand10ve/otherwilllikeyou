@@ -65,17 +65,17 @@
   const PAPERS_KEY = "our-story-bridge-papers-v1";
 
   function readJSON(key) {
-    try { return JSON.parse(localStorage.getItem(key) || "null") || null; }
+    try { return JSON.parse((globalThis.StorySave || localStorage).getItem(key) || "null") || null; }
     catch (e) { return null; }
   }
   function loadSave() {
-    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || {}; }
+    try { return JSON.parse((globalThis.StorySave || localStorage).getItem(SAVE_KEY) || "null") || {}; }
     catch (e) { return {}; }
   }
   function writeSave(patch) {
     try {
       const s = Object.assign(loadSave(), patch);
-      localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      (globalThis.StorySave || localStorage).setItem(SAVE_KEY, JSON.stringify(s));
     } catch (e) { /* 无痕模式写不进去，不影响玩 */ }
   }
   const SAVE = loadSave();
@@ -83,19 +83,19 @@
   /** 难度档：新键只有「演播」「电台」；旧档、乱写、读不到一律按「演播」。 */
   function loadDifficulty() {
     try {
-      const v = localStorage.getItem(DIFF_KEY);
+      const v = (globalThis.StorySave || localStorage).getItem(DIFF_KEY);
       return v === "电台" ? "电台" : "演播";
     } catch (e) { return "演播"; }
   }
   function saveDifficulty(name) {
-    try { localStorage.setItem(DIFF_KEY, name === "电台" ? "电台" : "演播"); }
+    try { (globalThis.StorySave || localStorage).setItem(DIFF_KEY, name === "电台" ? "电台" : "演播"); }
     catch (e) { /* 无痕模式写不进去，不影响玩 */ }
   }
 
   /** 过场接住几张稿纸：0–3，缺省按 3（旧体验 = 一张没掉）。只改念稿前的小动作字幕。 */
   function papersCaught() {
     try {
-      const v = parseInt(localStorage.getItem(PAPERS_KEY), 10);
+      const v = parseInt((globalThis.StorySave || localStorage).getItem(PAPERS_KEY), 10);
       return (v >= 0 && v <= 3) ? v : 3;
     } catch (e) { return 3; }
   }
@@ -213,7 +213,7 @@
       firstRun: !SAVE.cleared
     });
     if (chart.segmentError) {
-      try { console.warn("act3 谱面五段表有问题：" + chart.segmentError); } catch (e) { }
+      try { console.warn(OurStory.t("s02-05.scene.001") + chart.segmentError); } catch (e) { }
     }
     rhythm = global.ACT3.createRhythm(chart, audio, Object.assign({ difficulty }, makeHooks()));
     // 字幕查判定状态要查 rhythm 手里那份**副本**：
@@ -337,8 +337,8 @@
   function drawVU() {
     // 两块电平表：左她右你，跟着各自最近一次发声跳
     const rows = [
-      { y: 44, v: vu.her, color: LANE.her.main, label: "她" },
-      { y: 54, v: vu.me, color: LANE.me.main, label: "我" }
+      { y: 44, v: vu.her, color: LANE.her.main, label: OurStory.t("s02-05.scene.002") },
+      { y: 54, v: vu.me, color: LANE.me.main, label: OurStory.t("s02-05.scene.003") }
     ];
     for (const r of rows) {
       for (let i = 0; i < 12; i++) {
@@ -871,8 +871,8 @@
       ctx.font = '9px "Microsoft YaHei",sans-serif';
       ctx.fillStyle = "rgba(242,233,218," + a.toFixed(3) + ")";
       ctx.fillText(teaching
-        ? "J 高音 · F 低音（这段空格也行）"
-        : "J 高音 · F 低音", 14, 252);
+        ? OurStory.t("s02-05.scene.004")
+        : OurStory.t("s02-05.scene.005"), 14, 252);
       ctx.restore();
     }
 
@@ -882,7 +882,7 @@
     ctx.textBaseline = "middle";
     ctx.font = '7px "Microsoft YaHei",sans-serif';
     ctx.fillStyle = "rgba(242,233,218,.30)";
-    ctx.fillText(difficulty + " · 电流 " + Math.round(st.noise), 14, 268);
+    ctx.fillText(difficulty + OurStory.t("s02-05.scene.006") + Math.round(st.noise), 14, 268);
     ctx.restore();
 
     // 倒计时
@@ -925,7 +925,7 @@
       }
       ctx.font = '9px "Microsoft YaHei",sans-serif';
       ctx.fillStyle = "rgba(242,233,218,.6)";
-      ctx.fillText("跟着滴答按空格", 256, 196);
+      ctx.fillText(OurStory.t("s02-05.scene.007"), 256, 196);
       ctx.restore();
     }
   }
@@ -1044,7 +1044,7 @@
     scrLine.classList.remove("burst");
     if (idx < 0) { scrWho.textContent = ""; return; }
     const d = chart.display[idx];
-    scrWho.textContent = d.who === "both" ? "两人" : (d.who === "her" ? "朱里" : "和臣");
+    scrWho.textContent = d.who === "both" ? OurStory.t("s02-05.scene.035") : (d.who === "her" ? "朱里" : "和臣");
     scrWho.dataset.who = d.who;
     // 突发段：词块顺序按谱面给的乱序摆，整行标红——但一个字都没改
     scrLine.classList.toggle("burst", !!d.burst);
@@ -1119,9 +1119,9 @@
     const papers = papersCaught();
     sc.paperVariant = papers < 3;
     const paperLine = papers >= 3 ? null
-      : papers === 2 ? "路上风大，有一张差点飞了，我按顺序理好了。"
-        : papers === 1 ? "路上掉了两张，我捡回来了，就是顺序有点乱。"
-          : "稿子都捡回来了。顺序我理过了。";
+      : papers === 2 ? OurStory.t("s02-05.scene.008")
+        : papers === 1 ? OurStory.t("s02-05.scene.009")
+          : OurStory.t("s02-05.scene.010");
 
     if (FROM_BRIDGE) {
       sc.walk = 1;
@@ -1132,7 +1132,7 @@
       sc.cam.x = sc.cam.tx = 256;
       sc.cam.y = sc.cam.ty = 144;
       setTimeout(() => {
-        const items = [["朱里", "先试试声音吧。"], ["和臣", "好。"]];
+        const items = [["朱里", OurStory.t("s02-05.scene.011")], ["和臣", OurStory.t("s02-05.scene.012")]];
         if (paperLine) items.push(["朱里", paperLine]);
         lines(items, startCheck);
       }, 180);
@@ -1144,12 +1144,12 @@
     }, 700);
     setTimeout(() => {
       const items = [
-        ["旁白", "我坐在左边的麦克风前。门开了，朱里拿着稿子走进来。"],
-        ["朱里", "你先到了啊。稿子我带来了。"],
-        ["和臣", "嗯，先试试声音？"]
+        ["旁白", OurStory.t("s02-05.scene.013")],
+        ["朱里", OurStory.t("s02-05.scene.014")],
+        ["和臣", OurStory.t("s02-05.scene.015")]
       ];
       if (paperLine) items.push(["朱里", paperLine]);
-      items.push(["朱里", "好，跟着滴答声来。"]);
+      items.push(["朱里", OurStory.t("s02-05.scene.016")]);
       lines(items, startCheck);
     }, 1500);
   }
@@ -1170,7 +1170,7 @@
       for (let i = 0; i < c.total; i++) {
         audio.metronome(c.start + i * audio.SPB, i % 4 === 0);
       }
-      toast("跟着滴答按空格", "#f4ecdd");
+      toast(OurStory.t("s02-05.scene.017"), "#f4ecdd");
     });
   }
 
@@ -1277,12 +1277,12 @@
     setTimeout(() => {
       const st = sc.finishStats || rhythm.stats();
       lines([
-        ["朱里", "……完了。"],
-        ["我", "完了。"],
-        ["朱里", "中间你漏了一句。"],
-        ["我", "你补上了。"],
-        ["朱里", "我补上了。"],
-        ["朱里", "下次别漏。"]
+        [OurStory.t("s02-05.scene.018"), OurStory.t("s02-05.scene.019")],
+        [OurStory.t("s02-05.scene.020"), OurStory.t("s02-05.scene.021")],
+        [OurStory.t("s02-05.scene.022"), OurStory.t("s02-05.scene.023")],
+        ["我", OurStory.t("s02-05.scene.024")],
+        ["朱里", OurStory.t("s02-05.scene.025")],
+        ["朱里", OurStory.t("s02-05.scene.026")]
       ], () => showCard(st));
     }, 1600);
   }
@@ -1293,17 +1293,17 @@
     const card = el("card");
     el("rank").textContent = st.rank;
     el("stat").textContent =
-      "准确率 " + Math.round(st.accuracy * 100) + "%　最高连击 " + st.combo +
-      "　她补位 " + st.rescues + " 次";
+      OurStory.t("s02-05.scene.027") + Math.round(st.accuracy * 100) + OurStory.t("s02-05.scene.028") + st.combo +
+      OurStory.t("s02-05.scene.029") + st.rescues + " 次";
     el("score2").textContent = String(st.score);
     if (el("meta")) {
-      el("meta").textContent = st.difficulty + "　电流最高 " + st.maxNoise +
-        "　装饰音 " + st.graces.hit + "/" + st.graces.total;
+      el("meta").textContent = st.difficulty + OurStory.t("s02-05.scene.030") + st.maxNoise +
+        OurStory.t("s02-05.scene.031") + st.graces.hit + "/" + st.graces.total;
     }
     if (el("syncLine")) {
       el("syncLine").textContent = st.syncBoth
-        ? "收尾同步 · 两个人在同一个窗口里松了手"
-        : "收尾同步 · 没对上";
+        ? OurStory.t("s02-05.scene.032")
+        : OurStory.t("s02-05.scene.033");
       el("syncLine").classList.toggle("on", !!st.syncBoth);
     }
     // 五段结算表：准确率 / 接力接住数 / 该段最高连击（评级规则不变，仍看总准确率）
@@ -1349,7 +1349,7 @@
       counts: st.counts,
       burst: !!(chart && chart.burst && chart.burst.on)
     };
-    try { localStorage.setItem(RESULT_KEY, JSON.stringify(result)); } catch (e) { }
+    try { (globalThis.StorySave || localStorage).setItem(RESULT_KEY, JSON.stringify(result)); } catch (e) { }
     const prev = SAVE.best || 0;
     if (st.score > prev) writeSave({ best: st.score });
     writeSave({ cleared: true });
@@ -1515,7 +1515,7 @@
       // 突发段开始：只在画面上提示一句「稿纸乱了」，台词一个字没改
       if (!sc.burstToast && chart.burst && chart.burst.on && t >= chart.burst.startTime) {
         sc.burstToast = true;
-        toast("稿纸被碰乱了", "#ff8f86");
+        toast(OurStory.t("s02-05.scene.034"), "#ff8f86");
         audio.tapPaper(audio.now());
       }
       if (rhythm.state.finished) {
@@ -1596,9 +1596,9 @@
 
   if (FRESH) {
     try {
-      localStorage.removeItem(SAVE_KEY);
-      localStorage.removeItem(DIFF_KEY);
-      localStorage.removeItem(RESULT_KEY);
+      (globalThis.StorySave || localStorage).removeItem(SAVE_KEY);
+      (globalThis.StorySave || localStorage).removeItem(DIFF_KEY);
+      (globalThis.StorySave || localStorage).removeItem(RESULT_KEY);
     } catch (e) { }
     SAVE.cleared = false;
     SAVE.offset = 0;

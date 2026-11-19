@@ -41,7 +41,9 @@ async function main() {
 
   // ---------------------------------------------------------------- 工具
 
-  const shot = (name) => page.screenshot({ path: path.join(SHOTS, name + ".png") });
+  const shot = (name) => process.argv.includes("--no-shots")
+    ? Promise.resolve()
+    : page.screenshot({ path: path.join(SHOTS, name + ".png") });
 
   /**
    * 校园页是自由走动：不用菜单，走到当前事件所在的区域和地点，再按 E 开场。
@@ -50,6 +52,25 @@ async function main() {
   const campus = () => page.evaluate(() => window.__act6.campus);
 
   const walkToEvent = async () => {
+    const start = await campus();
+    if (start?.open && start.area !== start.target) {
+      await page.keyboard.down("ArrowUp");
+      try {
+        await page.waitForFunction(() => window.__act6.campus.y <= 74, null, { timeout: 3500 });
+      } finally { await page.keyboard.up("ArrowUp"); }
+      const key = start.area < start.target ? "ArrowRight" : "ArrowLeft";
+      await page.keyboard.down(key);
+      try {
+        await page.waitForFunction(() => {
+          const c = window.__act6.campus;
+          return c.area === c.target;
+        }, null, { timeout: 30000 });
+      } finally { await page.keyboard.up(key); }
+      await page.keyboard.down("ArrowDown");
+      try {
+        await page.waitForFunction(() => window.__act6.campus.y >= 80, null, { timeout: 3500 });
+      } finally { await page.keyboard.up("ArrowDown"); }
+    }
     for (let i = 0; i < 70; i++) {
       const c = await campus();
       if (!c || !c.open) return c;
@@ -497,7 +518,7 @@ async function main() {
     if (!/D\.img\.field/.test(planeSrc)) fail("paperplane.js 没有用操场背景");
     else if (!/D\.img\.field \|\| D\.img\.exterior/.test(shuttleSrc)) fail("shuttlecock.js 没有优先用操场背景");
     else if (photoSrc.indexOf("school_playground_512.png") < 0) fail("photo.js 的取景框背景不是操场");
-    else if (!/周四 · 最后一节课前 · 操场/.test(storyText)) fail("story.js 纸飞机的场景名没改成「操场」");
+    else if (!/周四 · 放学后 · 操场/.test(storyText)) fail("纸飞机没有接到周四放学后的操场");
     else ok("操场接进拍照 / 毽子 / 纸飞机，story.js 改成「操场」");
 
     // ------------------------------------------------------------ D01 传话
@@ -517,6 +538,8 @@ async function main() {
       await page.click("#relayConfirm");
       await page.waitForTimeout(950);
       if (hop === 0) await shot("01-relay-mutated");
+      await waitPanel("#choice", "复述后可纠正一处");
+      await page.locator("#choice button").last().click();
       await waitPanel(hop < 2 ? "#relay" : "#relayCompare", hop < 2 ? "下一棒面板" : "原句对照层");
       if (hop < 2) await page.waitForTimeout(250);
     }
@@ -638,7 +661,7 @@ async function main() {
       "wed:board": "classmateB",
       "wed:trash": "yuno",
       "thu:board": "yuno",
-      "thu:floor": "jurie",
+      "thu:floor": "classmateB",
       "thu:trash": "classmateA"
     };
     const order = ["jurie", "yuno", "classmateA", "classmateB"];
@@ -650,14 +673,23 @@ async function main() {
       await page.waitForTimeout(60);
     }
     await page.click("#rosterCheck");
-    await page.waitForTimeout(500);
+    if (!(await waitLine(/周四要排练/))) fail("初版排好后没有收到临时排练通知");
+    await advance();
+    await page.click("#rosterCheck");
+    if (!(await page.locator('.roster-cell.warn[data-key="thu:floor"]').count())) {
+      fail("临时排练没有标出受影响的周四格子");
+    }
+    await page.keyboard.press("1");
+    await page.click('.roster-cell[data-key="thu:floor"]');
+    await page.click("#rosterCheck");
     await shot("04-roster-done");
     await finishGame("roster");
 
     s = await store();
     if (!s.rosterCompleted) fail("rosterCompleted 没写进存档");
     else if (!s.rosterSolution || Object.keys(s.rosterSolution).length < 6) fail("rosterSolution 不完整");
-    else ok("rosterSolution 记了 " + Object.keys(s.rosterSolution).length + " 格");
+    else if (s.rosterSolution["thu:floor"] !== "jurie") fail("临时调班后的值日表没保存");
+    else ok("原表保留，只替换受排练影响的周四格子");
 
     // ------------------------------------------------------------ D05 传纸条
     console.log("\n[D05 传纸条]");
@@ -691,6 +723,15 @@ async function main() {
       await page.waitForTimeout(100);
     }
 
+    await page.evaluate(() => window.ACT6Mini.current.force("down"));
+    await page.keyboard.press(" ");
+    await page.waitForFunction(() => window.ACT6Mini.current?.state === "floor");
+    await page.evaluate(() => window.ACT6Mini.current.force("scan"));
+    await page.keyboard.press("e");
+    if ((await current()).state !== "floor") fail("老师扫视时仍然捡起了纸条");
+    await page.evaluate(() => window.ACT6Mini.current.force("turn"));
+    await page.keyboard.press("e");
+    await page.waitForFunction(() => window.ACT6Mini.current?.state === "pass");
     for (let i = 0; i < 4; i++) {
       await page.evaluate(() => window.ACT6Mini.current && window.ACT6Mini.current.force && window.ACT6Mini.current.force("down"));
       await page.waitForTimeout(90);
@@ -709,7 +750,7 @@ async function main() {
 
     s = await store();
     if (!s.passNoteCompleted) fail("passNoteCompleted 没写进存档");
-    else if (!s.passNoteContent) fail("passNoteContent 没有内容");
+    else if (!s.passNoteContent || !s.passNoteRecovered) fail("纸条内容或捡回记录没有保存");
     else ok("passNoteCaught = " + s.passNoteCaught + " / 内容 " + s.passNoteContent);
 
     // ------------------------------------------------------------ D06 雨伞
@@ -844,13 +885,19 @@ async function main() {
       await page.waitForTimeout(120);
     }
     if (pickedNotes.length !== 4) fail("广播没把四条要点放出来：" + JSON.stringify(pickedNotes));
-    await page.waitForTimeout(900);
+    await page.locator('.note-card[data-id="newPlace"]').waitFor({ timeout: 25000 });
+    if (pickedNotes.includes("place")) await page.click('.note-card[data-id="place"]');
+    else await page.click('.note-card[data-id="' + pickedNotes[0] + '"]');
+    await page.click('.note-card[data-id="newPlace"]');
+    await page.click("#notesDone");
+    await page.waitForTimeout(400);
     await shot("07-notes-book");
     await finishGame("classnotes");
 
     s = await store();
     if (!s.classNotesCompleted) fail("classNotesCompleted 没写进存档");
     else if (!Array.isArray(s.classNotesPicked) || s.classNotesPicked.length !== 4) fail("应该记 4 条：" + JSON.stringify(s.classNotesPicked));
+    else if (!s.classNotesPicked.includes("newPlace")) fail("更正后的地点没保存");
     else ok("记了 4 条：" + s.classNotesPicked.join(","));
 
     // ------------------------------------------------------------ D08 毽子
@@ -864,12 +911,13 @@ async function main() {
     await page.waitForTimeout(600);
     await shot("08-shuttle-play");
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {
       await page.keyboard.press(" ");
       await page.waitForTimeout(110);
+      if ((await current())?.rounds > 2) break;
     }
     const sc = await current();
-    if (!(sc.rounds > 2)) fail("四十次空格之后回合数还很少：" + JSON.stringify(sc));
+    if (!(sc?.rounds > 2)) fail("等待接球期间毽子回合没有继续：" + JSON.stringify(sc));
     else ok("回合 " + sc.rounds + " / 连击 " + sc.combo);
     await shot("08-shuttle-combo");
 
@@ -955,6 +1003,7 @@ async function main() {
       if (st.dialog) await page.evaluate(() => window.ACT6.advance());
       await page.waitForTimeout(100);
     }
+    await walkToEvent();
     const touchUi = await page.evaluate(() => ({
       pad: !document.getElementById("campusPad").hidden,
       interact: !document.getElementById("campusInteract").hidden,
@@ -964,7 +1013,7 @@ async function main() {
     else if (!touchUi.interact) fail("站在事件点上没有出现互动按钮");
     else ok("窄屏出现方向键与互动按钮：" + touchUi.label);
     await shot("11-touch-campus");
-    await page.click("#campusInteract");
+    await page.locator("#campusInteract").dispatchEvent("click");
     await page.waitForTimeout(600);
     await page.setViewportSize({ width: 1280, height: 720 });
 
@@ -1093,6 +1142,7 @@ async function main() {
       await shot("09-story-crowdrun");
 
       await advance();
+      await page.waitForFunction(() => window.ACT6Mini.current?.state === "run", null, { timeout: 10000 });
       await page.keyboard.down("ArrowRight");
       for (let i = 0; i < 130; i++) {
         const c = await current();
@@ -1101,22 +1151,16 @@ async function main() {
       }
       await page.keyboard.up("ArrowRight");
       await advance();
-      if (!(await backToCampus("人流之后"))) fail("人流演完没有回到剧情");
-      else ok("演完回到剧情");
       await shot("09-story-back");
-
-      // 事件 03：时间窗早，走廊人多；开场白只用一句说明，不换信息。
-      await openEvent();
-      if (!(await waitLine(/刚下课/))) fail("事件 03 没有按时间窗换开场白（early）");
-      else ok("事件 03 开场白读到了时间窗（early）");
-      if (!(await waitMini("inquiry"))) fail("事件 03 没有进入打听场景");
+      if (!(await waitMini("inquiry"))) fail("人流后没有直接接到打听场景");
       else {
         const c = await current();
         if (c.window !== "early" || c.people !== 5) fail("打听的走廊密度没有跟着 early 走：" + JSON.stringify(c));
         else ok("打听场景密度跟着时间窗（early = " + c.people + " 人）");
 
         // 键盘：走到朋友甲，问「还有别的吗」，再按 F 先回去。
-        const nearA = await walkUntil((g) => g.target === "friendA", "ArrowRight", 60);
+        if (c.scene !== "corridor") fail("打听没有沿用人流结束的位置");
+        const nearA = await walkUntil((g) => g.target === "friendA", c.x > 284 ? "ArrowLeft" : "ArrowRight", 75);
         if (!nearA || nearA.target !== "friendA") fail("走不到朋友甲身边：" + JSON.stringify(nearA));
         else ok("走到朋友甲身边出现 E");
         await page.keyboard.press("e");
@@ -1639,11 +1683,24 @@ async function main() {
       await shot("38-plane-fly");
 
       let s07 = null;
+      let choseRetry = false;
+      let threwAgain = false;
       for (let i = 0; i < 300; i++) {
         const st = await planeState();
         if (st && st.turns.length) lastTurns = st.turns;
         const story = await storyState();
         if (story.paperPlaneCompleted) { s07 = story; break; }
+        if (!choseRetry && await panelShown("#choice")) {
+          choseRetry = true;
+          await page.keyboard.press("1");
+          continue;
+        }
+        if (choseRetry && !threwAgain && st?.phase === "aim") {
+          threwAgain = true;
+          await page.keyboard.press("ArrowDown");
+          await page.keyboard.press("Enter");
+          continue;
+        }
         if (await dialogOpen()) {
           await page.evaluate(() => window.ACT6.advance());
           await page.waitForTimeout(70);
@@ -1660,8 +1717,9 @@ async function main() {
       else ok("纸飞机：best " + s07.paperPlaneBest + " / " + s07.paperPlaneStyle + " / winner " + s07.paperPlaneWinner + " / 落点 " + s07.paperPlaneLanded.x);
 
       const whoSet = lastTurns.map((x) => x.who).sort().join(",");
-      if (whoSet !== "jurie,me,yuno") fail("三个人的回合不齐：" + whoSet + " " + JSON.stringify(lastTurns));
-      else ok("三个人各扔一回合（" + lastTurns.map((x) => x.who + " " + x.distance + "m").join(" / ") + "）");
+      if (whoSet !== "jurie,me,me,yuno") fail("初投和追加挑战回合不齐：" + JSON.stringify(lastTurns));
+      else if (s07 && Math.abs(s07.paperPlaneLanded.x - Math.max(0.07, Math.min(0.93, lastTurns.at(-1).x / 512))) > 0.002) fail("合照没有拿到第二次投掷的落点");
+      else ok("三人初投与和臣追加挑战都完成，合照采用最后一投");
 
       // 紧接着的照片：楼前地上还留着那架飞机。
       if (await waitMini("photo")) {
@@ -1768,6 +1826,9 @@ async function main() {
 
     // 事件 10 不再强制踢毽子
     await startEventAt(9);
+    await openEvent();
+    if (!(await backToCampus("和朱里约好放学去点歌"))) fail("见到朱里后没有回到校园继续");
+    if ((await storyState()).chapter04Completed) fail("放学点歌前就标记了第四幕通关");
     await openEvent();
     let sawShuttle = false;
     let done10 = false;
@@ -2111,7 +2172,7 @@ async function main() {
     failures.forEach((f) => console.log(" - " + f));
     process.exitCode = 1;
   } else {
-    console.log("全部通过。截图在 act6/tools/shots/");
+    console.log(process.argv.includes("--no-shots") ? "全部通过。" : "全部通过。截图在 act6/tools/shots/");
   }
 }
 

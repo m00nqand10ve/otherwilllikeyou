@@ -13,8 +13,15 @@
   const D = global.DAILY;
   D.games = D.games || {};
 
-  const COLS = [132, 215, 291, 368, 445];
-  const DESK_TOP = [140, 188, 237];   // 0 = 靠黑板的前排，2 = 靠镜头这边的后排
+  const COLS = [
+    [87, 171, 257, 342, 427],
+    [73, 166, 257, 347, 441],
+    [56, 156, 258, 359, 458]
+  ];
+  const DESK_TOP = [149, 190, 240];
+  const DROP = { x: 304, y: 268 };
+  const FALL_TIME = 0.48;
+  const PICK_TIME = 0.86;
 
   // 和臣 → 同桌 → 前一排 → 再前一排 → 朋友甲，一共四格。
   const PATH = [
@@ -27,20 +34,20 @@
   const CHECKPOINTS = [0, 2, 4];
 
   const TEACHER = {
-    down: { name: "低头批作业", safe: true, min: 2.0, max: 3.4 },
-    scan: { name: "抬头扫视", safe: false, min: 0.8, max: 1.4 },
-    turn: { name: "转身写黑板", safe: true, min: 1.2, max: 2.0 }
+    down: { name: OurStory.t("s04-passnote.001"), safe: true, min: 2.0, max: 3.4 },
+    scan: { name: OurStory.t("s04-passnote.002"), safe: false, min: 0.8, max: 1.4 },
+    turn: { name: OurStory.t("s04-passnote.003"), safe: true, min: 1.2, max: 2.0 }
   };
 
   const NOTES = [
-    { id: "note_01", text: "放学别先走，公告栏那边等你。" },
-    { id: "note_02", text: "你刚才是不是睡着了。" },
-    { id: "note_03", text: "借我一块橡皮。" }
+    { id: "note_01", text: OurStory.t("s04-passnote.004") },
+    { id: "note_02", text: OurStory.t("s04-passnote.005") },
+    { id: "note_03", text: OurStory.t("s04-passnote.006") }
   ];
 
   function seat(index) {
     const p = PATH[index];
-    return { x: COLS[p.c], top: DESK_TOP[p.r], who: p.who };
+    return { x: COLS[p.r][p.c], top: DESK_TOP[p.r], who: p.who };
   }
 
   D.games.passnote = function (host) {
@@ -49,19 +56,27 @@
     const countLabel = document.getElementById("passCount");
     const canvas = document.getElementById("mg");
 
-    let state = "intro";      // intro | pass | caught | done
+    let state = "intro";      // intro | pass | fall | floor | pickup | caught | done
     let hop = 0;              // 0..4，纸条现在在第几个座位
     let checkpoint = 0;
     let teacher = "down";
     let teacherT = 0;
     let caughtCount = 0;
+    let waitedForBell = false;
     let note = NOTES[Math.floor(Math.random() * NOTES.length)];
     let slide = { from: 0, t: 1 };  // 纸条从上一格滑过来的动画
     let flash = 0;
     let frozen = false;
     let t = 0;
     let disposed = false;
-    let bgKey = "classroom";
+    let bgKey = "passClassroom";
+    let recovered = false;
+    let dropTime = 0;
+    let pickTime = 0;
+    const pickButton = D.ui.el("button", "pass-wait", OurStory.t("s04-passnote.067"));
+    pickButton.type = "button";
+    pickButton.hidden = true;
+    pickButton.onclick = tryPickup;
     let seated = [];
     let cast = [];
 
@@ -76,8 +91,8 @@
       });
       // 后排两侧各坐一个人，教室不至于空着
       seated.push(
-        { key: "npcGirl", x: COLS[0], y: DESK_TOP[1] + 44, top: DESK_TOP[1], face: "up", dir: "up", phase: 1.7, size: 0.82, clip: true, moving: false },
-        { key: "npcBoy", x: COLS[4], y: DESK_TOP[2] + 44, top: DESK_TOP[2], face: "up", dir: "up", phase: 2.4, size: 0.82, clip: true, moving: false }
+        { key: "npcGirl", x: COLS[1][0], y: DESK_TOP[1] + 44, top: DESK_TOP[1], face: "up", dir: "up", phase: 1.7, size: 0.82, clip: true, moving: false },
+        { key: "npcBoy", x: COLS[2][4], y: DESK_TOP[2] + 44, top: DESK_TOP[2], face: "up", dir: "up", phase: 2.4, size: 0.82, clip: true, moving: false }
       );
     }
 
@@ -119,15 +134,37 @@
         return;
       }
 
+      if (hop === 0 && !recovered) {
+        state = "fall";
+        dropTime = 0;
+        countLabel.textContent = OurStory.t("s04-passnote.007");
+        D.hint(null);
+        D.audio.step();
+        return;
+      }
+
       hop++;
       slide = { from: hop - 1, t: 0 };
       D.audio.blip();
       if (CHECKPOINTS.indexOf(hop) >= 0) checkpoint = hop;
-      if (countLabel) countLabel.textContent = "传了 " + hop + " 格";
+      if (countLabel) countLabel.textContent = OurStory.t("s04-passnote.068") + hop + " 格";
       if (hop >= PATH.length - 1) {
         state = "done";
         receive();
       }
+    }
+
+    function tryPickup() {
+      if (state !== "floor" || frozen || D.dialogOpen()) return;
+      if (!TEACHER[teacher].safe) {
+        D.hint(OurStory.t("s04-passnote.008"), 1100);
+        return;
+      }
+      state = "pickup";
+      pickTime = 0;
+      pickButton.hidden = true;
+      countLabel.textContent = OurStory.t("s04-passnote.009");
+      D.hint(null);
     }
 
     async function caught() {
@@ -136,27 +173,27 @@
       flash = 0.5;
       D.audio.wrong();
       setTeacher("scan");
-      if (countLabel) countLabel.textContent = "纸条被拿走了";
+      if (countLabel) countLabel.textContent = OurStory.t("s04-passnote.010");
 
       if (caughtCount >= 3) {
         await D.lines([
-          ["老师", "上课传什么。"],
-          ["旁白", "她走过来，把纸条从我桌上抽走，看了一眼。"],
-          ["老师", "……下课再说。"],
-          ["旁白", "她把纸条折了一下，又放回前排的桌角。"]
+          [OurStory.t("s04-passnote.011"), OurStory.t("s04-passnote.012")],
+          [OurStory.t("s04-passnote.013"), OurStory.t("s04-passnote.014")],
+          ["老师", OurStory.t("s04-passnote.015")],
+          ["旁白", OurStory.t("s04-passnote.016")]
         ]);
         if (disposed) return;
         hop = PATH.length - 1;
         slide = { from: PATH.length - 2, t: 0 };
-        if (countLabel) countLabel.textContent = "传了 4 格";
+        if (countLabel) countLabel.textContent = OurStory.t("s04-passnote.017");
         state = "done";
         receive();
         return;
       }
 
       await D.lines([
-        ["老师", "上课传什么。"],
-        ["旁白", "纸条被没收了。" + (checkpoint > 0 ? "好在前一排的人已经看过一遍。" : "只好从头再来一次。")]
+        [OurStory.t("s04-passnote.018"), OurStory.t("s04-passnote.019")],
+        [OurStory.t("s04-passnote.020"), OurStory.t("s04-passnote.021") + (checkpoint > 0 ? OurStory.t("s04-passnote.022") : OurStory.t("s04-passnote.023"))]
       ]);
       if (disposed) return;
 
@@ -164,16 +201,16 @@
       slide = { from: checkpoint, t: 1 };
       state = "pass";
       setTeacher("down");
-      if (countLabel) countLabel.textContent = "传了 " + hop + " 格";
+      if (countLabel) countLabel.textContent = OurStory.t("s04-passnote.069") + hop + " 格";
     }
 
     async function receive() {
       await D.sleep(300);
       if (disposed) return;
       await D.lines([
-        ["旁白", "纸条传到前排。朋友甲把它压在胳膊底下，展开一条缝。"],
+        [OurStory.t("s04-passnote.024"), waitedForBell ? OurStory.t("s04-passnote.025") : OurStory.t("s04-passnote.026")],
         ["旁白", "「" + note.text + "」"],
-        ["旁白", "他笑了一下，又很快把纸条收进袖子里。"]
+        ["旁白", OurStory.t("s04-passnote.027")]
       ]);
       if (disposed) return;
 
@@ -183,27 +220,30 @@
       setScene();
       if (hud) hud.hidden = true;
 
-      const caughtLine = caughtCount === 0
-        ? "我今天上课传纸条，一次都没被发现。"
+      const caughtLine = waitedForBell ? OurStory.t("s04-passnote.028")
+        : caughtCount === 0
+        ? OurStory.t("s04-passnote.029")
         : caughtCount >= 3
-          ? "我今天上课传纸条，被老师抓了三次。"
-          : "我今天上课传纸条，被老师抓了。";
+          ? OurStory.t("s04-passnote.030")
+          : OurStory.t("s04-passnote.031");
       await D.lines([
-        ["旁白", "下课以后，我绕到三班门口。"],
+        [OurStory.t("s04-passnote.032"), OurStory.t("s04-passnote.033")],
+        [OurStory.t("s04-passnote.034"), caughtCount ? OurStory.t("s04-passnote.035") : OurStory.t("s04-passnote.036")],
         ["和臣", caughtLine],
-        ["由乃", "你还会传纸条？"],
-        ["朱里", "传的什么？"],
-        ["和臣", "……忘了。"],
-        ["朱里", "那就是不想说。"],
-        ["旁白", "她笑了一下，没有追问。"],
-        ["由乃", "写的什么啊，说一半。"],
-        ["和臣", "真的忘了。"]
+        ["由乃", OurStory.t("s04-passnote.037")],
+        ["朱里", OurStory.t("s04-passnote.038")],
+        ["和臣", OurStory.t("s04-passnote.039")],
+        ["朱里", OurStory.t("s04-passnote.040")],
+        ["旁白", OurStory.t("s04-passnote.041")],
+        ["由乃", OurStory.t("s04-passnote.042")],
+        ["和臣", OurStory.t("s04-passnote.043")]
       ]);
       if (disposed) return;
 
       state = "done";
-      D.persist({ passNoteCompleted: true, passNoteCaught: caughtCount, passNoteContent: note.id });
-      host.done({ id: "passnote", completed: true, caught: caughtCount, content: note.id });
+      const delivery = waitedForBell ? "afterBell" : "inClass";
+      D.persist({ passNoteCompleted: true, passNoteCaught: caughtCount, passNoteContent: note.id, passNoteDelivery: delivery, passNoteRecovered: recovered });
+      host.done({ id: "passnote", completed: true, caught: caughtCount, content: note.id, delivery: delivery, recovered });
     }
 
     function setScene() {
@@ -232,8 +272,8 @@
       // 老师：（12 帧表）1 低头批作业 / 2 抬头扫视 / 3 背身写黑板。
       // 低头那一帧胸前的作业本是画在帧里的，这里不再补画。
       const pose = teacher === "turn" ? "poseTurn" : teacher === "scan" ? "poseScan" : "poseDown";
-      const x = 250;
-      const footY = 130;
+      const x = 324;
+      const footY = 141;
       D.shadow(ctx, x, footY + 1, D.FRAME_W * 0.95);
       D.drawActor(ctx, {
         key: "teacher", x: x, y: footY, dir: "down", face: "down",
@@ -246,35 +286,38 @@
       if (bg) ctx.drawImage(bg, 0, 0, D.W, D.H);
       else { ctx.fillStyle = "#241f28"; ctx.fillRect(0, 0, D.W, D.H); }
 
-      if (bgKey === "classroom") {
+      if (bgKey === "passClassroom") {
         // 扫视时整个画面轻轻暗一点，给玩家一个反应的空
         if (!TEACHER[teacher].safe) {
           ctx.fillStyle = "rgba(24,18,30,.16)";
           ctx.fillRect(0, 0, D.W, D.H);
         }
-        for (const a of seated) drawSeated(ctx, a);
+        for (const a of seated) if (state !== "pickup" || a.key !== "boy") drawSeated(ctx, a);
         drawTeacher(ctx);
 
-        // 纸条：一小片浅色纸，落在桌面上
-        if (state === "pass" || state === "caught" || state === "done") {
-          const p = notePos();
-          ctx.save();
-          ctx.fillStyle = "#f4ead6";
-          ctx.fillRect(Math.round(p.x - 4), Math.round(p.y - 3), 9, 5);
-          ctx.strokeStyle = "#b9a384";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(Math.round(p.x - 4) + 0.5, Math.round(p.y - 3) + 0.5, 8, 4);
-          ctx.restore();
+        if (state === "pickup" && D.img.passPickup) {
+          const frame = Math.min(2, Math.floor(pickTime / PICK_TIME * 3));
+          ctx.drawImage(D.img.passPickup, frame * 48, 0, 48, 72, DROP.x - 35, DROP.y - 68, 48, 72);
+        }
+        if (["pass", "fall", "floor", "pickup", "caught", "done"].includes(state) && D.img.passPaper) {
+          let p = notePos();
+          if (state === "fall") {
+            const d = Math.min(1, dropTime / FALL_TIME);
+            p = { x: D.lerp(p.x, DROP.x, d), y: D.lerp(p.y, DROP.y, d * d) };
+          } else if (state === "floor" || state === "pickup") p = DROP;
+          if (state !== "pickup" || pickTime < PICK_TIME * 2 / 3) {
+            ctx.drawImage(D.img.passPaper, Math.round(p.x - 6), Math.round(p.y - 4), 12, 8);
+          }
         }
 
-        // 当前那一格脚下画一个很轻的圈，别让人找不着
+        // 在当前桌面标出纸条的位置。
         if (state === "pass") {
           const s = seat(hop);
           ctx.save();
           ctx.strokeStyle = "rgba(255,212,151,.5)";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.ellipse(s.x, s.top + 40, 15, 4.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(s.x, s.top + 2, 13, 5, 0, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         }
@@ -293,36 +336,42 @@
     // ------------------------------------------------------------ 流程
 
     async function run() {
-      D.objective("把纸条传到前排", "老师在低头时按空格");
-      D.hint("空格 / 点一下 · 传一格", 3600);
+      D.objective(OurStory.t("s04-passnote.044"), OurStory.t("s04-passnote.045"));
+      D.hint(OurStory.t("s04-passnote.046"), 3600);
       buildSeats();
       setTeacher("down");
       if (hud) hud.hidden = false;
-      if (countLabel) countLabel.textContent = "传了 0 格";
+      if (countLabel) countLabel.textContent = OurStory.t("s04-passnote.047");
 
       await D.lines([
-        ["旁白", "自习课。黑板上还留着上一节课的板书。"],
-        ["旁白", "同桌从后面递过来一张折了两折的纸条。"],
-        ["同桌", "往前传，给朋友甲。"],
-        ["和臣", "……现在？"],
-        ["同桌", "老师在批作业，看不见。快点。"],
-        ["旁白", "讲台前，老师低着头，红笔在本子上划。"]
+        [OurStory.t("s04-passnote.048"), OurStory.t("s04-passnote.049")],
+        [OurStory.t("s04-passnote.050"), OurStory.t("s04-passnote.051")],
+        ["同桌", OurStory.t("s04-passnote.052")],
+        ["和臣", OurStory.t("s04-passnote.053")],
+        ["同桌", OurStory.t("s04-passnote.054")],
+        ["旁白", OurStory.t("s04-passnote.055")]
       ]);
       if (disposed) return;
 
       state = "pass";
-      D.hint("老师在低头或转身时，按空格往前传", 3200);
+      D.hint(OurStory.t("s04-passnote.056"), 4200);
     }
 
     // ------------------------------------------------------------ 壳
 
     function start() {
       D.clearReact();
-      host.setChapter("第 5 天 · 上午");
+      host.setChapter(OurStory.t("s04-passnote.057"));
       D.hint(null);
-      bgKey = "classroom";
+      bgKey = "passClassroom";
       cast = [];
       canvas.addEventListener("pointerdown", onCanvasDown);
+      const waitButton = D.ui.el("button", "pass-wait", OurStory.t("s04-passnote.058"));
+      waitButton.type = "button";
+      waitButton.id = "passWait";
+      waitButton.onclick = waitForBell;
+      hud.appendChild(waitButton);
+      hud.appendChild(pickButton);
       run().catch(function (error) {
         console.error(error);
         state = "done";
@@ -331,7 +380,8 @@
     }
 
     function onCanvasDown() {
-      if (state === "pass" && !D.dialogOpen()) doPass();
+      if (state === "floor") tryPickup();
+      else if (state === "pass" && !D.dialogOpen()) doPass();
     }
 
     function update(dt) {
@@ -339,21 +389,57 @@
       if (flash > 0) flash = Math.max(0, flash - dt);
       if (slide.t < 1) slide.t = Math.min(1, slide.t + dt / 0.25);
 
-      if (state === "pass" && !frozen && !D.dialogOpen()) {
+      if (!frozen && !D.dialogOpen() && ["pass", "fall", "floor"].includes(state)) {
         teacherT -= dt;
         if (teacherT <= 0) nextTeacher();
+      }
+      if (!frozen && !D.dialogOpen() && state === "fall") {
+        dropTime += dt;
+        if (dropTime >= FALL_TIME) {
+          state = "floor";
+          pickButton.hidden = false;
+          countLabel.textContent = OurStory.t("s04-passnote.059");
+          D.hint(OurStory.t("s04-passnote.060"), 0);
+        }
+      }
+      if (!frozen && !D.dialogOpen() && state === "pickup") {
+        pickTime += dt;
+        if (pickTime >= PICK_TIME) {
+          recovered = true;
+          state = "pass";
+          countLabel.textContent = OurStory.t("s04-passnote.061") + hop + " 格";
+          D.hint(OurStory.t("s04-passnote.062"), 3600);
+          D.audio.blip();
+        }
       }
       for (const a of seated) a.phase += dt * 0.4;
     }
 
     function press(key) {
-      if (state !== "pass") return;
       const k = key.toLowerCase();
-      if (k === " " || k === "enter" || k === "e") doPass();
+      if (k === " " || k === "enter" || k === "e") {
+        if (state === "floor") tryPickup();
+        else doPass();
+      }
+      else if (k === "f") waitForBell();
+    }
+
+    async function waitForBell() {
+      if (!["pass", "floor"].includes(state) || frozen || D.dialogOpen()) return;
+      const onFloor = state === "floor";
+      state = "done";
+      pickButton.hidden = true;
+      waitedForBell = true;
+      D.hint(null);
+      await D.lines([[OurStory.t("s04-passnote.063"), onFloor ? OurStory.t("s04-passnote.064") : OurStory.t("s04-passnote.065")]]);
+      if (onFloor) recovered = true;
+      if (!disposed) await receive();
     }
 
     function dispose() {
       disposed = true;
+      hud.querySelector("#passWait")?.remove();
+      pickButton.remove();
       canvas.removeEventListener("pointerdown", onCanvasDown);
       if (hud) { hud.hidden = true; hud.classList.remove("danger"); }
       D.objective(null);
@@ -363,7 +449,7 @@
 
     return {
       id: "passnote",
-      title: "传纸条",
+      title: OurStory.t("s04-passnote.066"),
       start: start,
       update: update,
       draw: draw,

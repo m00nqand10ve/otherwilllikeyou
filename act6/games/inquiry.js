@@ -18,7 +18,7 @@
   const D = global.DAILY;
   D.games = D.games || {};
 
-  // 时间窗只影响走廊里的人数，不影响谁能问、能问到什么。
+  // 时间窗决定走廊人流，连续走来的早晚也会改变朋友甲的站位。
   const CROWD_BY_WINDOW = { early: 5, middle: 3, late: 1 };
 
   const SCENES = {
@@ -33,6 +33,7 @@
     const opts = (host && host.opts) || {};
     const windowId = ["early", "middle", "late"].indexOf(opts.window) >= 0 ? opts.window : "middle";
     const crowdTier = opts.crowdTier || null;
+    const arrival = opts.arrival;
 
     const crowd = D.createCrowd({
       count: CROWD_BY_WINDOW[windowId],
@@ -42,6 +43,8 @@
 
     // 两个可以问的人；各问一次，问完仍站在原地，只是头顶不再有 E。
     const npcA = { key: "friendA", x: 150, y: 232, dir: "down", face: "down", moving: false, size: 1.05, kind: "friendA", talked: false, hidden: false };
+    const friendAArea = arrival?.tier === "early" ? "corridor" : "class4";
+    if (friendAArea === "corridor") npcA.x = 284;
     const npcB = { key: "friendB", x: 362, y: 232, dir: "down", face: "down", moving: false, size: 1.05, kind: "friendB", talked: false, hidden: false };
     // 宋遥：只有左向的四帧远景，永远不参与交互。
     const songyao = { key: "songyao", x: 486, y: 220, dir: "left", face: "left", moving: true, size: 0.86, alpha: 0.92, kind: "songyao", hidden: true, phase: 0 };
@@ -49,9 +52,9 @@
 
     const ex = D.createExplore({
       scenes: SCENES,
-      start: "class4",
-      x: 76,
-      y: 236,
+      start: arrival ? "corridor" : "class4",
+      x: arrival?.x ?? 76,
+      y: arrival?.y ?? 236,
       dir: "right",
       speed: 58,
       actors: crowd.actors.concat([npcA, npcB, songyao, teacher]),
@@ -95,7 +98,7 @@
     cardEl.id = "inqCard";
     cardEl.className = "inq-card";
     cardEl.hidden = true;
-    cardEl.innerHTML = '<small>听到的</small><b></b><span></span>';
+    cardEl.innerHTML = OurStory.t("s04-inquiry.099");
     const cardText = cardEl.querySelector("b");
     const cardNote = cardEl.querySelector("span");
     stageEl.appendChild(cardEl);
@@ -104,14 +107,14 @@
     talkBtn.id = "inqTalk";
     talkBtn.type = "button";
     talkBtn.hidden = true;
-    talkBtn.textContent = "E · 说话";
+    talkBtn.textContent = OurStory.t("s04-inquiry.001");
     stageEl.appendChild(talkBtn);
 
     const backBtn = document.createElement("button");
     backBtn.id = "inqBack";
     backBtn.type = "button";
     backBtn.hidden = true;
-    backBtn.textContent = "先回去";
+    backBtn.textContent = OurStory.t("s04-inquiry.100");
     stageEl.appendChild(backBtn);
 
     const pad = document.createElement("div");
@@ -119,10 +122,10 @@
     pad.className = "crowd-pad inq-pad";
     pad.hidden = true;
     pad.innerHTML =
-      '<button type="button" data-dir="ArrowUp" aria-label="向上走">↑</button>' +
-      '<button type="button" data-dir="ArrowLeft" aria-label="向左走">←</button>' +
-      '<button type="button" data-dir="ArrowDown" aria-label="向下走">↓</button>' +
-      '<button type="button" data-dir="ArrowRight" aria-label="向右走">→</button>';
+      OurStory.t("s04-inquiry.002") +
+      OurStory.t("s04-inquiry.003") +
+      OurStory.t("s04-inquiry.004") +
+      OurStory.t("s04-inquiry.005");
     stageEl.appendChild(pad);
 
     const padKeys = [];
@@ -208,15 +211,15 @@
 
     function syncHidden() {
       const scene = ex.scene;
-      npcA.hidden = scene !== "class4";
+      npcA.hidden = scene !== friendAArea;
       npcB.hidden = scene !== "class2";
       songyao.hidden = songyaoStage !== "walking";
       teacher.hidden = songyaoStage !== "called";
     }
 
     function nearest() {
-      if (state !== "explore" || ex.scene === "corridor") return null;
-      if (ex.scene === "class4" && !npcA.talked && ex.near(npcA.x, npcA.y, 38, 24)) return npcA;
+      if (state !== "explore") return null;
+      if (ex.scene === friendAArea && !npcA.talked && ex.near(npcA.x, npcA.y, 38, 24)) return npcA;
       if (ex.scene === "class2" && !npcB.talked && ex.near(npcB.x, npcB.y, 38, 24)) return npcB;
       return null;
     }
@@ -225,12 +228,14 @@
 
     function refreshObjective() {
       if (!talkedAny()) {
-        const first = opts.entry === "friends" ? "先问问朋友甲" : "去二班问问";
-        D.objective(first, "四班门口的朋友甲，或者二班门口的朋友乙");
+        const first = opts.entry === "friends" ? OurStory.t("s04-inquiry.006") : OurStory.t("s04-inquiry.007");
+        D.objective(first, friendAArea === "corridor"
+          ? OurStory.t("s04-inquiry.008")
+          : OurStory.t("s04-inquiry.009"));
         return;
       }
-      if (npcA.talked && npcB.talked) D.objective("回去找由乃", "两个人都问过了");
-      else D.objective("回去找由乃", "也可以再问另一个朋友");
+      if (npcA.talked && npcB.talked) D.objective(OurStory.t("s04-inquiry.010"), OurStory.t("s04-inquiry.011"));
+      else D.objective(OurStory.t("s04-inquiry.012"), OurStory.t("s04-inquiry.013"));
     }
 
     function updateBackButton() {
@@ -244,8 +249,8 @@
         return;
       }
       talkBtn.hidden = !nearNpc;
-      if (nearNpc) talkBtn.textContent = "E · 跟" + (nearNpc.kind === "friendA" ? "朋友甲" : "朋友乙") + "说话";
-      D.hint(nearNpc ? "E · 说话　　WASD / 方向键走动" : "WASD / 方向键走动 · 左右边缘换场景", 0);
+      if (nearNpc) talkBtn.textContent = OurStory.t("s04-inquiry.014") + (nearNpc.kind === "friendA" ? "朋友甲" : "朋友乙") + OurStory.t("s04-inquiry.101");
+      D.hint(nearNpc ? OurStory.t("s04-inquiry.015") : OurStory.t("s04-inquiry.016"), 0);
     }
 
     // ------------------------------------------------------------ 宋遥路过
@@ -265,13 +270,13 @@
       teacher.hidden = false;
       teacher.x = songyao.x + 18;
       teacher.y = songyao.y + 2;
-      D.react("老师", "……你，过来一下。", 1500);
+      D.react("老师", OurStory.t("s04-inquiry.017"), 1500);
       later(function () {
         if (songyaoStage !== "called") return;
         songyaoStage = "gone";
         teacher.hidden = true;
         songyao.hidden = true;
-        D.react("旁白", "宋遥被老师叫走了。她没看见我。", 1700);
+        D.react("旁白", OurStory.t("s04-inquiry.018"), 1700);
       }, 1600);
     }
 
@@ -284,7 +289,7 @@
       // 追上去也没有对白，只有一句旁白。
       if (songyaoStage === "gone" && !songyaoHinted && ex.scene === "corridor" && ex.actor.x > 390) {
         songyaoHinted = true;
-        D.react("旁白", "她已经进教室了。", 1500);
+        D.react("旁白", OurStory.t("s04-inquiry.019"), 1500);
       }
     }
 
@@ -300,44 +305,44 @@
       if (facts.close) factClose = true;
       if (facts.crush) factCrush = true;
       if (facts.close) {
-        showCard("宋遥最近和 A 走得挺近", (who === "A" ? "朋友甲" : "朋友乙") + "说的，不一定准");
+        showCard(OurStory.t("s04-inquiry.020"), (who === "A" ? "朋友甲" : "朋友乙") + OurStory.t("s04-inquiry.021"));
         if (host.learn) host.learn("b_and_a_close", who === "A" ? "friend_a" : "friend_b", "reported", "day2_break");
       }
       if (facts.crush) {
-        showCard("宋遥可能有喜欢的人", "朋友乙说的，不一定准");
+        showCard(OurStory.t("s04-inquiry.022"), OurStory.t("s04-inquiry.023"));
         if (host.learn) host.learn("b_has_crush", "friend_b", "reported", "day2_break");
       }
     }
 
     async function talkA() {
       await D.lines([
-        ["和臣", "问你个事。二班的宋瑶，你熟吗？"],
-        ["朋友甲", "不熟。怎么了？"],
-        ["和臣", "随便问问。"],
-        ["朋友甲", "我倒是听人说，她最近跟 A 走得挺近。"]
+        [OurStory.t("s04-inquiry.024"), OurStory.t("s04-inquiry.025")],
+        [OurStory.t("s04-inquiry.026"), OurStory.t("s04-inquiry.027")],
+        [OurStory.t("s04-inquiry.028"), OurStory.t("s04-inquiry.029")],
+        ["朋友甲", OurStory.t("s04-inquiry.030")]
       ]);
       if (disposed) return;
-      const pick = await host.choose("还要问点什么？", ["你听谁说的？", "还有别的吗？", "算了，没事。"]);
+      const pick = await host.choose(OurStory.t("s04-inquiry.031"), [OurStory.t("s04-inquiry.032"), OurStory.t("s04-inquiry.033"), OurStory.t("s04-inquiry.034")]);
       if (pick < 0 || disposed) return;
       if (pick === 0) {
         await D.lines([
-          ["和臣", "你听谁说的？"],
-          ["朋友甲", "走廊上听来的。别当真。"],
-          ["旁白", "他说完就把作业往上托了托，像在说一件很普通的事。"]
+          [OurStory.t("s04-inquiry.035"), OurStory.t("s04-inquiry.036")],
+          [OurStory.t("s04-inquiry.037"), OurStory.t("s04-inquiry.038")],
+          ["旁白", OurStory.t("s04-inquiry.039")]
         ]);
         heard("A", "full", { close: true });
       } else if (pick === 1) {
         await D.lines([
-          ["和臣", "还有别的吗？"],
-          ["朋友甲", "没了。我跟她又不熟。"],
-          ["旁白", "他低头继续数作业，没有再抬头。"]
+          [OurStory.t("s04-inquiry.040"), OurStory.t("s04-inquiry.041")],
+          [OurStory.t("s04-inquiry.042"), OurStory.t("s04-inquiry.043")],
+          [OurStory.t("s04-inquiry.044"), OurStory.t("s04-inquiry.045")]
         ]);
         heard("A", "partial", { close: true });
       } else {
         await D.lines([
-          ["和臣", "算了，没事。"],
-          ["朋友甲", "哦。"],
-          ["旁白", "他没再问，也没再看我。"]
+          [OurStory.t("s04-inquiry.046"), OurStory.t("s04-inquiry.047")],
+          [OurStory.t("s04-inquiry.048"), OurStory.t("s04-inquiry.049")],
+          [OurStory.t("s04-inquiry.050"), OurStory.t("s04-inquiry.051")]
         ]);
         heard("A", "none", {});
       }
@@ -346,39 +351,39 @@
     async function talkB() {
       // 到得早晚只换他第一句；能问到的种类不变。入场方式（先找朋友）也不改信息。
       const opener = ex.scene === "class2" && crowdTier === "late"
-        ? "你来得够晚。她刚进去。"
+        ? OurStory.t("s04-inquiry.052")
         : crowdTier === "early"
-          ? "你来得挺快。走廊上全是人吧。"
-          : "刚被老师叫走了。你找她有事？";
+          ? OurStory.t("s04-inquiry.053")
+          : OurStory.t("s04-inquiry.054");
       await D.lines([
-        ["和臣", "宋瑶在吗？"],
-        ["朋友乙", opener],
-        ["和臣", "……想问她点事。"],
-        ["朋友乙", "她最近应该挺忙的。你要问什么，我可以帮你带一句。"]
+        [OurStory.t("s04-inquiry.055"), OurStory.t("s04-inquiry.056")],
+        [OurStory.t("s04-inquiry.057"), opener],
+        [OurStory.t("s04-inquiry.058"), OurStory.t("s04-inquiry.059")],
+        ["朋友乙", OurStory.t("s04-inquiry.060")]
       ]);
       if (disposed) return;
-      const pick = await host.choose("怎么开口？", ["她最近很忙？", "她跟 A 熟吗？", "没事，我改天再来。"]);
+      const pick = await host.choose(OurStory.t("s04-inquiry.061"), [OurStory.t("s04-inquiry.062"), OurStory.t("s04-inquiry.063"), OurStory.t("s04-inquiry.064")]);
       if (pick < 0 || disposed) return;
 
       if (pick === 0) {
         await D.lines([
-          ["和臣", "她最近很忙？"],
-          ["朋友乙", "嗯。你要问什么，我可以帮你带一句。"]
+          [OurStory.t("s04-inquiry.065"), OurStory.t("s04-inquiry.066")],
+          [OurStory.t("s04-inquiry.067"), OurStory.t("s04-inquiry.068")]
         ]);
         if (disposed) return;
-        const sub = await host.choose("要不要让他带一句？", ["不用，我自己来", "那帮我带一句"]);
+        const sub = await host.choose(OurStory.t("s04-inquiry.069"), [OurStory.t("s04-inquiry.070"), OurStory.t("s04-inquiry.071")]);
         if (sub < 0 || disposed) return;
         if (sub === 1) {
           await D.lines([
-            ["和臣", "那帮我带一句。"],
-            ["朋友乙", "她应该有喜欢的人吧。我也不确定。"],
-            ["旁白", "他说完就回头看了一眼二班的门，没有再说下去。"]
+            [OurStory.t("s04-inquiry.072"), OurStory.t("s04-inquiry.073")],
+            [OurStory.t("s04-inquiry.074"), OurStory.t("s04-inquiry.075")],
+            ["旁白", OurStory.t("s04-inquiry.076")]
           ]);
           heard("B", "full", { crush: true });
         } else {
           await D.lines([
-            ["和臣", "不用。我自己来吧。"],
-            ["朋友乙", "那我劝你改天。她这两天不太有空。"]
+            [OurStory.t("s04-inquiry.077"), OurStory.t("s04-inquiry.078")],
+            [OurStory.t("s04-inquiry.079"), OurStory.t("s04-inquiry.080")]
           ]);
           heard("B", "partial", {});
         }
@@ -387,19 +392,19 @@
 
       if (pick === 1) {
         await D.lines([
-          ["和臣", "她跟 A 熟吗？"],
-          ["朋友乙", "你问这个干嘛。"],
-          ["和臣", "……随便问问。"],
-          ["朋友乙", "最近走得挺近吧。具体我也不清楚。"],
-          ["旁白", "他说得很快，像不太想接着这个话题。"]
+          [OurStory.t("s04-inquiry.081"), OurStory.t("s04-inquiry.082")],
+          [OurStory.t("s04-inquiry.083"), OurStory.t("s04-inquiry.084")],
+          [OurStory.t("s04-inquiry.085"), OurStory.t("s04-inquiry.086")],
+          ["朋友乙", OurStory.t("s04-inquiry.087")],
+          ["旁白", OurStory.t("s04-inquiry.088")]
         ]);
         heard("B", "full", { close: true });
         return;
       }
 
       await D.lines([
-        ["和臣", "没事，我改天再来。"],
-        ["朋友乙", "行。她要是问起，我就说你来找过。"]
+        [OurStory.t("s04-inquiry.089"), OurStory.t("s04-inquiry.090")],
+        [OurStory.t("s04-inquiry.091"), OurStory.t("s04-inquiry.092")]
       ]);
       heard("B", "none", {});
     }
@@ -429,7 +434,7 @@
       nearNpc = null;
       syncNear();
       updatePad(false);
-      if (talkedAny()) D.hint("F · 先回去", 3000);
+      if (talkedAny()) D.hint(OurStory.t("s04-inquiry.093"), 3000);
     }
 
     // 走到二班门口最右边：可以选「先回去」，不要求问过谁。
@@ -440,14 +445,14 @@
       talkBtn.hidden = true;
       backBtn.hidden = true;
       D.hint("", 0);
-      const pick = await host.choose("二班门口。还要再问吗？", ["先回去", "再走一圈"]);
+      const pick = await host.choose(OurStory.t("s04-inquiry.094"), [OurStory.t("s04-inquiry.102"), OurStory.t("s04-inquiry.095")]);
       if (disposed || state === "done") return;
       if (pick === 0) { finish("back"); return; }
       finishPrompted = false;
       state = "explore";
       ex.enable(true);
       ex.jump("class2", 300, "left");
-      D.hint("WASD / 方向键走 · 走近按 E 说话", 2600);
+      D.hint(OurStory.t("s04-inquiry.096"), 2600);
       updateBackButton();
     }
 
@@ -598,9 +603,10 @@
       refreshObjective();
       updateBackButton();
       syncHidden();
+      if (arrival) spawnSongyao();
       window.addEventListener("blur", onBlur);
       window.addEventListener("focus", onFocus);
-      D.hint("WASD / 方向键走 · 走近按 E 说话", 3600);
+      D.hint(OurStory.t("s04-inquiry.097"), 3600);
       state = "explore";
       ex.enable(true);
     }
@@ -614,7 +620,7 @@
 
     return {
       id: "inquiry",
-      title: "帮我问一句",
+      title: OurStory.t("s04-inquiry.098"),
       start: start,
       update: update,
       draw: draw,

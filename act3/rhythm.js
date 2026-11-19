@@ -19,12 +19,12 @@
     "演播": {
       name: "演播", perfect: 0.045, good: 0.110, ok: 0.250,
       approach: 1.55, noiseRescue: false,
-      note: "标准档：判定宽一点，噪音只影响演出。"
+      note: OurStory.t("s02-05.rhythm.001")
     },
     "电台": {
       name: "电台", perfect: 0.035, good: 0.080, ok: 0.150,
       approach: 1.25, noiseRescue: true,
-      note: "严格档：判定收紧，噪音到 80 她会替你接一句。"
+      note: OurStory.t("s02-05.rhythm.002")
     }
   };
   const DIFF_NAMES = ["演播", "电台"];
