@@ -1,0 +1,46 @@
+name: Desktop release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the desktop app
+        shell: powershell
+        run: |
+          cd desktop
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+
+      - name: Install NSIS
+        shell: powershell
+        run: choco install nsis -y --no-progress
+
+      - name: Build the installer
+        shell: powershell
+        run: |
+          cd desktop
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\make-installer.ps1 -Makensis 'C:\Program Files (x86)\NSIS\makensis.exe'
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 青禾 · 桌面版 ${{ github.ref_name }}
+          body_path: desktop/RELEASE.md
+          files: desktop/release/OurStory-*-win64-setup.exe
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
