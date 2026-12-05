@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>青禾 · 全镇 3D 试玩</title>
+  <link rel="stylesheet" href="trial.css">
+</head>
+<body>
+<main id="stage" aria-label="青禾三维试玩">
+  <canvas id="view" aria-label="青禾镇三维场景"></canvas>
+  <section class="place">
+    <h1 id="district">青禾 · 学校</h1>
+    <p id="objective">从教学楼出发。沿街可以走到桥头和碎石岸。</p>
+    <p id="browse-objective">角色留在原地。可以从右侧选择对照镜头。</p>
+  </section>
+  <aside class="nav" aria-label="小镇地图与角色">
+    <canvas id="map" width="132" height="146" role="img" aria-label="整个镇区、地标和当前角色位置"></canvas>
+    <button id="overview" type="button" aria-pressed="false" disabled>全镇总览 · M</button>
+    <button id="browse" type="button" aria-pressed="false" disabled>自由浏览 · B</button>
+    <div class="viewpoints" id="viewpoints" hidden>
+      <label for="viewpoint">场景对照</label>
+      <select id="viewpoint"><option value="">选择对照镜头</option></select>
+      <button id="reference-toggle" type="button" aria-pressed="false" disabled>显示 2D 底图</button>
+    </div>
+    <button id="dorm-action" type="button" hidden></button>
+    <span id="dorm-action-status" role="status" hidden></span>
+    <div id="places" class="places" aria-label="快速定位"></div>
+    <div class="cast" role="group" aria-label="操控角色">
+      <button type="button" id="kazutomi" aria-pressed="true">和臣</button>
+      <button type="button" id="akari" aria-pressed="false">朱里</button>
+    </div>
+  </aside>
+  <p id="campus-gate-note" role="status" hidden></p>
+  <button type="button" id="campus-gate" hidden></button>
+  <button type="button" id="talk" hidden>在水边说话 · E</button>
+  <button type="button" id="sit" hidden>坐下 · C</button>
+<button type="button" id="class-action" hidden></button>
+  <button type="button" id="open-textbook" hidden>翻开数学课本 · E</button>
+  <dialog id="textbook" aria-labelledby="textbook-title">
+    <header><h2 id="textbook-title">初中数学 · 七年级</h2><button id="textbook-close" type="button">合上课本</button></header>
+    <div class="textbook-spread">
+      <div id="textbook-left"></div>
+      <div id="textbook-right"></div>
+      <div id="textbook-turn" hidden aria-hidden="true"><div></div><div></div></div>
+    </div>
+    <footer aria-label="翻页">
+      <button id="textbook-prev" type="button">← 上一页</button>
+      <span id="textbook-count" aria-live="polite"></span>
+      <button id="textbook-next" type="button">下一页 →</button>
+    </footer>
+    <div class="textbook-credit">
+      <label for="textbook-chapter">跳到章节</label>
+      <select id="textbook-chapter"><option value="1">封面与目录</option></select>
+      <span>点击书页查看大图</span>
+    </div>
+  </dialog>
+  <section id="dialog" aria-live="polite" hidden>
+    <b id="speaker"></b>
+    <p id="line"></p>
+    <button type="button" id="next">继续</button>
+  </section>
+  <figure id="reference" hidden><img id="reference-img" alt=""><figcaption id="reference-caption"></figcaption></figure>
+  <div id="browse-help" class="help" hidden>拖动鼠标看向四周 · WASD 飞行 · R／F 升降 · 滚轮前后 · Esc 返回角色</div>
+  <div class="help" id="walk-help"><span>WASD / 方向键 移动</span><span>Shift 快走</span><span>Z / X 转镜头</span><span>F 第一人称</span><span>Q 切换角色</span><span>E 交谈</span><span>C 坐下／起身</span><span>V 挥手</span><span>H 宿舍轻走</span><button id="reset" type="button">回到学校</button></div>
+  <p id="fp-note" class="help" hidden>第一人称 · 移动鼠标看向四周 · 走近凳椅才能坐下 · F 或 Esc 返回</p>
+  <div class="touch" aria-label="触屏移动">
+    <button type="button" data-key="ArrowUp" aria-label="向上">↑</button>
+    <button type="button" data-key="ArrowLeft" aria-label="向左">←</button>
+    <button type="button" data-key="ArrowDown" aria-label="向下">↓</button>
+    <button type="button" data-key="ArrowRight" aria-label="向右">→</button>
+  </div>
+  <p id="load" role="status">正在载入青禾和两名角色…</p>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="route.js"></script>
+<script src="world.asset.js"></script>
+<script src="world-part-01.asset.js"></script>
+<script src="world-part-02.asset.js"></script>
+<script src="world-part-03.asset.js"></script>
+<script src="world-part-04.asset.js"></script>
+<script src="world-part-05.asset.js"></script>
+<script src="ceremony.asset.js"></script>
+<script src="town-infill.asset.js"></script>
+<script src="shop-signs.asset.js"></script>
+<script src="kazutomi.asset.js"></script>
+<script src="akari.asset.js"></script>
+<script src="dorm-actions.js"></script>
+<script src="textbook-pages.js"></script>
+<script src="textbook.js"></script>
+<script src="classroom-actions.js"></script>
+<script src="campus-gates.js"></script>
+<script src="trial.js"></script>
+</body>
+</html>
+
+
+
+
+

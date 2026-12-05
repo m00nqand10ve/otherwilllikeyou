@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我们的故事 · 桌面版</title>
+<style>
+  :root{
+    --ink:#23301f;
+    --ink-soft:#5c6650;
+    --paper:#f4ecdc;
+    --card:#fbf5e8;
+    --line:rgba(54,70,48,.22);
+    --green:#33563c;
+    --green-deep:#223d2a;
+    --terra:#b4644e;
+    --gold:#d9a75f;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    color:var(--ink);
+    font:16px/1.7 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(120% 90% at 78% 0%,rgba(255,247,224,.9),transparent 55%),
+      linear-gradient(180deg,#cfdee0 0%,#e9e3cf 42%,#f4ecdc 62%,#e5d3b2 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(16px,3vw,40px);
+    overflow:auto;
+    position:relative;
+  }
+  /* 远处的田垄与晨光，给桌面版一个安静的入口。 */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:auto 0 0 0;
+    height:34vh;
+    background:
+      radial-gradient(80% 120% at 18% 100%,#b9a87e 0 42%,transparent 43%),
+      radial-gradient(90% 130% at 62% 108%,#a3b184 0 40%,transparent 41%),
+      radial-gradient(120% 150% at 100% 112%,#c9b183 0 44%,transparent 45%);
+    opacity:.55;
+    pointer-events:none;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(45,60,40,.05) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(45,60,40,.05) 1px,transparent 1px);
+    background-size:32px 32px;
+    mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);
+    pointer-events:none;
+  }
+  main{
+    position:relative;
+    z-index:1;
+    width:min(880px,94vw);
+    padding:clamp(22px,3.4vw,44px);
+    background:rgba(251,245,232,.9);
+    border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(43,52,35,.22),0 2px 0 rgba(255,255,255,.7) inset;
+    backdrop-filter:blur(4px);
+  }
+  .kicker{
+    margin:0 0 10px;
+    color:var(--terra);
+    font-size:11px;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+  }
+  h1{
+    margin:0;
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:clamp(38px,5.4vw,58px);
+    font-weight:600;
+    letter-spacing:.12em;
+    line-height:1.12;
+  }
+  .sub{
+    margin:8px 0 0;
+    color:var(--ink-soft);
+    font-size:clamp(14px,1.5vw,17px);
+    letter-spacing:.18em;
+  }
+  .lede{
+    margin:16px 0 0;
+    max-width:34em;
+    color:#46523c;
+    font-size:clamp(14px,1.5vw,16px);
+  }
+  .modes{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:16px;
+    margin:22px 0 0;
+  }
+  .mode{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:20px 22px 18px;
+    text-decoration:none;
+    color:var(--ink);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow:0 8px 22px rgba(51,64,44,.08);
+    transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .mode::after{
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:5px;
+    background:var(--terra);
+    opacity:.9;
+  }
+  .mode.town{
+    background:linear-gradient(160deg,#2c4c37,#213a2a 70%);
+    color:#f4eeda;
+    border-color:rgba(20,34,22,.6);
+  }
+  .mode.town::after{background:var(--gold)}
+  .mode:hover,.mode:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 16px 34px rgba(45,58,38,.2);
+    border-color:rgba(120,90,60,.5);
+    outline:none;
+  }
+  .mode.town:hover,.mode.town:focus-visible{
+    border-color:rgba(226,197,142,.7);
+    box-shadow:0 16px 34px rgba(24,38,28,.35);
+  }
+  .tag{
+    font-size:11px;
+    letter-spacing:.26em;
+    color:var(--terra);
+    text-transform:uppercase;
+  }
+  .mode.town .tag{color:#e2c58e}
+  .mode h2{
+    margin:0;
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:clamp(24px,2.6vw,30px);
+    font-weight:600;
+    letter-spacing:.08em;
+  }
+  .mode p{
+    margin:0;
+    font-size:14px;
+    line-height:1.75;
+    color:#5b6650;
+  }
+  .mode.town p{color:#cfd8c2}
+  .go{
+    margin-top:10px;
+    font-size:13px;
+    letter-spacing:.12em;
+    color:var(--green);
+  }
+  .mode.town .go{color:#ecd6a4}
+  .go::after{content:" →"}
+  footer{
+    margin:20px 0 0;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    color:#7a806d;
+    font-size:12px;
+    letter-spacing:.08em;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 20px;
+  }
+  footer span{white-space:nowrap}
+  @media (max-width:520px){
+    main{padding:26px 20px}
+    .modes{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Our Story · Offline Edition</p>
+  <h1>我们的故事</h1>
+  <p class="sub">青禾 · 桌面版</p>
+  <p class="lede">一条河，一个镇，一段还没说完的夏天。从这里走进故事，或去镇上走走。</p>
+  <nav class="modes" aria-label="选择模式">
+    <a class="mode" href="index.html">
+      <span class="tag">2D · 像素叙事</span>
+      <h2>故事模式</h2>
+      <p>第一幕到第四幕。从手机里的那一局，走到放学后的点歌尾声。</p>
+      <span class="go">进入故事</span>
+    </a>
+    <a class="mode town" href="game/qinghe-3d/index.html">
+      <span class="tag">3D · 第一人称试玩</span>
+      <h2>小镇</h2>
+      <p>在青禾镇的街上走走，和她们说话，走近凳椅坐一会儿。</p>
+      <span class="go">走进小镇</span>
+    </a>
+  </nav>
+  <footer>
+    <span>离线桌面版 · 无需联网</span>
+    <span>存档保存在本机</span>
+    <span>菜单栏可随时切换模式</span>
+  </footer>
+</main>
+</body>
+</html>

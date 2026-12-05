@@ -8,11 +8,16 @@
 
 **▶ 在线游玩 · [otherwilllikeyou.vercel.app](https://otherwilllikeyou.vercel.app/)**
 
+**▶ 桌面版 · [Releases](https://github.com/m00nqand10ve/otherwilllikeyou/releases/latest)**
+
 一个非商业的同人向像素恋爱故事。第一幕是楼道与房间里的手机射击小游戏，之后画面交给学校线：
 走廊、黑板报、广播室、晚间广播，放学后白色护栏旁的一张 CG，再到第三幕《藏不住的心事》
 与六个校园日常；第三幕收尾停在走廊里由乃把本子递过来的那一刻，第四幕《我所不知道的事》
 从第二天去还本子开始。中间还会几次回到放学后的镇子：一起走回家、买盐、在空地上画格子，
 以及周末的几场小游戏和最后的点歌。
+
+另有一个 3D 的青禾镇试玩：第一人称在镇上走动、和角色说话，走近凳椅才能坐下。
+它和 2D 故事共用同一套离线文件，也可以从桌面版直接进入。
 
 整个游戏是纯静态页面：**没有构建步骤，不需要服务器**。用 Chrome 双击 `index.html`
 就能从开始页一路玩到最新的收尾。
@@ -65,6 +70,23 @@
 | `assets/` | 角色、场景、CG、瓷砖等像素素材与 Aseprite 源文件 |
 | `tools/` | 素材生成脚本；`full-story-check.cjs` 检查开始页与全流程接缝 |
 | `game/dust-corridor/` | 第一幕手机里的射击游戏（基于 claude-of-duty 改造，MIT） |
+| `game/qinghe-3d/` | 3D 青禾镇试玩：第一人称、对话、靠近凳椅坐下 |
+| `desktop/` | 桌面版包装（.NET + WebView2）：把同一套静态页面装进系统 WebView2，不重写游戏 |
+
+## 桌面版
+
+[Releases](https://github.com/m00nqand10ve/otherwilllikeyou/releases/latest) 提供 Windows 桌面版安装包。
+它用一个很小的 WebView2 外壳运行仓库里同一套静态页面，没有 Electron，也没有另写一份游戏：
+安装后可从菜单栏进入 2D 故事或 3D 小镇，全程离线。
+
+源码在 `desktop/`。外壳基于 .NET Framework 4.8 和系统自带的 Microsoft Edge WebView2
+（Windows 10/11 一般已随 Edge 安装）。重新打包：
+
+```powershell
+cd desktop
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+powershell -ExecutionPolicy Bypass -File .\make-installer.ps1
+```
 
 ## 测试
 

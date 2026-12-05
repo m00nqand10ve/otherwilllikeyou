@@ -8,6 +8,8 @@
 
 **▶ Play online · [otherwilllikeyou.vercel.app](https://otherwilllikeyou.vercel.app/)**
 
+**▶ Desktop build · [Releases](https://github.com/m00nqand10ve/otherwilllikeyou/releases/latest)**
+
 A non-commercial, fan-made pixel romance story. Act 1 is a phone shooter played in a
 hallway and a bedroom; the screen then hands over to the school arc: the corridor, the
 blackboard, the broadcast room, the evening broadcast, the CG by the white railing after
@@ -16,6 +18,10 @@ at the moment Yuno hands over the notebook in the corridor, and then Act 4, *The
 Don't Know*, which begins the next morning when he returns it. Between acts the story
 returns several times to the town after school: walking home together, buying salt,
 drawing a grid on the yard, the weekend minigames and a final request-song scene.
+
+There is also a 3D trial of the town of Qinghe: walk the streets in first person, talk to
+the characters, and sit down only when you are close enough to a stool or chair. It runs
+from the same offline files as the 2D story and is reachable from the desktop build.
 
 The whole game is static pages: **no build step, no server**. Double-click `index.html`
 in Chrome to play from the start screen through to the latest ending.
@@ -65,6 +71,24 @@ prompts appear on screen. Inside a minigame `Space` is usually a hold/timing act
 | `assets/` | Pixel characters, scenes, CGs, tiles and Aseprite sources |
 | `tools/` | Asset generation; `full-story-check.cjs` checks the start screen and chapter seams |
 | `game/dust-corridor/` | The phone shooter inside Act 1 (built on claude-of-duty, MIT) |
+| `game/qinghe-3d/` | 3D Qinghe town trial: first person, dialogue, sitting near a stool or chair |
+| `desktop/` | Desktop wrapper (.NET + WebView2): the same static pages inside the system WebView2, no rewrite |
+
+## Desktop build
+
+[Releases](https://github.com/m00nqand10ve/otherwilllikeyou/releases/latest) includes a
+Windows desktop installer. A small WebView2 shell runs the same static pages in this
+repository — no Electron and no second copy of the game. The menu bar switches between the
+2D story and the 3D town, fully offline.
+
+The source lives in `desktop/`. The shell uses .NET Framework 4.8 and the Microsoft Edge
+WebView2 runtime that ships with Windows 10/11 (normally installed with Edge). To rebuild:
+
+```powershell
+cd desktop
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+powershell -ExecutionPolicy Bypass -File .\make-installer.ps1
+```
 
 ## Tests
 
