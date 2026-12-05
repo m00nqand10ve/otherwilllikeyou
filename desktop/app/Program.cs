@@ -9,8 +9,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("我们的故事")]
 [assembly: System.Reflection.AssemblyProduct("我们的故事")]
 [assembly: System.Reflection.AssemblyCompany("Our Story")]
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
 
 namespace OurStory
 {

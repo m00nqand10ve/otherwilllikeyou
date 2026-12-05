@@ -12,24 +12,14 @@
   <section class="place">
     <h1 id="district">青禾 · 学校</h1>
     <p id="objective">从教学楼出发。沿街可以走到桥头和碎石岸。</p>
-    <p id="browse-objective">角色留在原地。可以从右侧选择对照镜头。</p>
   </section>
-  <aside class="nav" aria-label="小镇地图与角色">
+  <aside class="nav" aria-label="小镇地图">
     <canvas id="map" width="132" height="146" role="img" aria-label="整个镇区、地标和当前角色位置"></canvas>
     <button id="overview" type="button" aria-pressed="false" disabled>全镇总览 · M</button>
-    <button id="browse" type="button" aria-pressed="false" disabled>自由浏览 · B</button>
-    <div class="viewpoints" id="viewpoints" hidden>
-      <label for="viewpoint">场景对照</label>
-      <select id="viewpoint"><option value="">选择对照镜头</option></select>
-      <button id="reference-toggle" type="button" aria-pressed="false" disabled>显示 2D 底图</button>
-    </div>
+    <button id="view-toggle" type="button" aria-pressed="false" disabled>第三人称</button>
     <button id="dorm-action" type="button" hidden></button>
     <span id="dorm-action-status" role="status" hidden></span>
     <div id="places" class="places" aria-label="快速定位"></div>
-    <div class="cast" role="group" aria-label="操控角色">
-      <button type="button" id="kazutomi" aria-pressed="true">和臣</button>
-      <button type="button" id="akari" aria-pressed="false">朱里</button>
-    </div>
   </aside>
   <p id="campus-gate-note" role="status" hidden></p>
   <button type="button" id="campus-gate" hidden></button>
@@ -60,10 +50,7 @@
     <p id="line"></p>
     <button type="button" id="next">继续</button>
   </section>
-  <figure id="reference" hidden><img id="reference-img" alt=""><figcaption id="reference-caption"></figcaption></figure>
-  <div id="browse-help" class="help" hidden>拖动鼠标看向四周 · WASD 飞行 · R／F 升降 · 滚轮前后 · Esc 返回角色</div>
-  <div class="help" id="walk-help"><span>WASD / 方向键 移动</span><span>Shift 快走</span><span>Z / X 转镜头</span><span>F 第一人称</span><span>Q 切换角色</span><span>E 交谈</span><span>C 坐下／起身</span><span>V 挥手</span><span>H 宿舍轻走</span><button id="reset" type="button">回到学校</button></div>
-  <p id="fp-note" class="help" hidden>第一人称 · 移动鼠标看向四周 · 走近凳椅才能坐下 · F 或 Esc 返回</p>
+  <div class="help" id="walk-help"><span>WASD / 方向键 移动</span><span>Shift 快走</span><span>鼠标 看向四周</span><span>E 交谈</span><span>C 坐下／起身</span><button id="reset" type="button">回到学校</button></div>
   <div class="touch" aria-label="触屏移动">
     <button type="button" data-key="ArrowUp" aria-label="向上">↑</button>
     <button type="button" data-key="ArrowLeft" aria-label="向左">←</button>

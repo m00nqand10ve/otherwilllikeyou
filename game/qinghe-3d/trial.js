@@ -11,7 +11,6 @@
   }
   const townInfill=window.QingheTownInfill;
   if (route && townInfill) {
-    route.walls.push(...townInfill.barriers);
     route.schoolPaths.push(...(townInfill.paths||[]));
     route.views.push(...townInfill.views);
   }
@@ -20,13 +19,13 @@
   const controls = new Set();
   const cast = [];
   const trail = [];
-  const names = ["和臣", "朱里"];
   const ids = ["kazutomi", "akari"];
   const keyMap = {KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight"};
   const movementKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
-  const clock = { time: 0, dialogue: -1, chatted: false, active: 0, overview: false, browsing: false, firstPerson: false };
-  let renderer, scene, camera, cameraYaw, screenRight, screenUp, mapLayer, drag, dormActions, textbook, classroomActions, campusGates;
+  const clock = { time: 0, dialogue: -1, chatted: false, active: 0, overview: false, firstPerson: false };
+  let renderer, scene, camera, cameraYaw, screenRight, screenUp, mapLayer, dormActions, textbook, classroomActions, campusGates;
   let fpYaw = 0, fpPitch = 0, fpDrag = null;
+  let fpHands = null, fpBob = 0, preferFirstPerson = true;
   const seats = [];
   function segment(a, b, radius) {
     const dx = b[0] - a[0];
@@ -120,11 +119,12 @@
       const y=a[1]+(b[1]-a[1])*t+.008;
       if (Math.abs(y-height)>.25) continue;
       const distance = Math.hypot(x-mx,z-mz);
-      if (!snap && distance>radius) continue;
+      const margin = snap ? 0 : 6;
+      if (!snap && distance>radius+margin) continue;
       const edge = Math.max(0,distance-radius);
       const score=distance+Math.abs(y-height)*.60;
       if (!best || kind&&!best.kind || Boolean(kind)===Boolean(best.kind) && (edge<best.edge || (edge===best.edge && score<best.score))) {
-        const blend = distance>radius ? radius/distance : 1;
+        const blend = snap && distance>radius ? radius/distance : 1;
         const px=mx+(x-mx)*blend, pz=mz+(z-mz)*blend;
         if ((snap&&hitsWall(px,pz,y)) || (kind&&hitsStairRail(px,pz,y))) continue;
         best = {x:px,z:pz,y,edge,score,kind,floor:entry.floor||0,
@@ -298,30 +298,68 @@
   }
 
   function enterFirstPerson() {
-    if (clock.firstPerson || clock.overview || clock.browsing || clock.dialogue>=0
+    if (clock.firstPerson || clock.overview || clock.dialogue>=0
         || dormActions?.active() || classroomActions?.active() || !cast.length) return;
     clock.firstPerson=true;
     fpYaw=cameraYaw;
     fpPitch=0;
     controls.clear();
-    $("fp-note").hidden=false;
-    const view=$("view");
-    if (view.requestPointerLock) {
-      try { view.requestPointerLock(); } catch (error) { /* drag-look still works */ }
-    }
+    $("stage").dataset.firstPerson="true";
   }
   function exitFirstPerson() {
     if (!clock.firstPerson) return;
     clock.firstPerson=false;
     fpDrag=null;
     cameraYaw=fpYaw;
-    $("fp-note").hidden=true;
+    $("stage").dataset.firstPerson="false";
     if (document.pointerLockElement) document.exitPointerLock();
     for (const actor of cast) actor.model.visible=true;
   }
   function firstPersonLook(dx,dy) {
     fpYaw-=dx*.0025;
     fpPitch=T.MathUtils.clamp(fpPitch-dy*.0025,-1.15,1.15);
+  }
+
+  function createFirstPersonHands() {
+    const group=new T.Group();
+    const skin=new T.MeshLambertMaterial({color:0xad6e4f});
+    const knuckleSkin=new T.MeshLambertMaterial({color:0x8f5a3f});
+    const sleeve=new T.MeshLambertMaterial({color:0x0d050a});
+    const cuff=new T.MeshLambertMaterial({color:0x080306});
+    const add=(parent,w,h,d,mat,x,y,z,rx=0,ry=0,rz=0)=>{
+      const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);
+      mesh.position.set(x,y,z);
+      mesh.rotation.set(rx,ry,rz);
+      parent.add(mesh);
+      return mesh;
+    };
+    for (const side of [-1,1]) {
+      const arm=new T.Group();
+      add(arm,.052,.042,.18,sleeve,0,-.026,.07,.3,0,0);
+      add(arm,.07,.054,.032,cuff,0,-.011,-.002,.2,0,0);
+      add(arm,.074,.05,.095,skin,0,0,-.055,0,0,side*.05);
+      add(arm,.072,.042,.055,knuckleSkin,0,-.022,-.105,-.2,0,0);
+      for (let i=0;i<4;i++) {
+        const x=-.0265+i*.0177;
+        add(arm,.017,.024,.042,skin,x,.008,-.112,-.5,0,0);
+      }
+      add(arm,.026,.03,.055,skin,side*-.043,0,-.062,-.12,side*.8,side*-.45);
+      arm.position.set(side*.19,-.168,-.5);
+      arm.rotation.set(-.05,side*.28,side*.06);
+      group.add(arm);
+    }
+    group.visible=false;
+    return group;
+  }
+
+  function updateHands(dt,moving,quick) {
+    if (!fpHands) return;
+    fpHands.visible=clock.firstPerson && !clock.overview;
+    if (!fpHands.visible) return;
+    fpBob+=dt*(moving?(quick?9:6):1.4);
+    const amp=moving?(quick?.016:.011):.003;
+    fpHands.position.set(Math.sin(fpBob*.5)*amp*.8,Math.sin(fpBob)*amp,0);
+    fpHands.rotation.z=Math.sin(fpBob*.5)*amp*1.4;
   }
 
   function setMotion(actor,moving) {
@@ -364,7 +402,6 @@
     exitFirstPerson();
     classroomActions?.reset();
     dormActions?.reset(false);
-    if (clock.browsing) setBrowsing(false);
     const {position:[x,y,z],aim:[tx,,tz]}=route.places[index];
     cameraYaw=Math.atan2(tx-x,tz-z)+(index===0?Math.PI*.64:0);
     for (const [i,actor] of cast.entries()) {
@@ -384,111 +421,23 @@
     cameraFollow(1);
   }
   function updateViewDistance() {
-    const {overview,browsing}=clock;
-    scene.fog.near=overview?3600:browsing?142:43;
-    scene.fog.far=overview?5000:browsing?420:164;
+    const {overview}=clock;
+    scene.fog.near=overview?3600:43;
+    scene.fog.far=overview?5000:164;
     camera.near=overview?36:.10;
-    camera.far=overview?5500:browsing?600:220;
+    camera.far=overview?5500:220;
     camera.updateProjectionMatrix();
   }
   function setOverview(active) {
     if (active) exitFirstPerson();
-    if (active && clock.browsing) setBrowsing(false);
     clock.overview=active;
     controls.clear();
     $("overview").setAttribute("aria-pressed",String(active));
     $("overview").textContent=active?"返回跟随 · M":"全镇总览 · M";
     updateViewDistance();
-    if (!active) cameraFollow(1);
+    if (!active) { if (preferFirstPerson) enterFirstPerson(); cameraFollow(1); }
     renderTalkPrompt();
   }
-  function setBrowsing(on) {
-    if (cast.length!==2 || clock.browsing===on) return;
-    if (on) exitFirstPerson();
-    if (on && clock.overview) setOverview(false);
-    clock.browsing=on;
-    if (on) for (const actor of cast) actor.model.visible=true;
-    updateViewDistance();
-    controls.clear();
-    drag=null;
-    if (clock.dialogue>=0) $("dialog").hidden=on;
-    $("stage").dataset.mode=on?"browse":"walk";
-    $("browse").setAttribute("aria-pressed",String(on));
-    $("browse").textContent=on?"返回角色 · B":"自由浏览 · B";
-    $("viewpoints").hidden=!on;
-    $("browse-help").hidden=!on;
-    $("walk-help").hidden=on;
-    $("places").hidden=on;
-    $("reference").hidden=true;
-    $("sit").hidden=true;
-    $("reference-toggle").setAttribute("aria-pressed","false");
-    $("reference-toggle").textContent="显示 2D 底图";
-    if (on) {
-      camera.rotation.reorder("YXZ");
-    } else {
-      $("viewpoint").value="";
-      $("reference-toggle").disabled=true;
-      camera.fov=48;
-      camera.updateProjectionMatrix();
-      cameraFollow(1);
-    }
-    renderTalkPrompt();
-  }
-
-  function applyView(value) {
-    const view=value===""?null:route.views?.[Number(value)];
-    $("reference-toggle").disabled=!view?.image;
-    $("reference").hidden=true;
-    $("reference-toggle").setAttribute("aria-pressed","false");
-    $("reference-toggle").textContent="显示 2D 底图";
-    if (!view || !clock.browsing) return;
-    updateViewDistance();
-    const elevation = view.eye[1] - view.target[1];
-    if (elevation > 150) {
-      // Keep the district legible from its high comparison cameras.
-      const distance = Math.hypot(...view.eye.map((value, axis) => value - view.target[axis]));
-      scene.fog.near = distance * 1.32;
-      scene.fog.far = distance * 1.85;
-    }
-    controls.clear();
-    camera.position.fromArray(view.eye);
-    camera.lookAt(...view.target);
-    camera.rotation.reorder("YXZ");
-    camera.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(view.fov*.5))/camera.aspect));
-    camera.updateProjectionMatrix();
-    if (view.image) $("reference-img").src="../../"+view.image;
-    else $("reference-img").removeAttribute("src");
-    $("reference-img").alt=view.name+"的 2D 场景底图";
-    $("reference-caption").textContent=view.note || view.name+" · 2D 底图";
-  }
-
-  function fly(dt) {
-    const distance=(controls.has("ShiftLeft")||controls.has("ShiftRight")?16:4.6)*dt;
-    const forward=+controls.has("ArrowUp")-+controls.has("ArrowDown");
-    const right=+controls.has("ArrowRight")-+controls.has("ArrowLeft");
-    const rise=+controls.has("KeyR")-+controls.has("KeyF");
-    if (forward || right || rise) {
-      const movement=new T.Vector3(right,0,-forward).applyQuaternion(camera.quaternion);
-      movement.y+=rise;
-      camera.position.addScaledVector(movement.normalize(),distance);
-      confineCamera();
-    }
-  }
-
-  function confineCamera() {
-    const [nw,se]=route.bounds;
-    camera.position.x=T.MathUtils.clamp(camera.position.x,nw[0]-60,se[0]+60);
-    camera.position.z=T.MathUtils.clamp(camera.position.z,nw[2]-60,se[2]+60);
-    camera.position.y=T.MathUtils.clamp(camera.position.y,-6,160);
-  }
-
-  function select(index) {
-    clock.active=index;
-    trail.length=0;
-    for (const [i,id] of ids.entries()) $(id).setAttribute("aria-pressed",String(index===i));
-    renderTalkPrompt();
-  }
-
   function positionInFrame({origin,right,depth},p) {
     const x=p.x-origin[0], z=p.z-origin[2];
     const along=axis=>{
@@ -526,7 +475,6 @@
   }
 
   function cameraFollow(factor) {
-    if (clock.browsing) return;
     for (const actor of cast) actor.model.visible=true;
     if (clock.overview) {
       const [nw,se]=route.bounds;
@@ -540,7 +488,7 @@
       const actor=cast[clock.active];
       for (const other of cast) other.model.visible=other!==actor;
       const eye=actor.group.position.clone();
-      eye.y+=seated(actor)?1.17:1.56;
+      eye.y+=seated(actor)?1.06:1.38;
       const direction=new T.Vector3(
         Math.sin(fpYaw)*Math.cos(fpPitch),
         Math.sin(fpPitch),
@@ -634,7 +582,7 @@
       actor.kind==="lab"?"实验楼 · "+(floors[actor.floor]||"一")+"层":
       actor.kind==="stairs"?"教学楼 · 楼梯":
       actor.kind?"教学楼 · "+schoolFloor+" 楼":null;
-    const text=clock.browsing?"青禾 · 自由浏览":clock.overview?"青禾 · 全镇总览":inside||
+    const text=clock.overview?"青禾 · 全镇总览":inside||
       (near.d<42?"青禾 · "+near.name:"青禾 · 镇上");
     if ($("district").textContent!==text) $("district").textContent=text;
     const objective=stairKinds.has(actor.kind)?"顺着台阶走，到转角后沿下一段楼梯继续。":
@@ -651,12 +599,12 @@
     return Math.hypot(x-route.lookout[0],z-route.lookout[2])<2;
   };
   function renderTalkPrompt() {
-    if (cast.length===2) textbook?.update(cast[clock.active],!clock.overview && !clock.browsing && clock.dialogue<0 && !dormActions?.active() && !classroomActions?.active());
-    $("talk").hidden=cast.length!==2 || clock.overview || clock.browsing || clock.dialogue>=0 || !closeEnough();
+    if (cast.length===2) textbook?.update(cast[clock.active],!clock.overview && clock.dialogue<0 && !dormActions?.active() && !classroomActions?.active());
+    $("talk").hidden=cast.length!==2 || clock.overview || clock.dialogue>=0 || !closeEnough();
   }
   function renderSeatPrompt() {
     const actor=cast[clock.active], button=$("sit");
-    const seat=actor && !clock.overview && !clock.browsing && clock.dialogue<0
+    const seat=actor && !clock.overview && clock.dialogue<0
       && !dormActions?.active() && !classroomActions?.active() ? nearSeat(actor) : null;
     button.hidden=!seat;
     if (seat) button.textContent=(seated(actor)?"起身 · C":"坐下 · C");
@@ -687,21 +635,10 @@
   function frame(time) {
     const dt=Math.min(.08,(time-(clock.time||time))/1000);
     clock.time=time;
-    campusGates?.update(dt,cast,clock.active,!clock.browsing && !clock.overview && clock.dialogue<0);
-    if (clock.browsing) {
-      classroomActions?.update(cast[clock.active],false);
-      dormActions?.update(cast[clock.active],false);
-      fly(dt);
-      map();
-      labelArea();
-      renderer.render(scene,camera);
-      requestAnimationFrame(frame);
-      return;
-    }
+    campusGates?.update(dt,cast,clock.active,!clock.overview && clock.dialogue<0);
+    if (!clock.firstPerson && preferFirstPerson && !clock.overview && clock.dialogue<0
+        && !dormActions?.active() && !classroomActions?.active() && cast.length) enterFirstPerson();
     const lead=cast[clock.active], follower=cast[1-clock.active];
-    if (!clock.overview && clock.dialogue<0) {
-      cameraYaw+=(+controls.has("KeyX")-+controls.has("KeyZ"))*dt*1.65;
-    }
     const quick=controls.has("ShiftLeft")||controls.has("ShiftRight");
     const speed=lead.kind?(stairKinds.has(lead.kind)?1.48:lead.sneaking ? .66 : 2.16):(quick?5.55:3.35);
     const px=+controls.has("ArrowRight")-+controls.has("ArrowLeft");
@@ -742,6 +679,7 @@
     classroomActions?.update(lead,!clock.overview && clock.dialogue<0 && !dormActions?.active() && $("talk").hidden);
     dormActions?.update(lead,!clock.overview && clock.dialogue<0 && !classroomActions?.active());
     cameraFollow(Math.min(1,dt*5.8));
+    updateHands(dt,moving,quick);
     renderTalkPrompt();
     renderSeatPrompt();
     map();
@@ -766,6 +704,9 @@
     scene.fog=new T.Fog(0xc4d6cf,39,112);
     camera=new T.PerspectiveCamera(48,1,.10,4000);
     updateViewDistance();
+    scene.add(camera);
+    fpHands=createFirstPersonHands();
+    camera.add(fpHands);
     const sun=new T.DirectionalLight(0xffe2bd,.67);
     sun.position.set(-21,31,14);
     scene.add(sun,new T.HemisphereLight(0xf0f4e4,0x868675,.67));
@@ -789,14 +730,11 @@
     buildSeats();
     spawnAt(0);
     $("overview").disabled=false;
-    $("browse").disabled=false;
-    for (const [i,view] of (route.views||[]).entries()) {
-      const option=document.createElement("option");
-      option.value=String(i);
-      option.textContent=view.name;
-      $("viewpoint").append(option);
-    }
+    $("view-toggle").disabled=false;
+    $("view-toggle").textContent="第三人称";
+    const outdoorPlaces=new Set(["学校","小卖部","住宅院子","桥头","碎石岸"]);
     for (const [i,place] of route.places.entries()) {
+      if (!outdoorPlaces.has(place.name)) continue;
       const button=document.createElement("button");
       button.type="button";
       button.textContent=place.name;
@@ -817,28 +755,18 @@
       event.preventDefault();
       return;
     }
-    if (event.code==="KeyJ" && !event.repeat && !clock.browsing && !clock.overview && clock.dialogue<0 && !dormActions?.active()) {
+    if (event.code==="KeyJ" && !event.repeat && !clock.overview && clock.dialogue<0 && !dormActions?.active()) {
       if (clock.firstPerson) exitFirstPerson();
       if (classroomActions?.request(cast[clock.active])) event.preventDefault();
       return;
     }
-    if (event.code==="KeyF" && !event.repeat && !clock.browsing && !clock.overview) {
-      event.preventDefault();
-      if (clock.firstPerson) exitFirstPerson();
-      else enterFirstPerson();
-      return;
-    }
     const code=keyMap[event.code]||event.code;
-    if (movementKeys.includes(code) || ["ShiftLeft","ShiftRight","KeyZ","KeyX","KeyR","KeyF"].includes(code)) {
+    if (movementKeys.includes(code) || code==="ShiftLeft" || code==="ShiftRight") {
       event.preventDefault();
       if (!clock.overview && clock.dialogue<0) controls.add(code);
-    } else if ((code==="KeyB" || code==="Escape" && clock.browsing) && !event.repeat) {
-      event.preventDefault();
-      dormActions?.reset(true);
-      setBrowsing(!clock.browsing);
     } else if (code==="KeyH" && !event.repeat) {
       const actor=cast[clock.active];
-      if (!clock.overview && !clock.browsing && clock.dialogue<0 && !dormActions?.active()
+      if (!clock.overview && clock.dialogue<0 && !dormActions?.active()
           && actor.kind==="dorm" && actor.clips.sneak) {
         event.preventDefault();
         actor.sneaking=!actor.sneaking;
@@ -848,7 +776,7 @@
       if (clock.firstPerson) exitFirstPerson();
       requestDormAction();
     } else if ((code==="KeyC" || code==="KeyV") && !event.repeat) {
-      if (clock.overview || clock.browsing || clock.dialogue>=0) return;
+      if (clock.overview || clock.dialogue>=0) return;
       event.preventDefault();
       if (dormActions?.active()) {
         if (code==="KeyC") dormActions.exit();
@@ -865,17 +793,11 @@
     } else if (code==="KeyM" && !event.repeat) {
       dormActions?.reset(true);
       setOverview(!clock.overview);
-    } else if (code==="Escape" && clock.firstPerson) {
-      event.preventDefault();
-      exitFirstPerson();
     } else if (code==="KeyE" || code==="Escape" && clock.dialogue>=0) {
       if (!event.repeat) {
         event.preventDefault();
         interact();
       }
-    } else if (!event.repeat && clock.dialogue<0 && !dormActions?.active() && (code==="KeyQ" || (code==="Tab" && !event.shiftKey && event.target===document.body))) {
-      event.preventDefault();
-      select(1-clock.active);
     }
   });
   document.addEventListener("keyup", event=>controls.delete(keyMap[event.code]||event.code));
@@ -886,7 +808,6 @@
     });
     button.addEventListener("lostpointercapture",()=>controls.delete(button.dataset.key));
   }
-  ids.forEach((id,i)=>$(id).onclick=()=>{if(cast.length===2 && clock.dialogue<0 && !dormActions?.active() && !classroomActions?.active()) select(i);});
   $("view").addEventListener("pointerdown",event=>{
     if (clock.firstPerson) {
       if (event.button!==0) return;
@@ -895,11 +816,7 @@
       }
       fpDrag={id:event.pointerId,x:event.clientX,y:event.clientY};
       $("view").setPointerCapture(event.pointerId);
-      return;
     }
-    if (!clock.browsing || event.button!==0) return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
-    $("view").setPointerCapture(event.pointerId);
   });
   $("view").addEventListener("pointermove",event=>{
     if (clock.firstPerson) {
@@ -909,13 +826,7 @@
         fpDrag.x=event.clientX;
         fpDrag.y=event.clientY;
       }
-      return;
     }
-    if (drag?.id!==event.pointerId || !clock.browsing) return;
-    camera.rotation.y-=(event.clientX-drag.x)*.004;
-    camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-(event.clientY-drag.y)*.004,-1.545,1.545);
-    drag.x=event.clientX;
-    drag.y=event.clientY;
   });
   document.addEventListener("mousemove",event=>{
     if (clock.firstPerson && document.pointerLockElement===$("view")) {
@@ -923,17 +834,11 @@
     }
   });
   document.addEventListener("pointerlockchange",()=>{
-    if (clock.firstPerson && !document.pointerLockElement) exitFirstPerson();
+    if (!document.pointerLockElement) fpDrag=null;
   });
-  $("view").addEventListener("lostpointercapture",()=>{drag=null;fpDrag=null;});
-  $("view").addEventListener("wheel",event=>{
-    if (!clock.browsing) return;
-    event.preventDefault();
-    camera.translateZ(T.MathUtils.clamp(event.deltaY*.009,-3.2,3.2));
-    confineCamera();
-  },{passive:false});
+  $("view").addEventListener("lostpointercapture",()=>{fpDrag=null;});
   function requestDormAction() {
-    if (cast.length!==2 || clock.overview || clock.browsing || clock.dialogue>=0
+    if (cast.length!==2 || clock.overview || clock.dialogue>=0
         || movementKeys.some(key=>controls.has(key))) return;
     const actor=cast[clock.active];
     if (!dormActions?.active() && actor.motion!=="idle") return;
@@ -941,22 +846,18 @@
     dormActions?.update(actor,true);
   }
   $("dorm-action").onclick=requestDormAction;
-  $("browse").onclick=()=>{
-    if (classroomActions?.active()) return;
-    dormActions?.reset(true);
-    setBrowsing(!clock.browsing);
-  };
-  $("viewpoint").onchange=event=>applyView(event.target.value);
-  $("reference-toggle").onclick=()=>{
-    const shown=$("reference").hidden;
-    $("reference").hidden=!shown;
-    $("reference-toggle").setAttribute("aria-pressed",String(shown));
-    $("reference-toggle").textContent=shown?"收起 2D 底图":"显示 2D 底图";
-  };
   $("overview").onclick=()=>{
     if (classroomActions?.active()) return;
     dormActions?.reset(true);
     setOverview(!clock.overview);
+  };
+  $("view-toggle").onclick=()=>{
+    preferFirstPerson=!preferFirstPerson;
+    $("view-toggle").textContent=preferFirstPerson?"第三人称":"第一人称";
+    $("view-toggle").setAttribute("aria-pressed",String(!preferFirstPerson));
+    if (preferFirstPerson) {
+      if (!clock.overview && !dormActions?.active() && !classroomActions?.active()) enterFirstPerson();
+    } else exitFirstPerson();
   };
   $("class-action").onclick=()=>classroomActions?.request(cast[clock.active]);
   $("talk").onclick=interact;
@@ -1038,7 +939,7 @@
     hint.onclick=()=>{ if (nearWash()) toggleWash(); };
     document.addEventListener("keydown",event=>{
       if (event.code!=="KeyT" || event.repeat) return;
-      if (clock.overview || clock.browsing || clock.dialogue>=0) return;
+      if (clock.overview || clock.dialogue>=0) return;
       if (!nearWash()) return;
       event.preventDefault();
       toggleWash();
@@ -1047,7 +948,7 @@
       requestAnimationFrame(washTick);
       buildWater();
       if (!water) return;
-      const close=nearWash() && !clock.overview && !clock.browsing && clock.dialogue<0;
+      const close=nearWash() && !clock.overview && clock.dialogue<0;
       hint.hidden=!close;
       if (!washState.on) return;
       const now=performance.now()*.006;

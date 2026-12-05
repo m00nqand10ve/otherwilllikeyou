@@ -3,7 +3,7 @@
 !include "LogicLib.nsh"
 
 !define APP_NAME "我们的故事"
-!define APP_VERSION "0.1.0"
+!define APP_VERSION "0.2.0"
 !define APP_PUBLISHER "Our Story"
 !define APP_EXE "OurStory.exe"
 !define APP_KEY "Software\OurStory"

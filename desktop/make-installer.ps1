@@ -46,7 +46,7 @@ Write-Host "building installer with $Makensis"
 & $Makensis /V2 'installer.nsi'
 if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
 
-$out = Join-Path $root 'release\OurStory-0.1.0-win64-setup.exe'
+$out = Join-Path $root 'release\OurStory-0.2.0-win64-setup.exe'
 if (-not (Test-Path $out)) { throw 'installer was not produced' }
 $mb = (Get-Item $out).Length / 1MB
 Write-Host ("installer ready: {0} ({1:N1} MiB)" -f $out, $mb)
