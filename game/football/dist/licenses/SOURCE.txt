@@ -1,0 +1,7 @@
+Open Clutch XI — Copyright (c) 2026 Christopher Guindon
+License: EPL-2.0; no secondary licenses declared.
+Source: https://github.com/chrisguindon/open-clutch-xi/tree/9760ac92ff9298946f8520c92ea006dfa530d2e9
+Included unmodified modules: src/core and src/sim (also supplied in ../source/open-clutch-xi).
+src/game/frames.ts is used for snapshots and supplied below.
+No upstream player models, fonts, sounds, flags, stadium or renderer are used.
+Campus changes live in the separate football/src adapter and presentation.

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>青禾 · 放学后的足球</title></head>
+<body>
+<canvas id="pitch" tabindex="0" aria-label="校园三对三足球比赛"></canvas>
+<header id="hud" hidden><span id="mode-label">放学后练习赛</span><strong id="score">0 : 0</strong><time id="clock">3:00</time><button id="recall" type="button" hidden>回球 · R</button><button id="pause" type="button">暂停 · Esc</button></header>
+<p id="announcement" role="status" aria-live="polite"></p>
+<p id="player-label"></p><p id="charge" hidden>正在蓄力，松开 J 射门</p>
+<section id="menu" aria-labelledby="title">
+  <h1 id="title">放学后，踢一场。</h1>
+  <p id="description">红跑道里，先到三球。三分钟到了就收球。</p>
+  <div id="mode-selection"><label for="mode">玩法 </label><select id="mode"><option value="match">三对三比赛</option><option value="eleven">十一对十一 · 标准球场</option><option value="training">自由训练 · 不限时</option></select></div>
+  <div id="selection"><label for="character">你来踢谁？</label><select id="character"><option value="kazutomi">和臣</option><option value="akari">朱里</option><option value="npc_athlete_a">A</option><option value="npc_song_yao">宋瑶</option><option value="npc_yuno">由乃</option><option value="npc_casual_boy">便装同学</option></select></div>
+  <p id="abilities" aria-live="polite"></p>
+  <p id="instructions">WASD / 方向键跑位，Shift 冲刺<br>Space 短传，J 射门，L 直塞<br>K 挑传，I 贴地外脚背弧线传球，U 大脚长传。按住蓄力，松开出脚<br>H 跳起争顶，方向键控制顶球方向<br>E 伸脚，C 铲球（打空也有僵直，铲人会犯规）<br>Q 切换队员，Esc 暂停；角球：Space 短传 / K 挑传<br>训练：R 召回足球，出界自动回球，不计胜负</p>
+  <p id="load" role="status">准备校园球场…</p>
+  <div class="actions"><button id="start" type="button" disabled>开始比赛</button><button id="resume" type="button" hidden>继续比赛</button><button id="leave" type="button">回到主页</button></div>
+</section>
+<footer>白环是队友，红环是对方。Space 重开球。 <a href="./licenses/SOURCE.txt" target="_blank" rel="noopener">模拟源码与许可</a></footer>
+<script type="module" src="/src/main.ts"></script>
+</body></html>
