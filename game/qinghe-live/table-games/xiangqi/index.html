@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#100a07" />
+  <title>楚河汉界 · 3D 中国象棋</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23e9d3a2' stroke='%238e2a1b' stroke-width='4'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23b3221a' font-family='KaiTi,serif'%3E帅%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="scene"></div>
+    <div class="fx-vignette"></div>
+    <div class="fx-grain"></div>
+
+    <!-- 加载 -->
+    <div id="loading">
+      <div class="loading-inner">
+        <div class="loading-seal">弈</div>
+        <div class="loading-text">正在摆棋布子<span class="loading-dots"><i>.</i><i>.</i><i>.</i></span></div>
+      </div>
+    </div>
+
+    <!-- 开始界面 -->
+    <section id="start-screen" class="screen hidden">
+      <div class="start-shade"></div>
+      <div class="start-content">
+        <div class="start-kicker">
+          <span class="seal">弈</span>
+          <span class="kicker-line">夜局 · 檀木棋盘</span>
+        </div>
+        <h1 class="start-title">
+          <span class="title-row row-1">楚河</span>
+          <span class="title-row row-2">汉界</span>
+        </h1>
+        <p class="start-sub">3D 中国象棋 <span>·</span> 完整规则 <span>·</span> 人机 / 双人</p>
+        <p class="start-desc">一灯如豆，檀木棋盘上三十二子列阵。你执红先行，马走日、象走田、炮打隔山——将死对方老将，方收这盘残局。</p>
+        <div class="start-actions">
+          <button id="btn-start-ai" class="btn btn-primary" type="button"><span>人机对弈</span><i>→</i></button>
+          <button id="btn-start-pvp" class="btn btn-ghost" type="button">双人对弈</button>
+          <button id="btn-rules-start" class="btn btn-ghost" type="button">玩法与操作</button>
+        </div>
+        <div class="start-feats">
+          <div><b>三档棋力</b><span>入门 · 进阶 · 高手</span></div>
+          <div><b>完整规则</b><span>蹩马腿 · 塞象眼 · 飞将 · 困毙</span></div>
+          <div><b>中文记谱</b><span>炮二平五 · 马8进7</span></div>
+        </div>
+        <div class="start-foot">拖动旋转视角 · 滚轮缩放 · 点击棋子选中，再点落点走子</div>
+      </div>
+      <div class="start-emblem" aria-hidden="true">
+        <div class="emblem-ring"></div>
+        <div class="emblem-char">将</div>
+        <div class="emblem-caption">运筹帷幄 · 决胜千里</div>
+      </div>
+    </section>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="round-card">
+          <div class="round-seal">弈</div>
+          <div class="round-info">
+            <div class="round-title"><span id="mode-label">人机对弈 · 进阶</span></div>
+            <div class="round-sub">
+              <span class="chip">第 <b id="ply-count">0</b> 手</span>
+              <span class="chip">用时 <b id="clock">00:00</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="turn-banner" class="turn-banner"><span class="pulse-dot"></span><span id="turn-text">红方走棋</span></div>
+
+      <div class="hud-top-right">
+        <button id="btn-undo" class="icon-btn wide" type="button" title="悔棋 (U)"><span>悔棋</span><kbd>U</kbd></button>
+        <button id="btn-new" class="icon-btn wide" type="button" title="新局 (N)"><span>新局</span><kbd>N</kbd></button>
+        <button id="btn-level" class="icon-btn wide" type="button" title="切换难度"><span id="level-label">进阶</span></button>
+        <button id="btn-mute" class="icon-btn" type="button" title="静音 (M)"><span id="mute-glyph">♪</span><kbd>M</kbd></button>
+        <button id="btn-help" class="icon-btn" type="button" title="玩法与操作 (H)"><span>?</span><kbd>H</kbd></button>
+      </div>
+
+      <aside class="side-panel panel-left">
+        <div class="panel-title">棋谱</div>
+        <div id="move-list" class="move-list"><div class="empty-tip">红先黑后 · 落子成谱</div></div>
+      </aside>
+
+      <aside class="side-panel panel-right">
+        <div class="panel-title">被吃之子</div>
+        <div class="cap-row"><span class="cap-label red">红损</span><div id="cap-red" class="cap-tiles"></div></div>
+        <div class="cap-row"><span class="cap-label black">黑损</span><div id="cap-black" class="cap-tiles"></div></div>
+        <div class="panel-title gap-top">局势</div>
+        <div class="eval-bar"><div class="eval-fill" id="eval-fill"></div><div class="eval-mid"></div></div>
+        <div class="eval-text" id="eval-text">均势</div>
+      </aside>
+
+      <div id="check-flash" class="check-flash hidden">将 军</div>
+      <div id="toast-layer" class="toast-layer"></div>
+
+      <div class="bottom-area">
+        <div id="hint-bar" class="hint-bar"><span id="hint-text">点击红方棋子选中，再点亮点落子</span></div>
+      </div>
+    </div>
+
+    <!-- 结算 -->
+    <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-card">
+        <div class="modal-kicker">对局结束</div>
+        <h2 id="result-title">红方胜</h2>
+        <p id="result-reason" class="modal-desc">将死</p>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="result-actions">
+          <button id="btn-again" class="btn btn-primary" type="button"><span>再来一局</span><i>→</i></button>
+          <button id="btn-result-lobby" class="btn btn-ghost" type="button">返回大厅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 玩法与操作 -->
+    <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card help-card">
+        <div class="help-head">
+          <div>
+            <div class="modal-kicker">行棋规矩</div>
+            <h2 id="help-title">玩法与操作</h2>
+          </div>
+          <button id="btn-help-close" class="close-btn" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="help-body">
+          <div class="help-col">
+            <h3>操作方式</h3>
+            <ul class="key-list">
+              <li><kbd>左键</kbd><span>点自己的棋子选中，再点亮点落子；点空白处取消选择</span></li>
+              <li><kbd>拖动</kbd><span>按住左键拖动旋转视角，滚轮缩放，双击复位</span></li>
+              <li><kbd>U</kbd><span>悔棋（人机模式退回你上一步，双人模式退一步）</span></li>
+              <li><kbd>N</kbd><span>新开一局</span></li>
+              <li><kbd>M</kbd> / <kbd>H</kbd><span>静音 / 玩法说明</span></li>
+              <li><kbd>Esc</kbd><span>关闭弹窗</span></li>
+            </ul>
+            <h3>行棋规则</h3>
+            <ul class="rule-list">
+              <li><b>车</b>：直线任意格，遇子止步，不可越子。</li>
+              <li><b>马</b>：走「日」字，马腿被相邻棋子挡住则不能走（蹩马腿）。</li>
+              <li><b>炮</b>：不吃子时同车；吃子必须隔一个棋子（炮架）打过去。</li>
+              <li><b>象 / 相</b>：走「田」字，象眼被堵不能走，不可过河。</li>
+              <li><b>士 / 仕</b>：九宫内斜走一格。</li>
+              <li><b>将 / 帅</b>：九宫内上下左右一格；两将不可在同列直接照面（飞将）。</li>
+              <li><b>兵 / 卒</b>：只能向前一格；过河后可左右横走，不可后退。</li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>胜负与和棋</h3>
+            <ul class="rule-list">
+              <li>将死对方将帅，或使对方无子可动（<b>困毙</b>），即获胜。</li>
+              <li>走棋后不得让自己的将帅处于被将军状态，也不能让两将照面。</li>
+              <li>连续 <b>60 回合</b>（双方各 60 手）无吃子，判为和棋。</li>
+              <li>红方先行，人机模式下你执红，电脑执黑。</li>
+            </ul>
+            <h3>棋力与提示</h3>
+            <ul class="rule-list">
+              <li><b>入门</b>：会吃子、会应将，偶有随手；<b>进阶</b>：四层搜索，有攻防；<b>高手</b>：六层迭代加深，擅长战术组合。</li>
+              <li>选中的棋子会亮起金圈，可落子的空位显示金点，可吃的敌子显示红圈。</li>
+              <li>上一步走子用青色双圈标记；被将军时老将周围会亮起红圈并弹出提示。</li>
+              <li>右侧「局势」条根据子力与位置实时估算红黑优劣，仅供参考。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./game.js"></script>
+</body>
+</html>
