@@ -41,8 +41,18 @@
   const yuno=(x=62,y=78,src='idle_left.png')=>({src:'characters/friend/v2/'+src,x,y});
   const friendA=(x=63,y=78)=>({src:'characters/act6/friend_a_idle_down.png',x,y});
   const friendB=(x=63,y=78)=>({src:'characters/act6/friend_b_idle_down.png',x,y});
-  function say(who,words){speaker.textContent=who;line.textContent=words;dialog.hidden=false;return new Promise(resolve=>pending=resolve);}
-  function advance(){if(pending){const resolve=pending;pending=null;dialog.hidden=true;resolve();}}
+  const dialogueSettings=window.DialogueSettings.create({page:'act6/index.html'});
+  function say(who,words){
+    speaker.textContent=who;dialog.hidden=false;
+    return new Promise(resolve=>{
+      pending=resolve;
+      dialogueSettings.show({speaker:who,text:words,element:line,baseSpeed:0,advance,isActive:()=>pending===resolve&&!dialog.hidden});
+    });
+  }
+  function advance(){
+    if(!pending||dialogueSettings.beforeAdvance())return;
+    const resolve=pending;dialogueSettings.close();pending=null;dialog.hidden=true;resolve();
+  }
   async function lines(items){
     if(window.BGM)BGM.duck(0.55,400);
     try{
@@ -52,7 +62,7 @@
     }
   }
   function choose(question,items){
-    dialog.hidden=true;panel.hidden=false;panel.replaceChildren();
+    dialogueSettings.close();dialog.hidden=true;panel.hidden=false;panel.replaceChildren();
     const h=document.createElement('h2');h.textContent=question;panel.append(h);
     const box=document.createElement('div');box.className='options';panel.append(box);
     return new Promise(resolve=>{
@@ -598,7 +608,7 @@
       if(window.BGM)BGM.play('ending',{fade:2.2});
       updateTouch();return;
     }
-    campusOpen=true;dialog.hidden=true;panel.hidden=true;panel.classList.remove('campus');
+    dialogueSettings.close();campusOpen=true;dialog.hidden=true;panel.hidden=true;panel.classList.remove('campus');
     if(window.BGM)BGM.play(campusTrack(state.event),{fade:1.4});
     const p=places[campusRoute.area],next=state.event;
     const cast={和臣:boy(campusRoute.x,campusY,'idle_'+campusFacing+'.png')};
@@ -628,7 +638,7 @@
   function showEventFailure(index,error){
     console.error(error);
     if(dropChoice){dropChoice();dropChoice=null;}
-    dialog.hidden=true;pending=null;panel.hidden=true;
+    dialogueSettings.close();dialog.hidden=true;pending=null;panel.hidden=true;
     // 主线这几场是 DOM 面板 / 画布玩法：中途出错时收掉，重试不会叠出第二层。
     for(const node of document.querySelectorAll('#mgCards,#mgTiming,.timing-dusk,#mgMemory,.memory-vignette,.memory-photo,#mgBulletin,.bulletin-ghost'))node.remove();
     eventRetry.onclick=()=>{if(!running)runEvent(index);};
@@ -722,7 +732,9 @@
     }
   });
   document.addEventListener('keyup',e=>held.delete(e.code));
-  window.addEventListener('blur',()=>{held.clear();padHeld.clear();pad.querySelectorAll('[data-dir].on').forEach(b=>b.classList.remove('on'));});
+  function clearCampusInput(){held.clear();padHeld.clear();campusMotionUntil=0;pad.querySelectorAll('[data-dir].on').forEach(b=>b.classList.remove('on'));}
+  window.addEventListener('blur',clearCampusInput);
+  window.addEventListener('game-settings-open',clearCampusInput);
   document.getElementById('endNext').onclick=()=>{location.href='../index.html';};
   function leaveDailyCampus(){
     if(!freeDaily||!campusOpen||running)return;
